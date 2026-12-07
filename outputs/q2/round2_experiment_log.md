@@ -43,3 +43,4 @@
 |[R2-23 raps_mid](round2_evidence/R2-23_raps_mid.zip)|REVERT|mean_set_size，4.8800/4.7013|折内搜索 k 和惩罚、中点分数。集合缩小，但 50% 档覆盖 .892；将在强风格模型上独立复核。|
 |[R2-24 raps_det](round2_evidence/R2-24_raps_det.zip)|REVERT|mean_set_size，5.3560/5.1027|确定性全质量分数满足四档覆盖，端点集合没有稳定缩小。|
 |[R2-25 raps_rand](round2_evidence/R2-25_raps_rand.zip)|REVERT|mean_set_size，5.4800/5.5400|随机校准与确定性保留交叉类的 RAPS 在基线骨干上集合变大。|
+|[R2-26 sd0](round2_evidence/R2-26_sd0.zip)|REVERT|width_error_spearman_core40，0.2715/0.2757|不惩罚分歧系数时宽度与误差的相关性下降，边际带加宽。|
