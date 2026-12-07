@@ -227,11 +227,11 @@ def architecture(demo):
     for x, label in [(0,"01  /  模态输入"),(3.77,"02  /  融合与校正"),(8.61,"03  /  闭环输出")]:
         ax.text(x,4.14,label,fontsize=12,weight="bold",color=TEAL)
     ys = [3.27,2.00,.72]
-    inputs = ["模态 1  ·  附件 1\n231 维谱 + 双掩码（M/C）",
+    inputs = ["模态 1  ·  附件 1\n231 维谱 + 折内 LOD 标记",
               "模态 2  ·  附件 2\n231×231 Spearman 图 + 9 社区",
               "模态 3  ·  附件 3\n6→24 父子评分卡拓扑"]
     blocks = ["非参数高斯 Copula 补全\n与解析方差 $\\sigma^2_{\\mathrm{imp}}$",
-              "缺失率路由双态多任务引擎\n7→22 层次风格 + 50 维感官集成\n5 缺陷 Noisy-OR / EB 阈值",
+              "双空间风格与缺失率路由\nCore-40 逐维折内凸组合\n5 缺陷再校准 + Noisy-OR",
               "附件 3  ·  6 语义块\n父子门控 OOF 岭校正"]
     for i,y in enumerate(ys):
         box(.02,y-.44,3.25,.88,GRAY,inputs[i])
@@ -240,7 +240,7 @@ def architecture(demo):
         arrow((3.28,y),(3.76,y))
     arrow((5.80,ys[0]-.45),(5.80,ys[1]+.56))
     arrow((5.80,ys[1]-.56),(5.80,ys[2]+.45))
-    outs = ["①  APS 风格预测集","②  Core-40 / Full-50\n     局部加权区间与联合带",
+    outs = ["①  APS 风格预测集","②  感官强度校准边际区间\n     Core-40 联合预测带",
             "③  统一 / 分风格缺陷风险\n     与 OAV 溯源","④  Mondrian 绿 / 黄 / 红三色分流\n     黄灯 Top-3 补测推荐"]
     yo = [3.52,2.56,1.60,.64]
     # Collect the multitask heads and sensory correction before branching.
