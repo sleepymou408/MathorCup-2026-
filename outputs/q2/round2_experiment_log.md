@@ -37,3 +37,4 @@
 |[R2-17 fault_en75](round2_evidence/R2-17_fault_en75.zip)|KEEP|auc，0.7059/0.6857/0.6992/0.6726|提高稀疏专家占比后 Full 两端继续改善，A3 两端仍明显高于基准，进入完整组合复核。|
 |[R2-18 fault_en100](round2_evidence/R2-18_fault_en100.zip)|REVERT|auc，0.6973/0.6871/0.6964/0.6722|完全去除原始五概率后高缺失有局部增益，但 Full 完整谱低于 75% 方案。|
 |[R2-19 fault_fusion](round2_evidence/R2-19_fault_fusion.zip)|REVERT|auc，0.6869/0.6754/0.6896/0.6627|在稀疏五风险的 Noisy-OR 上加入轻权化学、七粗类和五连续值直接头，组外拟合融合权重，四端弱于单用稀疏五风险。|
+|[R2-20 fault_exp09](round2_evidence/R2-20_fault_exp09.zip)|REVERT|auc，0.6926/0.6707/0.6937/0.6657|把 Exp-09 的直接头与已增强的稀疏五风险融合，未得到稳定额外收益。|
