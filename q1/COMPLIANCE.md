@@ -88,35 +88,92 @@
 
 ---
 
-## 3 待办：`q1_shap_mediation.csv`（交付件 3/5）
+## 3 已交付：`q1_shap_mediation.csv`（交付件 3/5）
 
-协议要求"逐化合物/逐社区 SHAP 失分账本 + 3-路径 Bootstrap 直接/间接效应"。此前的顾虑（树模型不能外推到无重叠区）**不影响用线性模型做 SHAP**：
+协议要求"逐化合物/逐社区 SHAP 失分账本 + 3-路径 Bootstrap 直接/间接效应"。
 
-> 线性模型的 Shapley 值有闭式解 `φ_j = w_j (x_j − E[x_j])`，精确且无采样误差，不需要 LightGBM。
+**方法调整（相对常见做法）**：不使用 LightGBM/XGBoost。树模型分段常数，无法外推到低/无醇所在的乙醇区间（两组 0/8 重叠），且 SHAP 工作在个体层而个体层秩相关仅 0.14。改用**线性代理的闭式 Shapley 值**：
 
-因此执行方案调整为：
+```
+φ_j = w_j · (x_j − E[x_j])        # 精确、无采样误差
+```
 
-1. 用仅在全醇样本上拟合的线性代理（`Ridge`，226→Core-40），对 8 款低/无醇计算**精确线性 SHAP**，按社区汇总；
-2. 三条中介路径（酯类 / 醇-甘油 / 糖酸）用 Bootstrap 拆直接效应与间接效应；
-3. 在表内显式标注 `model_scope=full_alcohol_only`，避免被误解为全样本训练。
+模型只在 `C1_Pale_Crisp` 全醇对照 **73 款**上拟合（`model_scope=C1_Pale_Crisp_full_alcohol_only`），对 8 款低/无醇计算 SHAP，按 9 大社区汇总。
 
-工作量约半天。
+### 3.1 覆盖目标
+
+| 来源 | 目标数 | 维度 |
+|---|---|---|
+| `4.csv` | 10 | faults_6（dms/diacetyl/X4vg/t2n/stale_hops/metallic）+ body + aftertaste + overall + A_esters_all |
+| `7.csv` | 12 | palate: diacetyl / stale / estery / aftertaste / alcohol / metallic；aroma: diacetyl / stale / estery / solvent / cardboard / cabbage |
+
+### 3.2 关键诚实性标志：`model_agreement`
+
+表内每行都带 `model_agreement`（模型预测落差方向是否与实测一致）与 `gap_abs_error`。
+
+> **22 个目标中只有 11 个方向一致（50%）** —— 这是线性代理外推到无重叠区必然的结果，必须原样披露。
+
+**方向一致、可用的 11 个**：`body`(−0.913 vs −1.103)、`aftertaste`(−0.985 vs −1.615)、`overall`(−0.768 vs −0.961)、`A_esters_all`、`X4vg`、`t2n`、`aroma_estery`、`aroma_cardboard`、`aroma_cabbage`、`aroma_stale`、`palate_metallic`。
+
+**方向相反、不可解读的 11 个**：`dms`、`diacetyl`、`metallic`、`stale_hops`、`palate_diacetyl`、`palate_stale`、`palate_estery`、`palate_aftertaste`、`palate_alcohol`、`aroma_diacetyl`、`aroma_solvent`。
+
+→ 论文报告 SHAP 账本时必须只引用方向一致的子集，其余仅作"模型未能复现"的记录。
+
+### 3.3 乙醇口径
+
+乙醇是分组定义变量，其 SHAP 贡献属同义反复。表内同时给出：
+
+- `rank`：含乙醇的排序
+- `rank_ex_ethanol` + `shap_share_pct_ex_ethanol`：**剔除乙醇后**的排序与占比
+
+剔除乙醇后各维度首位转变为例：
+
+| 目标 | 含乙醇首位 | 去乙醇首位 |
+|---|---|---|
+| body | ethanol | **isoamyl_alcohol** |
+| aftertaste | ethanol | **isoamyl_alcohol** |
+| overall | ethanol | **ethyl_acetate** |
+| A_esters_all | ethanol | ester\<s\>_sum |
+| palate_alcohol | ethanol | ethyl_acetate |
+| metallic | ethanol | isoamyl_alcohol |
+
+去乙醇后首位集中于**酯类与高级醇**，与协议要求的"酯类路径"一致。
+
+### 3.4 社区层贡献（方向一致的 4 个核心维度）
+
+| 目标 | 首位社区 | 占比 | pred_gap | obs_gap |
+|---|---|---|---|---|
+| body | M4 | 55.8% | −0.913 | −1.103 |
+| aftertaste | M4 | 48.7% | −0.985 | −1.615 |
+| overall | M4 | 44.9% | −0.768 | −0.961 |
+| A_esters_all | M4 | 49.5% | −0.826 | −0.667 |
+
+**M4（酯/硫社区）在全部核心维度上占主导（45–56%）**，与 `q1_chemical_shifts.csv` 中 M4 的 g 中位 −2.57 相互印证。
+
+### 3.5 3 路径 Bootstrap 中介（product-of-coefficients，2000 次）
+
+| 路径 | 中介变量 M | 结果 Y | a | b | 间接 | 直接 | 总 | 中介比例 [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| 酯类 | Σ酯类浓度 | aftertaste | −7.13 | +0.030 | −0.215 | −1.400 | −1.615 | 13.3% [−3.1%, 39.5%] |
+| **醇-甘油** | Σ高级醇+甘油 | **body** | −0.537 | +0.955 | −0.512 | −0.591 | −1.103 | **46.4% [20.9%, 105.2%]** |
+| 糖酸（糖） | 残糖 GFS | sweetness | +1.306 | +0.120 | +0.156 | +0.352 | +0.509 | 30.8% [−35.2%, 115.1%] |
+| 糖酸（酸） | 总酸 | acidity | −0.340 | +0.492 | −0.167 | −0.127 | −0.294 | 56.9% [−14.9%, 142.4%] |
+
+**唯一 CI 不含 0 的是"醇-甘油 → body"（46.4%）**。
+
+> **方法学注意**：本设计的暴露变量（低/无醇）在化学空间与对照近乎完全可分，导致中介分解不稳定——醇-甘油路径的 CI 上界达到 105%，超过 100% 即为此症状。因此中介结果只能作**方向性证据**，不能作精确比例。
 
 ---
 
-## 4 阻塞：`q1_kaggle_external_validation.csv`（交付件 4/5）
+## 3bis 待办：`q1_kaggle_external_validation.csv`（交付件 4/5）
 
-协议要求"Kaggle 50 款 `Low Alcohol Beer` vs 全醇及内部 Top-25%/Bottom-25% 外部验证"。
+**团队决定：跳过 Kaggle 直取**（匿名下载 404，需账号 token）。
 
-**当前工作区不存在 `beer_data_set.csv`**（全盘检索无匹配）。两条路：
+已查证该数据集性质：`beer_data_set.csv` 是 RateBeer 评论聚合，**不含任何化合物测量**，只有 11 个词频化口感维度 + 风格/ABV/评分。因此它**无法**用于化合物层验证或模型验证，只能在独立数据侧做"低醇啤酒是否系统性口感偏低"的**方向性印证**。
 
-- (a) 从赛题给出的 URL 下载 `top-beer-information`（需外网）；
-- (b) 若无法联网，则退化为"**内部 Top-25%/Bottom-25% 外部式验证**"，并在论文中声明 Kaggle 部分未执行。
-
-请团队确认是否允许联网下载，或接受 (b)。
+若后续需要补齐，需提供 Kaggle API key，或接受"内部 Top-25%/Bottom-25% 外部式验证"替代方案并在论文声明。
 
 ---
-
 ## 5 待办：`q1_counterfactual_recipes.csv`（交付件 5/5）
 
 协议点名 `Beer #2 / #40 / #86`，与 `Beer #223` 标杆对比，附 **L1/L2/L3 证据等级** 与 **五大工序调控表**。

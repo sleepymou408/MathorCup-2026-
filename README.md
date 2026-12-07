@@ -1,4 +1,4 @@
-# 2026 MathorCup 大数据挑战赛 · 赛道 A 复赛
+﻿# 2026 MathorCup 大数据挑战赛 · 赛道 A 复赛
 
 啤酒酿造化合物分析与啤酒风味预测 — 复赛两问的并行实现与交付仓库。
 
@@ -43,7 +43,7 @@
 # 问题一
 python -X utf8 q1/01_chemical_shifts.py        # -> outputs/q1/q1_chemical_shifts.csv
 python -X utf8 q1/02_style_matching.py         # -> outputs/q1/q1_style_matching.csv
-python -X utf8 q1/03_shap_mediation.py         # -> outputs/q1/q1_shap_mediation.csv      (待建)
+python -X utf8 q1/03_shap_mediation.py         # -> outputs/q1/q1_shap_mediation.csv
 python -X utf8 q1/04_kaggle_validation.py      # -> outputs/q1/q1_kaggle_external_validation.csv (待建)
 python -X utf8 q1/05_counterfactual_recipes.py # -> outputs/q1/q1_counterfactual_recipes.csv     (待建)
 
@@ -59,8 +59,8 @@ python -X utf8 q2/...                          # (待建)
 |---|---|---|
 | 1 | `outputs/q1/q1_style_matching.csv` | ✅ 完成 |
 | 2 | `outputs/q1/q1_chemical_shifts.csv` | ✅ 完成 |
-| 3 | `outputs/q1/q1_shap_mediation.csv` | ⬜ 待建 |
-| 4 | `outputs/q1/q1_kaggle_external_validation.csv` | ⬜ 待建 |
+| 3 | `outputs/q1/q1_shap_mediation.csv` | ✅ 完成（含 model_agreement 标志） |
+| 4 | `outputs/q1/q1_kaggle_external_validation.csv` | ⏩ 团队决定跳过 Kaggle |
 | 5 | `outputs/q1/q1_counterfactual_recipes.csv` | ⬜ 待建 |
 | 6 | `fig2_q1_matching_volcano` / `fig3_q1_shap_mediation_kaggle` / `fig4_q1_counterfactual_radar` | ⬜ 待出 |
 
