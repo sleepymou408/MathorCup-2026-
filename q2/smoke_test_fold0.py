@@ -41,7 +41,6 @@ def main() -> None:
         bundle = fit_fold_pipeline(
             ds.X_raw[tr],
             ds.M_orig[tr],
-            ds.C_lod[tr],
             Y[tr],
             ds.y_fine[tr],
             ds.Y_defect_5[tr],
@@ -56,8 +55,8 @@ def main() -> None:
         t_fit = time.time() - t0
         print(f"\n=== Mode: {mode} (fit={t_fit:.2f}s) ===")
         for r in MISSING_RATES:
-            m = generate_mcar_mask(ds.M_orig[te], rate=r, repeat_idx=0)
-            out = predict_fold_bundle(bundle, apply_mask(ds.X_raw[te], m), ds.C_lod[te])
+            m = generate_mcar_mask(ds.M_orig, rate=r, repeat_idx=0)[te]
+            out = predict_fold_bundle(bundle, apply_mask(ds.X_raw[te], m))
             pf = out["p_fine"]
             ys = out["y_sens"]
             pd5 = out["p_def5"]

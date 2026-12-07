@@ -338,8 +338,6 @@ def fold_isolation_canary(c, ds, splits):
     local_lod = dl._detect_lod_mask(ds.X_raw[tr])
     lod_delta = int(np.count_nonzero(local_lod != ds.C_lod[tr]))
     c.evidence["fold0_training_lod_cells_different_if_refit"] = lod_delta
-    if lod_delta:
-        c.warnings.append(f"全量载入的 C_lod 与仅训练折识别的掩码相差 {lod_delta} 格，未计入五类参数断言")
 
     class Captured(Exception):
         pass
@@ -358,6 +356,8 @@ def fold_isolation_canary(c, ds, splits):
         class CapturePre(dl.FoldPreprocessor):
             def fit(self, *args, **kwargs):
                 super().fit(*args, **kwargs)
+                c.need(np.array_equal(self.detect_lod_mask(args[0]), local_lod), "训练折 LOD 标记无法独立复算")
+                state["lod_floor_"] = self.lod_floor_.copy()
                 state.update(eps_map_=dict(self.eps_map_), mean_=self.mean_.copy(), std_=self.std_.copy())
                 return self
 
@@ -369,7 +369,7 @@ def fold_isolation_canary(c, ds, splits):
                 state["Sigma_"] = self.Sigma_.copy()
                 raise EndCopulaFit
 
-        def components(X, M, C, Y, style, defects, cols, fine, coarse, R, graph, **kw):
+        def components(X, M, Y, style, defects, cols, fine, coarse, R, graph, **kw):
             c.need(np.array_equal(X, ds.X_raw[tr], equal_nan=True) and np.array_equal(Y, ds.Y_sens.iloc[tr])
                    and np.array_equal(style, ds.y_fine[tr]) and np.array_equal(defects, ds.Y_defect_5[tr]),
                    "生产路径传入的训练行有误")
@@ -378,7 +378,7 @@ def fold_isolation_canary(c, ds, splits):
             with patch.object(models, "FoldPreprocessor", CapturePre), patch.object(
                     models, "NonparanormalCopulaImputer", CaptureCopula):
                 try:
-                    production_pipeline(X, M, C, Y, style, defects, cols, fine, coarse, R, graph, **kw)
+                    production_pipeline(X, M, Y, style, defects, cols, fine, coarse, R, graph, **kw)
                 except EndCopulaFit:
                     pass
                 else:
@@ -409,7 +409,7 @@ def fold_isolation_canary(c, ds, splits):
     with threadpool_limits(limits=1):
         a, b = fit(ds), fit(alt)
     c.evidence["parameters"] = {}
-    for k in ("eps_map_", "mean_", "std_", "Sigma_", "tau_matrix_"):
+    for k in ("lod_floor_", "eps_map_", "mean_", "std_", "Sigma_", "tau_matrix_"):
         v, w = a[k], b[k]
         if k == "eps_map_":
             c.need(set(v) == set(w) and len(v) == 33, "eps_map_ 键集合错误")
@@ -575,7 +575,7 @@ def demo_cases_check(c, obj, ds, splits, fold_ids):
         j, s = candidates[0]
         te = s["test_idx"]
         c.need(s["split_id"] in fold_ids, f"Beer #{bid} 未在当前明细中找到对应外折")
-        mask = dl.generate_mcar_mask(ds.M_orig[te], rate, 0, extra_seed_offset=j*7)[te.index(i)]
+        mask = dl.generate_mcar_mask(ds.M_orig, rate, 0)[i]
         retest = case["top3_retest_compounds"]
         c.need(round(float(mask.mean()),4) == case["miss_rate_actual"], f"Beer #{bid} 案例掩码率未能复现")
         c.need(0 < len(retest) <= 3 and len({t["compound"] for t in retest}) == len(retest),

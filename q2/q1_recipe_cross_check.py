@@ -70,7 +70,6 @@ def evaluate_counterfactual_profiles(
         bundle = fit_fold_pipeline(
             ds.X_raw[tr],
             ds.M_orig[tr],
-            ds.C_lod[tr],
             Y_sens_all[tr],
             ds.y_fine[tr],
             ds.Y_defect_5[tr],
@@ -120,8 +119,7 @@ def evaluate_counterfactual_profiles(
         triage = MondrianRiskTriage().fit(oof_tri, alpha_safe=0.10, alpha_defect=0.10)
 
         X_pair = np.vstack([ds.X_raw[[pos]], X_after_raw[[k_i]]])
-        C_pair = np.vstack([ds.C_lod[[pos]], ds.C_lod[[pos]]])
-        out = predict_fold_bundle(bundle, X_pair, C_pair)
+        out = predict_fold_bundle(bundle, X_pair)
         p_u = noisy_or.predict_proba(out["p_def5"])
         itv = cp_reg.predict_intervals(out["y_sens"], out["var_imp"], 0.0)
         s_def = np.maximum(itv["scale"][:, DEF5_IDX], 0.15)

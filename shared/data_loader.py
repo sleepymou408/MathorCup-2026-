@@ -198,6 +198,12 @@ class FoldPreprocessor:
 
     def fit(self, X_train_raw: np.ndarray) -> "FoldPreprocessor":
         X = np.array(X_train_raw, dtype=np.float64, copy=True)
+        # A column plateau is learned from observed training cells only.
+        self.lod_floor_ = np.full(X.shape[1], LOD_GLOBAL_FLOOR)
+        for j, col in enumerate(X.T):
+            observed = col[np.isfinite(col)]
+            if observed.size and np.sum(np.abs(observed - observed.min()) <= 1e-6) >= 5:
+                self.lod_floor_[j] = observed.min()
         self.eps_map_ = {}
         for j in self.identity_idx:
             obs = X[:, j]
@@ -213,6 +219,10 @@ class FoldPreprocessor:
         self.mean_ = np.where(np.isnan(self.mean_), 0.0, self.mean_)
         self.median_ = np.where(np.isnan(self.median_), 0.0, self.median_)
         return self
+
+    def detect_lod_mask(self, X_raw: np.ndarray) -> np.ndarray:
+        """Apply the trained floors to visible entries, never to hidden values."""
+        return np.abs(X_raw - self.lod_floor_) <= 1e-6
 
     def transform(self, X_raw: np.ndarray) -> np.ndarray:
         X = np.array(X_raw, dtype=np.float64, copy=True)

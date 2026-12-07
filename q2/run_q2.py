@@ -326,7 +326,6 @@ def run_experiments(
             bundle = fit_fold_pipeline(
                 ds.X_raw[tr],
                 ds.M_orig[tr],
-                ds.C_lod[tr],
                 Y_sens_all[tr],
                 ds.y_fine[tr],
                 ds.Y_defect_5[tr],
@@ -397,10 +396,10 @@ def run_experiments(
                 n_rep_here = 1 if r == 0.0 else int(mcar_repeats)
                 for mrep in range(n_rep_here):
                     m_te = generate_mcar_mask(
-                        ds.M_orig[te], rate=r, repeat_idx=mrep, extra_seed_offset=s_idx * 7
-                    )
+                        ds.M_orig, rate=r, repeat_idx=mrep
+                    )[te]
                     X_te_m = apply_mask(ds.X_raw[te], m_te)
-                    out = predict_fold_bundle(bundle, X_te_m, ds.C_lod[te])
+                    out = predict_fold_bundle(bundle, X_te_m)
 
                     if noisy_or is not None:
                         p_union = noisy_or.predict_proba(out["p_def5"])

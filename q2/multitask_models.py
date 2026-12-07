@@ -415,7 +415,6 @@ class FoldModelBundle:
 
 def _featurize(
     X_raw_masked: np.ndarray,
-    C_lod: np.ndarray,
     fp: FoldPreprocessor,
     imputer: Optional[NonparanormalCopulaImputer],
     comm_scaler: Optional[StandardScaler],
@@ -432,7 +431,7 @@ def _featurize(
         var_imp = miss_mask.astype(np.float64)
         return Z_std, var_imp, miss_rate
 
-    res: CopulaImputeResult = imputer.transform(X_t, C_lod=C_lod)
+    res: CopulaImputeResult = imputer.transform(X_t, C_lod=fp.detect_lod_mask(X_raw_masked))
     Z_std = fp.standardize(res.X_imp)
     if use_comm_features:
         cf = comm_scaler.transform(res.comm_features) if comm_scaler is not None else res.comm_features
@@ -446,7 +445,6 @@ def _featurize(
 def _build_missing_views(
     X_raw_tr: np.ndarray,
     M_orig_tr: np.ndarray,
-    C_lod_tr: np.ndarray,
     fp: FoldPreprocessor,
     imputer: Optional[NonparanormalCopulaImputer],
     comm_scaler: Optional[StandardScaler],
@@ -463,7 +461,7 @@ def _build_missing_views(
         else:
             m = generate_mcar_mask(M_orig_tr, rate=rate, repeat_idx=0, extra_seed_offset=seed_offset + r_i * 19)
             X_m = apply_mask(X_raw_tr, m)
-        Xf, _, mr = _featurize(X_m, C_lod_tr, fp, imputer, comm_scaler, use_comm_features)
+        Xf, _, mr = _featurize(X_m, fp, imputer, comm_scaler, use_comm_features)
         feats.append(Xf)
         miss_rates.append(mr)
         src_rows.append(np.arange(n, dtype=int))
@@ -504,7 +502,6 @@ def _predict_dual_regime(
 def fit_fold_pipeline(
     X_raw_tr: np.ndarray,
     M_orig_tr: np.ndarray,
-    C_lod_tr: np.ndarray,
     Y_sens_tr: np.ndarray,
     y_fine_tr: np.ndarray,
     Y_def5_tr: np.ndarray,
@@ -560,9 +557,9 @@ def fit_fold_pipeline(
                 random_state=seed,
             ).fit(X_tr_t)
         # Fit StandardScaler on community features spanning 0% and 50% missingness
-        res0 = imputer.transform(X_tr_t, C_lod=C_lod_tr)
+        res0 = imputer.transform(X_tr_t, C_lod=fp.detect_lod_mask(X_raw_tr))
         m50_sc = generate_mcar_mask(M_orig_tr, rate=0.5, repeat_idx=0, extra_seed_offset=seed + 11)
-        res50 = imputer.transform(fp.transform(apply_mask(X_raw_tr, m50_sc)), C_lod=C_lod_tr)
+        res50 = imputer.transform(fp.transform(apply_mask(X_raw_tr, m50_sc)), C_lod=fp.detect_lod_mask(apply_mask(X_raw_tr, m50_sc)))
         comm_scaler = StandardScaler().fit(np.vstack([res0.comm_features, res50.comm_features]))
     use_copula = use_imputer
 
@@ -612,13 +609,13 @@ def fit_fold_pipeline(
                         lambda_grid=(imputer.best_lambda_,),
                         random_state=seed + infold_i,
                     ).fit(fp_in.transform(X_raw_tr[itr]))
-                r0_in = imp_in.transform(fp_in.transform(X_raw_tr[itr]), C_lod=C_lod_tr[itr])
+                r0_in = imp_in.transform(fp_in.transform(X_raw_tr[itr]), C_lod=fp_in.detect_lod_mask(X_raw_tr[itr]))
                 m50_in = generate_mcar_mask(M_orig_tr[itr], rate=0.5, repeat_idx=0, extra_seed_offset=seed + 23 + infold_i)
-                r50_in = imp_in.transform(fp_in.transform(apply_mask(X_raw_tr[itr], m50_in)), C_lod=C_lod_tr[itr])
+                r50_in = imp_in.transform(fp_in.transform(apply_mask(X_raw_tr[itr], m50_in)), C_lod=fp_in.detect_lod_mask(apply_mask(X_raw_tr[itr], m50_in)))
                 sc_in = StandardScaler().fit(np.vstack([r0_in.comm_features, r50_in.comm_features]))
 
             # Clean inner backbone (unique itr beers; lighter n_estimators=80 for fast OOF)
-            X_in_clean, _, mr_in_clean = _featurize(X_raw_tr[itr], C_lod_tr[itr], fp_in, imp_in, sc_in, use_copula)
+            X_in_clean, _, mr_in_clean = _featurize(X_raw_tr[itr], fp_in, imp_in, sc_in, use_copula)
             sm_in_c = HierarchicalStyleClassifier(
                 fine_classes, coarse_classes, random_state=seed + infold_i,
                 hierarchical=use_hier, reg_c=0.25, n_estimators=80
@@ -632,7 +629,7 @@ def fit_fold_pipeline(
             sens_in_a = None
             if use_aug:
                 X_in_aug, _, src_in = _build_missing_views(
-                    X_raw_tr[itr], M_orig_tr[itr], C_lod_tr[itr], fp_in, imp_in, sc_in,
+                    X_raw_tr[itr], M_orig_tr[itr], fp_in, imp_in, sc_in,
                     aug_rates=aug_rates, use_comm_features=use_copula, seed_offset=seed + 500 + infold_i * 31
                 )
                 n_copies = len(aug_rates)
@@ -664,7 +661,7 @@ def fit_fold_pipeline(
                     )
                     X_va_m = apply_mask(X_raw_tr[iva], m_va)
 
-                X_va_feat, var_va, mr_va = _featurize(X_va_m, C_lod_tr[iva], fp_in, imp_in, sc_in, use_copula)
+                X_va_feat, var_va, mr_va = _featurize(X_va_m, fp_in, imp_in, sc_in, use_copula)
                 _, pf_va, ys_va = _predict_dual_regime(sm_in_c, sm_in_a, sens_in_c, sens_in_a, X_va_feat, mr_va)
                 pd5_va = def_in.predict_proba(X_va_feat, Y_sens_def_hat=ys_va[:, def5_idx])
 
@@ -698,7 +695,7 @@ def fit_fold_pipeline(
                 b["y_sens_pred"] = b["y_sens_pred_raw"].copy()
 
     # 4. Fit Final Outer-Fold Models (Clean backbone + Augmented backbone)
-    X_clean_tr, _, _ = _featurize(X_raw_tr, C_lod_tr, fp, imputer, comm_scaler, use_copula)
+    X_clean_tr, _, _ = _featurize(X_raw_tr, fp, imputer, comm_scaler, use_copula)
     style_clean = HierarchicalStyleClassifier(
         fine_classes, coarse_classes, random_state=seed, hierarchical=use_hier, reg_c=0.25
     ).fit(X_clean_tr, y_fine_tr)
@@ -712,7 +709,7 @@ def fit_fold_pipeline(
     sensory_aug = None
     if use_aug:
         X_aug_tr, _, src_aug = _build_missing_views(
-            X_raw_tr, M_orig_tr, C_lod_tr, fp, imputer, comm_scaler,
+            X_raw_tr, M_orig_tr, fp, imputer, comm_scaler,
             aug_rates=aug_rates, use_comm_features=use_copula, seed_offset=seed + 100
         )
         n_copies = len(aug_rates)
@@ -734,7 +731,7 @@ def fit_fold_pipeline(
         Y_def_oof_hat = inner_oof_by_rate[0.0]["y_sens_pred"][:, def5_idx]
         if use_aug and 0.5 in inner_oof_by_rate:
             m50 = generate_mcar_mask(M_orig_tr, rate=0.5, repeat_idx=0, extra_seed_offset=seed + 333)
-            X_m50_tr, _, _ = _featurize(apply_mask(X_raw_tr, m50), C_lod_tr, fp, imputer, comm_scaler, use_copula)
+            X_m50_tr, _, _ = _featurize(apply_mask(X_raw_tr, m50), fp, imputer, comm_scaler, use_copula)
             X_def_fit = np.vstack([X_clean_tr, X_m50_tr])
             Y_def5_fit = np.vstack([Y_def5_tr, Y_def5_tr])
             Y_sens_def_true_fit = np.vstack([Y_sens_tr[:, def5_idx], Y_sens_tr[:, def5_idx]])
@@ -779,12 +776,11 @@ def fit_fold_pipeline(
 def predict_fold_bundle(
     bundle: FoldModelBundle,
     X_raw_te_masked: np.ndarray,
-    C_lod_te: np.ndarray,
 ) -> Dict[str, np.ndarray]:
     """Run end-to-end Tasks 1-3 inference on a (possibly masked) test set."""
     use_comm = bundle.imputer is not None
     X_feat, var_imp, miss_rate = _featurize(
-        X_raw_te_masked, C_lod_te, bundle.preprocessor, bundle.imputer, bundle.comm_scaler, use_comm
+        X_raw_te_masked, bundle.preprocessor, bundle.imputer, bundle.comm_scaler, use_comm
     )
     p_coarse, p_fine, y_sens_raw = _predict_dual_regime(
         bundle.style_clean, bundle.style_aug, bundle.sensory_clean, bundle.sensory_aug, X_feat, miss_rate
