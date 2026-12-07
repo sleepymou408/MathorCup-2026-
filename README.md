@@ -87,3 +87,49 @@ python -X utf8 q2/...                          # (待建)
 ## 数据说明
 
 原始附件（`1.csv` … `8.xlsx`）**不入库**。按 [`原始数据放置清单.md`](原始数据放置清单.md) 放入 `附件/` 目录后即可复现全部结果。
+
+---
+
+## 协作与推送须知（重要）
+
+### 1. 本仓库是 SHA-256 对象格式
+
+远程仓库使用 `sha256` 对象格式，而 `git init` 默认创建 `sha1`。**直接 `git init` + `git remote add` + `git push` 会报错**：
+
+```
+fatal: mismatched algorithms: client sha1; server sha256
+```
+
+两种正确做法：
+
+```powershell
+# 做法 A（推荐）：克隆，自动匹配格式
+git clone https://github.com/sleepymou408/MathorCup-2026-
+
+# 做法 B：已有本地目录需重建为 sha256
+git init --object-format=sha256
+git remote add origin https://github.com/sleepymou408/MathorCup-2026-
+git fetch origin
+git reset --soft origin/main      # 基于远程最新提交再 commit
+```
+
+### 2. 推送权限
+
+需具备本仓库 **write** 权限的 GitHub 账号凭据。无权限时表现为：
+
+```
+remote: Permission to sleepymou408/MathorCup-2026-.git denied to <当前凭据账号>
+fatal: unable to access ...: The requested URL returned error: 403
+```
+
+处理方式：仓库 Owner 在 *Settings → Collaborators* 添加对应账号，或使用具备 write 权限的 Personal Access Token。
+
+### 3. 离线传递
+
+如需在无权限环境下交接，可用 bundle：
+
+```powershell
+git bundle create repo.bundle main      # 导出
+git clone repo.bundle local-copy        # 另一台机器导入
+```
+
