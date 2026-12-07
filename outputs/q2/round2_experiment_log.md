@@ -28,3 +28,4 @@
 |[R2-08 proto_obs](round2_evidence/R2-08_proto_obs.zip)|KEEP|style_top1_mean，0.5320/0.5320/0.5320/0.5067|按实测通道取协方差子矩阵并按缺失率收缩，Full 和 A3 两端均提升，继续组合。|
 |[R2-09 proto44](round2_evidence/R2-09_proto44.zip)|REVERT|style_top1_mean，0.5600/0.5440/0.5480/0.4907|记录缩小到 44 列的原型对照；高缺失处理优先保留显式区分实测与插补的候选。|
 |[R2-10 exp09](round2_evidence/R2-10_exp09.zip)|REVERT|auc，0.6595/0.6504/0.6662/0.6468|按第一轮直接头的原始特征和 0.5 固定权重复跑。Full 完整谱 AUC 略降，70% 增益有限，分流不采用。|
+|[R2-11 compact](round2_evidence/R2-11_compact.zip)|REVERT|auc，0.6262/0.6369/0.6372/0.6369|仅使用五项概率、连续值及排序特征的 OOF 融合虽提高部分 PR-AUC，四端 ROC-AUC 均弱于基准。|
