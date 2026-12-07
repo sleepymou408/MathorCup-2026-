@@ -45,3 +45,4 @@
 |[R2-25 raps_rand](round2_evidence/R2-25_raps_rand.zip)|REVERT|mean_set_size，5.4800/5.5400|随机校准与确定性保留交叉类的 RAPS 在基线骨干上集合变大。|
 |[R2-26 sd0](round2_evidence/R2-26_sd0.zip)|REVERT|width_error_spearman_core40，0.2715/0.2757|不惩罚分歧系数时宽度与误差的相关性下降，边际带加宽。|
 |[R2-27 sd2](round2_evidence/R2-27_sd2.zip)|REVERT|width_error_spearman_core40，0.2746/0.2773|正则化分歧斜率缓和了恶化，独立加入仍不如双尺度。|
+|[R2-28 sd1j](round2_evidence/R2-28_sd1j.zip)|REVERT|width_error_spearman_core40，0.2746/0.2773|将三元尺度混入联合尺度可缩窄联合带，但完整谱联合覆盖为 .896。|
