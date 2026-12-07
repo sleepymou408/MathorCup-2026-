@@ -26,3 +26,4 @@
 |[R2-06 rankstyle](round2_evidence/R2-06_rankstyle.zip)|REVERT|style_top1_mean，0.5600/0.5120/0.5440/0.4920|单独切换双空间后 Full 的 0% 从 .520 升至 .560，但 70% 未升，A3 的 70% 略低。保留为后续路由组合的受控成分。|
 |[R2-07 svc44](round2_evidence/R2-07_svc44.zip)|REVERT|style_top1_mean，0.5320/0.5253/0.5280/0.4920|校准 RBF-SVC 改善 Full，A3 的 70% 从 .4933 至 .4920；单独加入未满足两端要求。|
 |[R2-08 proto_obs](round2_evidence/R2-08_proto_obs.zip)|KEEP|style_top1_mean，0.5320/0.5320/0.5320/0.5067|按实测通道取协方差子矩阵并按缺失率收缩，Full 和 A3 两端均提升，继续组合。|
+|[R2-09 proto44](round2_evidence/R2-09_proto44.zip)|REVERT|style_top1_mean，0.5600/0.5440/0.5480/0.4907|记录缩小到 44 列的原型对照；高缺失处理优先保留显式区分实测与插补的候选。|
