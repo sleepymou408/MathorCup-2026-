@@ -18,3 +18,6 @@ Thumbs.db
 
 # Isolated Q2 screening outputs and transient source copies
 /outputs/q2/_overnight/
+
+# Round 2 isolated screens and replay cache
+/outputs/q2/_round2/
