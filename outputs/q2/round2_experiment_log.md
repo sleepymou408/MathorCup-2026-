@@ -31,3 +31,4 @@
 |[R2-11 compact](round2_evidence/R2-11_compact.zip)|REVERT|auc，0.6262/0.6369/0.6372/0.6369|仅使用五项概率、连续值及排序特征的 OOF 融合虽提高部分 PR-AUC，四端 ROC-AUC 均弱于基准。|
 |[R2-12 markers](round2_evidence/R2-12_markers.zip)|REVERT|auc，0.6374/0.6313/0.6358/0.6163|加入物理标记和粗类后，两种模型的端点排序回落，融合分流漏检增加。|
 |[R2-13 chem](round2_evidence/R2-13_chem.zip)|REVERT|auc，0.6266/0.6221/0.6270/0.6055|增加 231 维降权谱的微小样本直接头在两端均未超过五缺陷组合。|
+|[R2-14 fault_en](round2_evidence/R2-14_fault_en.zip)|KEEP|auc，0.7033/0.6833/0.6998/0.6715|五个带化学标记的 ElasticNet 概率改善四端 AUC、PR 和 Brier。新分数在 70% 的绿灯 FNR 超过 3%，保留独立操作分流。|
