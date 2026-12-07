@@ -30,7 +30,7 @@ def diagnose(beer_id=57):
     oof = {r: dict(y_true=b["y_sens_true"], y_pred=b["y_sens_pred"], var_imp=b["var_imp"],
                    sample_id=np.arange(len(tr)), **({"sd_ens": b["sd_ens"]} if "sd_ens" in b else {}))
            for r,b in bundle.inner_oof_by_rate.items()}
-    cp = MaskConditionalConformalRegressor(seed=seed).fit(oof,bundle.W_sens,alpha=CONFORMAL_ALPHA,core_idx=CORE_40_IDX)
+    cp = MaskConditionalConformalRegressor(seed=seed, use_intensity=True).fit(oof,bundle.W_sens,alpha=CONFORMAL_ALPHA,core_idx=CORE_40_IDX)
     k = d.Y_sens.columns.get_loc("X4vg")
     dk = list(DEF5_IDX).index(k)
     case = dict(beer_id=beer_id, split=sp["split_id"], true_style=d.y_fine[row], true_4vg=float(y[row,k]),

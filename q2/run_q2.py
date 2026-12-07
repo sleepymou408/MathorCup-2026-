@@ -385,7 +385,7 @@ def run_experiments(
                             "y_true": ds.y_defect_union[tr],
                             "p_oof": noisy_or.predict_proba(b["p_def5"]),
                         }
-                    cp_reg = MaskConditionalConformalRegressor(mode="local", seed=fold_seed).fit(
+                    cp_reg = MaskConditionalConformalRegressor(mode="local", use_intensity=True, seed=fold_seed).fit(
                         oof_reg, bundle.W_sens, alpha=CONFORMAL_ALPHA, core_idx=CORE_40_IDX
                     )
                     aps_cls = APSStyleConformal(seed=fold_seed).fit(oof_aps, alpha=CONFORMAL_ALPHA)

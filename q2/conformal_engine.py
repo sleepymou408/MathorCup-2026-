@@ -62,17 +62,18 @@ def _weights(x):
 
 
 class MaskConditionalConformalRegressor:
-    def __init__(self, mode="local", seed=2026):
+    def __init__(self, mode="local", seed=2026, *, use_intensity=False):
         if mode not in ("plain", "local"):
             raise ValueError("Unknown mode")
         self.mode, self.seed = mode, seed
+        self.use_intensity = use_intensity
 
     def fit(self, oof_by_rate, W_feat, alpha=0.10, core_idx=None):
         """Reserve roughly one third of distinct IDs for NNLS, the rest for both CP methods."""
         w = _weights(W_feat)
         d = len(w)
         core = _indices(range(min(40, d)) if core_idx is None else core_idx, d)
-        rs, us, rates, ids = [], [], [], []
+        rs, us, rates, ids, predictions = [], [], [], [], []
         for rate, b in oof_by_rate.items():
             y, p = _arr(b["y_true"], 2), _arr(b["y_pred"], 2)
             v = _arr(b["var_imp"], 2, True)
@@ -82,6 +83,8 @@ class MaskConditionalConformalRegressor:
             if keys.shape != (len(y),):
                 raise ValueError("Expected one sample_id per row")
             ids.extend(keys.tolist())
+            if self.use_intensity:
+                predictions.append(p)
             rs.append(abs(y - p))
             us.append(np.sqrt(v @ w.T))
             rates.extend([_bucket(rate)] * len(y))
@@ -93,6 +96,9 @@ class MaskConditionalConformalRegressor:
         perm = np.random.default_rng(self.seed).permutation(n)
         tune = np.isin(inv, perm[:n // 3])
         a, k = np.ones(d), np.zeros(d)
+        self.intensity_coef_ = np.zeros(d)
+        intensity = np.maximum(np.vstack(predictions), 0.0) if self.use_intensity else None
+        a_joint, k_joint = a.copy(), k.copy()
         if self.mode == "local" and tune.any():
             for j in range(d):
                 x, target = u[tune, j], r[tune, j]
@@ -102,18 +108,29 @@ class MaskConditionalConformalRegressor:
                     # Lower-bounded intercept via a = EPS + a_nonnegative.
                     coef, _ = nnls(np.column_stack((np.ones(len(x)), x)), target - EPS)
                     a[j], k[j] = EPS + coef[0], coef[1]
+                a_joint[j], k_joint[j] = a[j], k[j]
+                if self.use_intensity and j in core:
+                    # Stronger predicted sensations can have larger absolute panel errors.
+                    design = np.column_stack((np.ones(len(x)), x, intensity[tune, j]))
+                    coef, _ = nnls(design, target - EPS)
+                    a[j], k[j], self.intensity_coef_[j] = EPS + coef[0], coef[1], coef[2]
+        self.joint_coef_ = a_joint, k_joint
         cal = ~tune
         plain = _q(r[cal], alpha)
         if self.mode == "plain":
             joint = _q(r[cal][:, core].max(1), alpha)
             qs = {b: (plain, joint) for b in RATES}
         else:
-            score = r / (a + k * u)
+            scale = a + k * u
+            if self.use_intensity:
+                scale = scale + self.intensity_coef_ * intensity
+            score = r / scale
+            joint_scores = r / (a_joint + k_joint * u)
             qs = {}
             for b in np.unique(rates):
                 rows = cal & (rates == b)
                 try:
-                    qs[b] = (_q(score[rows], alpha), _q(score[rows][:, core].max(1), alpha))
+                    qs[b] = (_q(score[rows], alpha), _q(joint_scores[rows][:, core].max(1), alpha))
                 except ValueError as exc:
                     raise ValueError(f"Missing-rate bucket {b}: {exc}") from exc
         self.W_feat_, self.core_idx_, self.q_plain_ = w, core, plain
@@ -129,8 +146,14 @@ class MaskConditionalConformalRegressor:
         if b not in self.quantiles_:
             raise ValueError(f"No calibration rows in bucket {b}")
         q, joint = self.quantiles_[b]
-        s = self.sigma0_ + self.kappa_ * np.sqrt(v @ self.W_feat_.T)
-        h, hj = s * q, s[:, self.core_idx_] * joint
+        uncertainty = np.sqrt(v @ self.W_feat_.T)
+        s = self.sigma0_ + self.kappa_ * uncertainty
+        if self.use_intensity:
+            s = s + self.intensity_coef_ * np.maximum(p, 0.0)
+        aj, kj = self.joint_coef_
+        sj = aj + kj * uncertainty
+        h, hj = s * q, sj[:, self.core_idx_] * joint
+        hj = np.maximum(hj, h[:, self.core_idx_])
         c = p[:, self.core_idx_]
         return dict(lower=p-h, upper=p+h, scale=s, width=2*h, joint_lower=c-hj,
                     joint_upper=c+hj, joint_width=2*hj)

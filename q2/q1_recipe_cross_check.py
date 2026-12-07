@@ -113,7 +113,7 @@ def evaluate_counterfactual_profiles(
             }
             for r in MISSING_RATES
         }
-        cp_reg = MaskConditionalConformalRegressor(mode="local", seed=GLOBAL_SEED + int(bid)).fit(
+        cp_reg = MaskConditionalConformalRegressor(mode="local", use_intensity=True, seed=GLOBAL_SEED + int(bid)).fit(
             oof_reg, bundle.W_sens, alpha=CONFORMAL_ALPHA, core_idx=CORE_40_IDX
         )
         triage = MondrianRiskTriage().fit(oof_tri, alpha_safe=0.10, alpha_defect=0.10)
