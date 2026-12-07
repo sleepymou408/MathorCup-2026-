@@ -33,3 +33,4 @@
 |[R2-13 chem](round2_evidence/R2-13_chem.zip)|REVERT|auc，0.6266/0.6221/0.6270/0.6055|增加 231 维降权谱的微小样本直接头在两端均未超过五缺陷组合。|
 |[R2-14 fault_en](round2_evidence/R2-14_fault_en.zip)|KEEP|auc，0.7033/0.6833/0.6998/0.6715|五个带化学标记的 ElasticNet 概率改善四端 AUC、PR 和 Brier。新分数在 70% 的绿灯 FNR 超过 3%，保留独立操作分流。|
 |[R2-15 fault_svc](round2_evidence/R2-15_fault_svc.zip)|REVERT|auc，0.6848/0.6605/0.6820/0.6488|每个啤酒只抽一份增强视图供 SVC 内部概率校准。排序改进弱于稀疏缺陷专家。|
+|[R2-16 fault_svr](round2_evidence/R2-16_fault_svr.zip)|REVERT|auc，0.6680/0.6469/0.6659/0.6433|连续 SVR 的超阈概率仅由另一组训练啤酒的残差估计，排序与精度整体弱于稀疏头。|
