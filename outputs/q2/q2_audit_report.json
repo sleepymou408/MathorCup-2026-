@@ -1,0 +1,1033 @@
+{
+  "status": "WARN",
+  "utc": "2026-12-07T13:54:12.774211+00:00",
+  "require_full_15_folds": true,
+  "n_folds_detected": 15,
+  "checks": {
+    "static_leakage_scan": {
+      "status": "WARN",
+      "errors": [],
+      "warnings": [
+        "q2/run_q2.py:399 外折评测使用基础种子加 s_idx * 7，与协议仅列基础公式有差异"
+      ],
+      "evidence": {
+        "contract_keys": [
+          "GLOBAL_SEED",
+          "CV_N_SPLITS",
+          "CV_N_REPEATS",
+          "MISSING_RATES",
+          "MCAR_REPEATS",
+          "CONFORMAL_ALPHA",
+          "LOG10_37",
+          "IDENTITY_33",
+          "DERIVED_5",
+          "INTERNAL_STANDARD_FLAG",
+          "LOD_GLOBAL_FLOOR",
+          "COARSE_MAP_FULL_21",
+          "COARSE_MAP_Q2_22",
+          "LOW_NO_ALL_8",
+          "LOW_NO_STRICT_6",
+          "LOW_NO_BENCHMARK_BEER",
+          "AF_30",
+          "CORE_40",
+          "EXCL_10",
+          "SENS_50",
+          "RUBRIC_PARENT_CHILD",
+          "RUBRIC_BLOCKS",
+          "DEFECT_5_SENSORY",
+          "DEFECT_MAIN_TAU",
+          "DEFECT_SENSITIVITY_TAUS",
+          "DEFECT_CHEM_THRESHOLDS",
+          "MISSING_DIACETYL_BEERS"
+        ],
+        "files": [
+          "q2/__init__.py",
+          "q2/conformal_engine.py",
+          "q2/copula_imputer.py",
+          "q2/eb_defect_risk.py",
+          "q2/metrics_utils.py",
+          "q2/multitask_models.py",
+          "q2/optional_residual_mae.py",
+          "q2/plot_q2_figures.py",
+          "q2/q1_recipe_cross_check.py",
+          "q2/run_q2.py",
+          "q2/smoke_test_fold0.py",
+          "shared/__init__.py",
+          "shared/contract_config.py",
+          "shared/data_loader.py"
+        ],
+        "seed_sites": [
+          [
+            "q2/conformal_engine.py:65",
+            "2026"
+          ],
+          [
+            "q2/conformal_engine.py:181",
+            "2026"
+          ],
+          [
+            "q2/conformal_engine.py:182",
+            "seed"
+          ],
+          [
+            "q2/conformal_engine.py:289",
+            "2026"
+          ],
+          [
+            "q2/conformal_engine.py:187",
+            "self.seed"
+          ],
+          [
+            "q2/conformal_engine.py:93",
+            "self.seed"
+          ],
+          [
+            "q2/copula_imputer.py:61",
+            "2026"
+          ],
+          [
+            "q2/copula_imputer.py:75",
+            "int(random_state)"
+          ],
+          [
+            "q2/copula_imputer.py:198",
+            "self.random_state"
+          ],
+          [
+            "q2/eb_defect_risk.py:189",
+            "2026"
+          ],
+          [
+            "q2/multitask_models.py:504",
+            "GLOBAL_SEED"
+          ],
+          [
+            "q2/multitask_models.py:74",
+            "GLOBAL_SEED"
+          ],
+          [
+            "q2/multitask_models.py:247",
+            "GLOBAL_SEED"
+          ],
+          [
+            "q2/multitask_models.py:333",
+            "GLOBAL_SEED"
+          ],
+          [
+            "q2/multitask_models.py:87",
+            "int(random_state)"
+          ],
+          [
+            "q2/multitask_models.py:256",
+            "int(random_state)"
+          ],
+          [
+            "q2/multitask_models.py:336",
+            "int(random_state)"
+          ],
+          [
+            "q2/multitask_models.py:290",
+            "self.random_state"
+          ],
+          [
+            "q2/multitask_models.py:575",
+            "seed + 77"
+          ],
+          [
+            "q2/multitask_models.py:702",
+            "seed"
+          ],
+          [
+            "q2/multitask_models.py:707",
+            "seed"
+          ],
+          [
+            "q2/multitask_models.py:120",
+            "self.random_state"
+          ],
+          [
+            "q2/multitask_models.py:124",
+            "self.random_state"
+          ],
+          [
+            "q2/multitask_models.py:281",
+            "self.random_state"
+          ],
+          [
+            "q2/multitask_models.py:719",
+            "seed + 200"
+          ],
+          [
+            "q2/multitask_models.py:725",
+            "seed + 200"
+          ],
+          [
+            "q2/multitask_models.py:747",
+            "seed"
+          ],
+          [
+            "q2/multitask_models.py:751",
+            "seed"
+          ],
+          [
+            "q2/multitask_models.py:133",
+            "self.random_state"
+          ],
+          [
+            "q2/multitask_models.py:137",
+            "self.random_state"
+          ],
+          [
+            "q2/multitask_models.py:371",
+            "self.random_state + k"
+          ],
+          [
+            "q2/multitask_models.py:545",
+            "seed"
+          ],
+          [
+            "q2/multitask_models.py:622",
+            "seed + infold_i"
+          ],
+          [
+            "q2/multitask_models.py:626",
+            "seed + infold_i"
+          ],
+          [
+            "q2/multitask_models.py:653",
+            "seed + infold_i"
+          ],
+          [
+            "q2/multitask_models.py:551",
+            "seed"
+          ],
+          [
+            "q2/multitask_models.py:556",
+            "seed"
+          ],
+          [
+            "q2/multitask_models.py:639",
+            "seed + 100 + infold_i"
+          ],
+          [
+            "q2/multitask_models.py:643",
+            "seed + 100 + infold_i"
+          ],
+          [
+            "q2/multitask_models.py:597",
+            "seed + infold_i"
+          ],
+          [
+            "q2/multitask_models.py:604",
+            "seed + infold_i"
+          ],
+          [
+            "q2/multitask_models.py:609",
+            "seed + infold_i"
+          ],
+          [
+            "q2/optional_residual_mae.py:111",
+            "GLOBAL_SEED"
+          ],
+          [
+            "q2/optional_residual_mae.py:202",
+            "GLOBAL_SEED"
+          ],
+          [
+            "q2/optional_residual_mae.py:115",
+            "random_state"
+          ],
+          [
+            "q2/optional_residual_mae.py:125",
+            "self.random_state"
+          ],
+          [
+            "q2/optional_residual_mae.py:145",
+            "self.random_state"
+          ],
+          [
+            "q2/optional_residual_mae.py:214",
+            "self.random_state"
+          ],
+          [
+            "q2/q1_recipe_cross_check.py:70",
+            "GLOBAL_SEED + int(bid)"
+          ],
+          [
+            "q2/q1_recipe_cross_check.py:117",
+            "GLOBAL_SEED + int(bid)"
+          ],
+          [
+            "q2/run_q2.py:312",
+            "GLOBAL_SEED + s_idx * 101"
+          ],
+          [
+            "q2/run_q2.py:319",
+            "fold_seed"
+          ],
+          [
+            "q2/run_q2.py:326",
+            "fold_seed"
+          ],
+          [
+            "q2/run_q2.py:389",
+            "fold_seed"
+          ],
+          [
+            "q2/run_q2.py:392",
+            "fold_seed"
+          ],
+          [
+            "shared/contract_config.py:17",
+            "2026"
+          ],
+          [
+            "shared/data_loader.py:292",
+            "GLOBAL_SEED"
+          ],
+          [
+            "shared/data_loader.py:395",
+            "mcar_mask_seed(repeat_idx, rate) + int(extra_seed_offset)"
+          ],
+          [
+            "shared/data_loader.py:255",
+            "GLOBAL_SEED"
+          ],
+          [
+            "shared/data_loader.py:312",
+            "seed"
+          ],
+          [
+            "shared/data_loader.py:363",
+            "GLOBAL_SEED"
+          ],
+          [
+            "shared/data_loader.py:396",
+            "seed"
+          ]
+        ],
+        "alignment_sites": [
+          [
+            "q2/conformal_engine.py:144",
+            "array_equal"
+          ],
+          [
+            "q2/eb_defect_risk.py:163",
+            "map"
+          ],
+          [
+            "q2/optional_residual_mae.py:295",
+            "map"
+          ],
+          [
+            "q2/optional_residual_mae.py:355",
+            "array_equal"
+          ],
+          [
+            "q2/optional_residual_mae.py:360",
+            "array_equal"
+          ],
+          [
+            "q2/plot_q2_figures.py:438",
+            "set_index"
+          ],
+          [
+            "q2/plot_q2_figures.py:325",
+            "set_index"
+          ],
+          [
+            "q2/plot_q2_figures.py:260",
+            "set_index"
+          ],
+          [
+            "q2/run_q2.py:195",
+            "set_index"
+          ],
+          [
+            "q2/run_q2.py:210",
+            "set_index"
+          ],
+          [
+            "shared/data_loader.py:105",
+            "array_equal"
+          ],
+          [
+            "shared/data_loader.py:102",
+            "sort_values"
+          ],
+          [
+            "shared/data_loader.py:103",
+            "sort_values"
+          ]
+        ],
+        "contract_imports": {
+          "q2/__init__.py": [],
+          "q2/conformal_engine.py": [],
+          "q2/copula_imputer.py": [],
+          "q2/eb_defect_risk.py": [],
+          "q2/metrics_utils.py": [
+            "AF_30",
+            "CORE_40",
+            "SENS_50"
+          ],
+          "q2/multitask_models.py": [
+            "COARSE_MAP_Q2_22",
+            "DEFECT_5_SENSORY",
+            "GLOBAL_SEED",
+            "RUBRIC_BLOCKS",
+            "RUBRIC_PARENT_CHILD",
+            "SENS_50"
+          ],
+          "q2/optional_residual_mae.py": [
+            "DATA_DIR",
+            "GLOBAL_SEED",
+            "OUTPUT_Q2_DIR"
+          ],
+          "q2/plot_q2_figures.py": [
+            "CORE_40",
+            "OUTPUT_Q2_DIR"
+          ],
+          "q2/q1_recipe_cross_check.py": [
+            "COARSE_MAP_Q2_22",
+            "CONFORMAL_ALPHA",
+            "DEFECT_5_SENSORY",
+            "DEFECT_MAIN_TAU",
+            "GLOBAL_SEED",
+            "MISSING_RATES",
+            "OUTPUT_DIR",
+            "OUTPUT_Q2_DIR",
+            "SENS_50"
+          ],
+          "q2/run_q2.py": [
+            "COARSE_MAP_Q2_22",
+            "CONFORMAL_ALPHA",
+            "CORE_40",
+            "DEFECT_5_SENSORY",
+            "DEFECT_MAIN_TAU",
+            "GLOBAL_SEED",
+            "MCAR_REPEATS",
+            "MISSING_RATES",
+            "OUTPUT_Q2_DIR",
+            "SENS_50"
+          ],
+          "q2/smoke_test_fold0.py": [
+            "AF_30",
+            "CORE_40",
+            "MISSING_RATES",
+            "SENS_50"
+          ],
+          "shared/__init__.py": [
+            "*"
+          ],
+          "shared/contract_config.py": [],
+          "shared/data_loader.py": [
+            "COARSE_MAP_Q2_22",
+            "CORE_40",
+            "CV_N_REPEATS",
+            "CV_N_SPLITS",
+            "DATA_DIR",
+            "DEFECT_5_SENSORY",
+            "DEFECT_CHEM_THRESHOLDS",
+            "DEFECT_MAIN_TAU",
+            "GLOBAL_SEED",
+            "IDENTITY_33",
+            "LOD_GLOBAL_FLOOR",
+            "LOG10_37",
+            "MISSING_DIACETYL_BEERS",
+            "SENS_50",
+            "SHARED_DIR",
+            "mcar_mask_seed"
+          ]
+        },
+        "mask_offsets": [
+          [
+            "q2/multitask_models.py:564",
+            "seed + 11"
+          ],
+          [
+            "q2/multitask_models.py:464",
+            "seed_offset + r_i * 19"
+          ],
+          [
+            "q2/multitask_models.py:736",
+            "seed + 333"
+          ],
+          [
+            "q2/multitask_models.py:616",
+            "seed + 23 + infold_i"
+          ],
+          [
+            "q2/multitask_models.py:662",
+            "seed + 9000 + infold_i * 13"
+          ],
+          [
+            "q2/run_q2.py:399",
+            "s_idx * 7"
+          ]
+        ],
+        "scope": "AST 扫描可见的调用、参数及常量，不能证明任意动态 Python 无泄露。"
+      }
+    },
+    "data_contract_check": {
+      "status": "PASS",
+      "errors": [],
+      "warnings": [],
+      "evidence": {
+        "X_raw_shape": [
+          250,
+          231
+        ],
+        "M_orig_sum": 73,
+        "Y_sens_shape": [
+          250,
+          50
+        ],
+        "sensory_missing": 0,
+        "spearman_max_abs_error": 6.661338147750939e-16,
+        "defect_counts": [
+          13,
+          14,
+          21,
+          7,
+          8
+        ],
+        "defect_union": 56,
+        "defect_union_rate": 0.224,
+        "n_splits": 15,
+        "split_details": {
+          "r0_f0": {
+            "train": 200,
+            "test": 50,
+            "overlap": 0,
+            "union": 250
+          },
+          "r0_f1": {
+            "train": 200,
+            "test": 50,
+            "overlap": 0,
+            "union": 250
+          },
+          "r0_f2": {
+            "train": 200,
+            "test": 50,
+            "overlap": 0,
+            "union": 250
+          },
+          "r0_f3": {
+            "train": 200,
+            "test": 50,
+            "overlap": 0,
+            "union": 250
+          },
+          "r0_f4": {
+            "train": 200,
+            "test": 50,
+            "overlap": 0,
+            "union": 250
+          },
+          "r1_f0": {
+            "train": 200,
+            "test": 50,
+            "overlap": 0,
+            "union": 250
+          },
+          "r1_f1": {
+            "train": 200,
+            "test": 50,
+            "overlap": 0,
+            "union": 250
+          },
+          "r1_f2": {
+            "train": 200,
+            "test": 50,
+            "overlap": 0,
+            "union": 250
+          },
+          "r1_f3": {
+            "train": 200,
+            "test": 50,
+            "overlap": 0,
+            "union": 250
+          },
+          "r1_f4": {
+            "train": 200,
+            "test": 50,
+            "overlap": 0,
+            "union": 250
+          },
+          "r2_f0": {
+            "train": 200,
+            "test": 50,
+            "overlap": 0,
+            "union": 250
+          },
+          "r2_f1": {
+            "train": 200,
+            "test": 50,
+            "overlap": 0,
+            "union": 250
+          },
+          "r2_f2": {
+            "train": 200,
+            "test": 50,
+            "overlap": 0,
+            "union": 250
+          },
+          "r2_f3": {
+            "train": 200,
+            "test": 50,
+            "overlap": 0,
+            "union": 250
+          },
+          "r2_f4": {
+            "train": 200,
+            "test": 50,
+            "overlap": 0,
+            "union": 250
+          }
+        }
+      }
+    },
+    "fold_isolation_canary": {
+      "status": "WARN",
+      "errors": [],
+      "warnings": [
+        "全量载入的 C_lod 与仅训练折识别的掩码相差 17 格，未计入五类参数断言"
+      ],
+      "evidence": {
+        "split": "r0_f0",
+        "train": 200,
+        "test": 50,
+        "train_unchanged": true,
+        "test_X_changed_cells": 11536,
+        "test_Y_changed_cells": 2442,
+        "prior_note": "A1、Full、Full_ResMAE 使用附件 2.csv 的全 250 款酒相关矩阵先验。A3 每个外折仅用 200 款训练酒重算 Spearman 和 Louvain。同折同掩码的 Full 与 A3 差值衡量切换图先验及其调参流程的影响。",
+        "scope": "执行真实 A3 外折取数与建图路径，仅拟合指定三组件，不训练多任务预测头或审计内折 OOF 独立性。",
+        "train_graph_edges": 1587,
+        "train_graph_communities": 8,
+        "train_vs_attachment_max_abs": 0.11263822453304617,
+        "fold0_training_lod_cells_different_if_refit": 17,
+        "parameters": {
+          "eps_map_": {
+            "shape": [
+              33
+            ],
+            "elements": 33,
+            "max_abs_error": 0.0
+          },
+          "mean_": {
+            "shape": [
+              231
+            ],
+            "elements": 231,
+            "max_abs_error": 0.0
+          },
+          "std_": {
+            "shape": [
+              231
+            ],
+            "elements": 231,
+            "max_abs_error": 0.0
+          },
+          "Sigma_": {
+            "shape": [
+              231,
+              231
+            ],
+            "elements": 53361,
+            "max_abs_error": 0.0
+          },
+          "tau_matrix_": {
+            "shape": [
+              22,
+              5
+            ],
+            "elements": 110,
+            "max_abs_error": 0.0
+          }
+        }
+      }
+    },
+    "metrics_recomputation_check": {
+      "status": "PASS",
+      "errors": [],
+      "warnings": [],
+      "evidence": {
+        "n_folds_detected": 15,
+        "folds": [
+          "r0_f0",
+          "r0_f1",
+          "r0_f2",
+          "r0_f3",
+          "r0_f4",
+          "r1_f0",
+          "r1_f1",
+          "r1_f2",
+          "r1_f3",
+          "r1_f4",
+          "r2_f0",
+          "r2_f1",
+          "r2_f2",
+          "r2_f3",
+          "r2_f4"
+        ],
+        "models": [
+          "A1",
+          "A3",
+          "B0",
+          "Full",
+          "Full_ResMAE",
+          "Tabular_MAE"
+        ],
+        "fold_rows": 1440,
+        "summary_rows": 24,
+        "contract_mcar_repeats": 5,
+        "mcar_repeat_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "mcar_repeats_detected": 5,
+        "max_abs_errors": {
+          "mean": 0.0,
+          "pdr": 0.0,
+          "wilcoxon": 0.0
+        },
+        "comparisons": {
+          "mean": 144,
+          "pdr": 144,
+          "wilcoxon": 72
+        },
+        "wilcoxon_conventions": {
+          "tested": 60,
+          "self": 12
+        },
+        "groups": [
+          {
+            "model": "A1",
+            "missing_rate": 0.0,
+            "actual": 15,
+            "expected": 15,
+            "reported": 15.0
+          },
+          {
+            "model": "A1",
+            "missing_rate": 0.3,
+            "actual": 75,
+            "expected": 75,
+            "reported": 75.0
+          },
+          {
+            "model": "A1",
+            "missing_rate": 0.5,
+            "actual": 75,
+            "expected": 75,
+            "reported": 75.0
+          },
+          {
+            "model": "A1",
+            "missing_rate": 0.7,
+            "actual": 75,
+            "expected": 75,
+            "reported": 75.0
+          },
+          {
+            "model": "A3",
+            "missing_rate": 0.0,
+            "actual": 15,
+            "expected": 15,
+            "reported": 15.0
+          },
+          {
+            "model": "A3",
+            "missing_rate": 0.3,
+            "actual": 75,
+            "expected": 75,
+            "reported": 75.0
+          },
+          {
+            "model": "A3",
+            "missing_rate": 0.5,
+            "actual": 75,
+            "expected": 75,
+            "reported": 75.0
+          },
+          {
+            "model": "A3",
+            "missing_rate": 0.7,
+            "actual": 75,
+            "expected": 75,
+            "reported": 75.0
+          },
+          {
+            "model": "B0",
+            "missing_rate": 0.0,
+            "actual": 15,
+            "expected": 15,
+            "reported": 15.0
+          },
+          {
+            "model": "B0",
+            "missing_rate": 0.3,
+            "actual": 75,
+            "expected": 75,
+            "reported": 75.0
+          },
+          {
+            "model": "B0",
+            "missing_rate": 0.5,
+            "actual": 75,
+            "expected": 75,
+            "reported": 75.0
+          },
+          {
+            "model": "B0",
+            "missing_rate": 0.7,
+            "actual": 75,
+            "expected": 75,
+            "reported": 75.0
+          },
+          {
+            "model": "Full",
+            "missing_rate": 0.0,
+            "actual": 15,
+            "expected": 15,
+            "reported": 15.0
+          },
+          {
+            "model": "Full",
+            "missing_rate": 0.3,
+            "actual": 75,
+            "expected": 75,
+            "reported": 75.0
+          },
+          {
+            "model": "Full",
+            "missing_rate": 0.5,
+            "actual": 75,
+            "expected": 75,
+            "reported": 75.0
+          },
+          {
+            "model": "Full",
+            "missing_rate": 0.7,
+            "actual": 75,
+            "expected": 75,
+            "reported": 75.0
+          },
+          {
+            "model": "Full_ResMAE",
+            "missing_rate": 0.0,
+            "actual": 15,
+            "expected": 15,
+            "reported": 15.0
+          },
+          {
+            "model": "Full_ResMAE",
+            "missing_rate": 0.3,
+            "actual": 75,
+            "expected": 75,
+            "reported": 75.0
+          },
+          {
+            "model": "Full_ResMAE",
+            "missing_rate": 0.5,
+            "actual": 75,
+            "expected": 75,
+            "reported": 75.0
+          },
+          {
+            "model": "Full_ResMAE",
+            "missing_rate": 0.7,
+            "actual": 75,
+            "expected": 75,
+            "reported": 75.0
+          },
+          {
+            "model": "Tabular_MAE",
+            "missing_rate": 0.0,
+            "actual": 15,
+            "expected": 15,
+            "reported": 15.0
+          },
+          {
+            "model": "Tabular_MAE",
+            "missing_rate": 0.3,
+            "actual": 75,
+            "expected": 75,
+            "reported": 75.0
+          },
+          {
+            "model": "Tabular_MAE",
+            "missing_rate": 0.5,
+            "actual": 75,
+            "expected": 75,
+            "reported": 75.0
+          },
+          {
+            "model": "Tabular_MAE",
+            "missing_rate": 0.7,
+            "actual": 75,
+            "expected": 75,
+            "reported": 75.0
+          }
+        ],
+        "wilcoxon_note": "同一缺失档按 split_id 与 mcar_rep 一一配对。少于 5 对或全近零差按导出约定记 1。同折掩码重复不独立。",
+        "Full_minus_A3_means": {
+          "0.0": {
+            "style_top1": -0.005333333333333324,
+            "core40_mae": 2.2608247826675734e-05,
+            "core40_r2": 0.00037095220518149616,
+            "defect_roc_auc": 0.0007661106796753654,
+            "style_macro_f1": -0.0072794325283502825,
+            "full50_mae": -2.821322836002264e-05
+          },
+          "0.3": {
+            "style_top1": 0.010133333333333333,
+            "core40_mae": -0.001509899550353362,
+            "core40_r2": 0.004368432891248519,
+            "defect_roc_auc": 0.011722889673552074,
+            "style_macro_f1": 0.014079429737069831,
+            "full50_mae": -0.0014907194946630175
+          },
+          "0.5": {
+            "style_top1": 0.01626666666666667,
+            "core40_mae": -0.0029080716352523545,
+            "core40_r2": 0.009305246275790852,
+            "defect_roc_auc": 0.016699271221432645,
+            "style_macro_f1": 0.026577939804304965,
+            "full50_mae": -0.002794651785763674
+          },
+          "0.7": {
+            "style_top1": 0.029599999999999998,
+            "core40_mae": -0.004798648586494952,
+            "core40_r2": 0.01531678419223529,
+            "defect_roc_auc": 0.004407727128779742,
+            "style_macro_f1": 0.036118943891450005,
+            "full50_mae": -0.004583297105535007
+          }
+        }
+      }
+    },
+    "conformal_and_eb_check": {
+      "status": "PASS",
+      "errors": [],
+      "warnings": [],
+      "evidence": {
+        "calibration_rows": 4,
+        "eb_rows": 16,
+        "oof_note": "表中为 Mask-Conditional OOF-Conformal 在现有外折上的经验覆盖率与平均区间宽度。名义覆盖率为 90%，这些统计量不能给出标准 CV+ 理论保证。",
+        "triage_sum_max_abs_error": 2.220446049250313e-16,
+        "by_rate": [
+          {
+            "missing_rate": 0.0,
+            "marginal_coverage_core40": 0.9043666666666668,
+            "joint_coverage_core40": 0.9053333333333333,
+            "mean_piw_core40": 1.4473308631600117,
+            "mean_joint_piw_core40": 5.1074745336240195
+          },
+          {
+            "missing_rate": 0.3,
+            "marginal_coverage_core40": 0.9051066666666668,
+            "joint_coverage_core40": 0.9042666666666666,
+            "mean_piw_core40": 1.4483709227525976,
+            "mean_joint_piw_core40": 5.090765768818978
+          },
+          {
+            "missing_rate": 0.5,
+            "marginal_coverage_core40": 0.9052600000000001,
+            "joint_coverage_core40": 0.9082666666666668,
+            "mean_piw_core40": 1.4558050724148082,
+            "mean_joint_piw_core40": 5.125536857317461
+          },
+          {
+            "missing_rate": 0.7,
+            "marginal_coverage_core40": 0.9058333333333334,
+            "joint_coverage_core40": 0.9090666666666666,
+            "mean_piw_core40": 1.467474378120911,
+            "mean_joint_piw_core40": 5.144016450805025
+          }
+        ]
+      }
+    },
+    "demo_cases_check": {
+      "status": "PASS",
+      "errors": [],
+      "warnings": [],
+      "evidence": {
+        "cases": 4,
+        "beer_223_present": true,
+        "by_case": [
+          {
+            "beer": 2,
+            "split": "r0_f1",
+            "intervals": 10,
+            "missing": 119,
+            "retests": 3,
+            "verified_missing": 3
+          },
+          {
+            "beer": 40,
+            "split": "r0_f0",
+            "intervals": 10,
+            "missing": 120,
+            "retests": 3,
+            "verified_missing": 3
+          },
+          {
+            "beer": 223,
+            "split": "r0_f0",
+            "intervals": 10,
+            "missing": 114,
+            "retests": 3,
+            "verified_missing": 3
+          },
+          {
+            "beer": 57,
+            "split": "r0_f4",
+            "intervals": 10,
+            "missing": 125,
+            "retests": 3,
+            "verified_missing": 3
+          }
+        ],
+        "mask_scope": "复现 repeat=0、mcar_rep=0 的整批测试掩码，包含原始 NA 和模拟缺测。",
+        "beer_223_diacetyl": {
+          "observed": false,
+          "is_missing_diacetyl_list": true,
+          "oav_mean": null
+        }
+      }
+    }
+  },
+  "changed_inputs": [],
+  "input_sha256": {
+    "outputs/q2/q2_fold_level_records.csv": "829796280f490f73ff9b9c39d446f599b7089a29a01ce6bbf389bf1a3400d2b5",
+    "outputs/q2/q2_cv_metrics_by_missing_rate.csv": "8f7cdcff1539afc78b2ae4fe92528809a6caead2118b369f0e39a9dab8f6288b",
+    "outputs/q2/q2_conformal_calibration.csv": "8def379f0c237e30363930c1fd681beb02200e4816918455bea5055ae5c03e0c",
+    "outputs/q2/q2_style_eb_threshold_comparison.csv": "2432e9c9c7c2d94358bbc6a769fd6307eab3642ea1d8ab7f2e8b43ac31460c0b",
+    "outputs/q2/q2_batch_demo_cases.json": "4c74871950778109ce38dd2a2551f811b6c98423611a9777909bd023cdb912a9",
+    "q2/__init__.py": "07d4fa505b9cbb1369e5a33aacac4a46fcecb254f7f44026a664f10bec15dc26",
+    "q2/conformal_engine.py": "3771291d092230b0443b1126844324b03320c6dcc9d65a097bd32bed00dc9c25",
+    "q2/copula_imputer.py": "f075c49ee069133de4039926037892cb28ff58d3526b6fa4be64443016bab4cc",
+    "q2/eb_defect_risk.py": "3c0ffb2ab4d3dc97850483e7068618a5707cb2f1b69390e901560f26f8eba23f",
+    "q2/metrics_utils.py": "ce18d931ef7ec716a38d0d4180aa958f30c0bbd632052916fee212c63e947ec1",
+    "q2/multitask_models.py": "89ae6441074d40f1340f55ed6c743777a134a45df2f861c251462ba37f77e0f7",
+    "q2/optional_residual_mae.py": "4ebe3a12ab264dceeb144eb0f87e810b0e8782725a47ed438f5368e14e1712c3",
+    "q2/plot_q2_figures.py": "51d607384ed6abbfb6fa178b82f8be321792371cbbd9d5f1764ef07680907a05",
+    "q2/q1_recipe_cross_check.py": "b5553f9eba214a7dcc527e967f839aad79dfd5858a30eed64f4753a7cd3366c2",
+    "q2/run_q2.py": "b575135b44be3f0f6f3d1575be9247b4600d26e1f8a7517c2932fd31d2886f19",
+    "q2/smoke_test_fold0.py": "4997d06f1508e5c5fc7f4cbd61af1ca40821a50e50c978830e6a788de5a42c66",
+    "shared/__init__.py": "d69e327726407a40bf8d6528071ee231d6290cc734db1bfec85b3041d058c47e",
+    "shared/contract_config.py": "04797ce3cbfbda5efdc6ea3bb43f8774158912f869ce27af6749b72a25a8f093",
+    "shared/data_loader.py": "313f768ce2a9c82c2da43504ed67521a2907cdec7700cceb2ec937b780067c99",
+    "团队并行开发_全局口径与接口锁定协议.md": "be289df0019e87f6caffbed11f1cadcd9b1f0b5aa4c86126e4335dbb9b6cffd0",
+    "shared/splits_3x5.json": "f9a9c7893ca05954e4d7fe9e694c2188b04c48675c306dc613b63d1023232be7",
+    "shared/louvain_communities_231.json": "1372b4c11eecd7f180c646f00b2f77502b15ce40bd998c9cfa4be36a257d85a4",
+    "2026年MathorCup大数据挑战赛-赛道A复赛/附件/1.csv": "419849227a02e0c792cd405e6865035b7f58af1a92efa362dbb68a7ca2882f69",
+    "2026年MathorCup大数据挑战赛-赛道A复赛/附件/2.csv": "415709ac10f2f730d31f249bd6ac108250bdfbfd62e0055f4d8db9b41ec9cc4c",
+    "2026年MathorCup大数据挑战赛-赛道A复赛/附件/4.csv": "43a7b38682ed81ce64d97ebc1874c09dffac023ade4877f34e3c83ef7d42dc1c"
+  }
+}
