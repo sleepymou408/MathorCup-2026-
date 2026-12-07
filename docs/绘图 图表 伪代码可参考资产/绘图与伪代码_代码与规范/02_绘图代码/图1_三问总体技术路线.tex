@@ -1,0 +1,173 @@
+% =====================================================================
+%  图1  三问总体技术路线（v3：语义配色 + 三层显式层级 + 汇流总线）
+%  依据：A题论文_最终稿.pdf  §1.1（第1页）、§4.3（第7页）、§4.4（第8页）、§9.1（第31页）
+%  编译： powershell -File C:\texwork\build.ps1 -Src C:\texwork\fig-roadmap\fig1_roadmap.tex -Name 图1_三问总体技术路线
+%  版式：左侧"层轴"竖排文字显式标出 输入层/方法层/评价层；
+%        标题带与框体共用一条外轮廓（先整体描边、再在框内填充标题带）；
+%        问题二与问题三的产出汇流成一条总线进入统一验证条；
+%        两条跨问调用箭头统一用琥珀 mmArrowPri（0.85pt），为全图唯一高亮路径。
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmpalette.tex}
+% 带圈数字 ①②③ 默认被归入西文区间（Times 无此字形），此处改由中文字体排印
+\xeCJKDeclareCharClass{CJK}{"2460 -> "24FF}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+
+  % 画布：16 cm 宽（含 2pt 边框）；内容四边留白 0.30 cm
+  \useasboundingbox (0,0.12) rectangle (15.86,9.28);
+
+  \tikzset{
+    mmCell/.style={align=center, font=\scriptsize, text=mmInk,
+                   execute at begin node={\baselineskip=1.10em}, inner sep=0pt},
+    mmBody/.style={align=center, font=\scriptsize, text=mmInk, inner sep=0pt,
+                   execute at begin node={\baselineskip=1.18em}},
+    mmLay/.style={font=\footnotesize\bfseries, text=sNeu, rotate=90},
+  }
+
+  % ===================== 层轴（左侧竖排） =====================
+  \node[mmLay] at (0.34,7.85) {输入层};
+  \node[mmLay] at (0.34,5.35) {方法层};
+  \node[mmLay] at (0.34,1.38) {评价层};
+
+  % ===================== 输入层：数据底座（石板灰） =====================
+  \begin{scope}
+    \clip[rounded corners=1.2pt] (0.62,7.28) rectangle (15.63,9.05);
+    \fill[sNeu!12] (0.62,8.62) rectangle (15.63,9.05);
+    \fill[fNeu]    (0.62,7.28) rectangle (15.63,8.62);
+  \end{scope}
+  \draw[draw=sNeu, line width=0.7pt, rounded corners=1.2pt] (0.62,7.28) rectangle (15.63,9.05);
+  \draw[draw=sNeu, line width=0.55pt] (0.68,8.62) -- (15.57,8.62);
+
+  \node[font=\footnotesize\bfseries, text=sNeu] at (8.125,8.835)
+    {数据底座｜附件 1/2/3/4/7 一律以 beer 编号对齐，三问共享同一字段字典与尺度审计台账};
+
+  % 四个并列要点（每格 4 行）
+  \node[mmCell, text width=3.45cm, anchor=north] at (2.496,8.54)
+    {\textbf{附件 1}｜$250\times231$ 测量项\\
+     化学与理化测量\\
+     \textbf{73} 个缺失单元格/\textbf{9} 字段\\
+     占全部输入 $0.1264\%$};
+
+  \node[mmCell, text width=3.45cm, anchor=north] at (6.249,8.54)
+    {\textbf{附件 4}｜$250\times50$ 感官观测\\
+     \textbf{附件 3} 评分卡 \textbf{52} 个位置\\
+     \textbf{2} 项乙醛无标签 $\rightarrow$ NA\\
+     AF30 计 30 项};
+
+  \node[mmCell, text width=3.45cm, anchor=north] at (10.001,8.54)
+    {\textbf{附件 2}｜$231\times231$ 共表达图\\
+     复算证为 Spearman 秩相关\\
+     与题给矩阵最大绝对偏差\\
+     仅 $6.66\times10^{-16}$};
+
+  \node[mmCell, text width=3.45cm, anchor=north] at (13.754,8.54)
+    {\textbf{附件 7}｜\textbf{22} 类细分风格标签\\
+     tasting\_category\_fine\\
+     另有 $250\times186$ 描述字段\\
+     （辅助审计，不参与主训练）};
+
+  \foreach \xx in {4.372,8.125,11.878}
+    {\draw[draw=sNeu!45, line width=0.4pt] (\xx,7.36) -- (\xx,8.50);}
+
+  % ===================== 方法层：三问并行（语义色） =====================
+  \foreach \cx/\sc/\fc in {3.025/sQone/fQone, 8.125/sQtwo/fQtwo, 13.225/sQthree/fQthree}{
+    \pgfmathsetmacro{\xL}{\cx-2.405}
+    \pgfmathsetmacro{\xR}{\cx+2.405}
+    \begin{scope}
+      \clip[rounded corners=1.2pt] (\xL,4.30) rectangle (\xR,6.85);
+      \fill[\sc!14] (\xL,6.45) rectangle (\xR,6.85);
+      \fill[\fc]    (\xL,4.30) rectangle (\xR,6.45);
+    \end{scope}
+    \draw[draw=\sc, line width=0.6pt, rounded corners=1.2pt] (\xL,4.30) rectangle (\xR,6.85);
+    \draw[draw=\sc, line width=0.55pt] (\xL+0.05,6.45) -- (\xR-0.05,6.45);
+  }
+
+  \node[font=\footnotesize\bfseries, text=sQone]   at (3.025,6.65)  {问题一｜感官预测与相对分级};
+  \node[font=\footnotesize\bfseries, text=sQtwo]   at (8.125,6.65)  {问题二｜共表达网络与关键因素};
+  \node[font=\footnotesize\bfseries, text=sQthree] at (13.225,6.65) {问题三｜风格条件生成与约束迁移};
+
+  \node[mmBody, text width=4.50cm] at (3.025,5.375)
+    {多输出融合\\
+     $\hat y=0.50B+0.25L+0.25C$\\
+     训练分位 2\%--98\% 七档标尺\\[3pt]
+     \textcolor{sQone}{\rule{4.10cm}{0.3pt}}\\[3pt]
+     \textcolor{sQone}{\textbf{产出}}：$250\times52$ 卡面等级\\
+     （50 预测 $+$ 2 NA 乙醛）};
+
+  \node[mmBody, text width=4.50cm] at (8.125,5.375)
+    {Spearman $\rho_{jk}\ge0.40$ $\rightarrow$ Louvain 24 组\\
+     分组 PFI $\rightarrow$ 前 3 组\\
+     组内代表 A/B/C\\[3pt]
+     \textcolor{sQtwo}{\rule{4.10cm}{0.3pt}}\\[3pt]
+     \textcolor{sQtwo}{\textbf{产出}}：150 个 Top-3 位置\\
+     $+$ 200 轮 Bootstrap 入选频率};
+
+  \node[mmBody, text width=4.50cm] at (13.225,5.375)
+    {S02 参考谱邻域联合扰动；\\
+     $\mathcal{R}$ 派生量恢复（C\_LOCAL）\\
+     M0 投影路径 / M1 凸优化\\[3pt]
+     \textcolor{sQthree}{\rule{4.10cm}{0.3pt}}\\[3pt]
+     \textcolor{sQthree}{\textbf{产出}}：2153 条主生成谱\\
+     $+$ 9 款 Tripel 迁移方案};
+
+  % 数据底座 -> 三问（中性灰 = 输入层语义）
+  \foreach \xx in {3.025,8.125,13.225}
+    {\draw[mmFlow] (\xx,7.28) -- (\xx,6.85);}
+
+  % ===================== 方法层 -> 评价层（灰 0.55pt） =====================
+  % 问题一单独下行
+  \draw[mmFlow] (2.10,4.30) -- (2.10,1.95);
+  % 问题三下行（兼作汇流总线：问题二在中途汇入）
+  \draw[mmFlow] (14.30,4.30) -- (14.30,1.95);
+  % 问题二汇流：先下行，再右行并入问题三的下行线
+  \draw[draw=mmLine, line width=0.55pt]
+       (8.125,4.30) -- (8.125,3.10) -- (14.30,3.10);
+  \fill[mmInk] (14.30,3.10) circle (0.055);
+  \node[mmCap, text=mmLine, anchor=west] at (14.44,2.86) {汇入};
+
+  % ===================== 跨问调用（琥珀 0.85pt，全图唯一高亮） =====================
+  % 通道一（下行）：问题一 -> 问题三（在汇流线处留白通过，琥珀线不断开）
+  \draw[white, line width=0.16cm] (12.83,3.10) -- (12.97,3.10);
+  \draw[mmArrowPri] (4.60,4.30) -- (4.60,2.30) -- (12.90,2.30) -- (12.90,4.30);
+  % 通道二（上行）：问题二 -> 问题三
+  \draw[mmArrowPri] (9.60,4.30) -- (9.60,3.70) -- (12.00,3.70) -- (12.00,4.30);
+
+  \node[mmCap, text=sPri, align=center] at (6.30,2.70)
+    {冻结预测器 $\hat f$\\[1pt]$\rightarrow$ 50 维感官画像};
+  \node[mmCap, text=sPri] at (10.80,3.98)
+    {共变结构与成分先验};
+
+  % ===================== 评价层：统一验证（橄榄绿） =====================
+  \begin{scope}
+    \clip[rounded corners=1.2pt] (0.62,0.80) rectangle (15.63,1.95);
+    \fill[sVal!15] (0.62,1.58) rectangle (15.63,1.95);
+    \fill[fVal]    (0.62,0.80) rectangle (15.63,1.58);
+  \end{scope}
+  \draw[draw=sVal, line width=0.7pt, rounded corners=1.2pt] (0.62,0.80) rectangle (15.63,1.95);
+  \draw[draw=sVal, line width=0.55pt] (0.68,1.58) -- (15.57,1.58);
+
+  \node[font=\footnotesize\bfseries, text=sVal] at (8.125,1.765) {统一验证｜三问共用同一评价口径与防泄漏协议};
+  \node[font=\scriptsize, align=center, text width=14.60cm, inner sep=0pt,
+        execute at begin node={\baselineskip=1.2em}] at (8.125,1.19)
+    {3 次重复 5 折外层交叉验证 $\cdot$ 200 轮完整流程 Bootstrap $\cdot$
+     主风格 5 折 + 全 22 风格 3 折留出 $\cdot$ 逐酒多约束核查\\
+     独立隔离目录重放（5 个推断批次逐字节一致，最大偏差 $1.33\times10^{-15}$）
+     $\cdot$ 三问结论同源可逐项回溯};
+
+  % ===================== 配色图例（底部一行） =====================
+  \node[mmLegendTxt, text=sNeu] at (3.62,0.45) {\textbf{配色图例}};
+  \filldraw[fill=fQone,   draw=sQone,   line width=0.5pt, rounded corners=0.8pt] (4.60,0.375) rectangle (4.96,0.525);
+  \node[mmLegendTxt, anchor=west] at (5.01,0.45) {问题一};
+  \filldraw[fill=fQtwo,   draw=sQtwo,   line width=0.5pt, rounded corners=0.8pt] (6.55,0.375) rectangle (6.91,0.525);
+  \node[mmLegendTxt, anchor=west] at (6.96,0.45) {问题二};
+  \filldraw[fill=fQthree, draw=sQthree, line width=0.5pt, rounded corners=0.8pt] (8.50,0.375) rectangle (8.86,0.525);
+  \node[mmLegendTxt, anchor=west] at (8.91,0.45) {问题三};
+  \filldraw[fill=fVal,    draw=sVal,    line width=0.5pt, rounded corners=0.8pt] (10.45,0.375) rectangle (10.81,0.525);
+  \node[mmLegendTxt, anchor=west] at (10.86,0.45) {统一验证};
+  \draw[mmArrowPri] (12.60,0.45) -- (12.96,0.45);
+  \node[mmLegendTxt, anchor=west] at (13.01,0.45) {跨问调用};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,208 @@
+% =====================================================================
+%  图5（图形版 v3）第二问：共表达网络 → 分组置换 → 组内代表 → Top-3 → 评价
+%  几何：迷你网络(12 点/3 社区 + 整体框) · 32 种子取 Q_max 刻度 · PFI 柱
+%        三胶囊 → 竖直总线 → 单箭头 · 单项 PFI 排序短线 · MAE 对比条
+%        Bootstrap 环 ×200 · 阈值滑标 · 删列柱 · 3×5 折网格
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmpalette.tex}
+\input{../mmv3.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+
+\tikzset{
+  vfQ2/.style ={-{Stealth[length=2.1mm,width=1.5mm]}, draw=sQtwo, line width=0.7pt},
+  vfVal/.style={-{Stealth[length=2.1mm,width=1.5mm]}, draw=sVal,  line width=0.7pt},
+  vfValD/.style={-{Stealth[length=2.1mm,width=1.5mm]}, draw=sVal, line width=0.7pt,
+                 dashed, dash pattern=on 2.4pt off 1.6pt},
+  vfCon/.style ={-{Stealth[length=2.1mm,width=1.5mm]}, draw=sCon, line width=0.55pt},
+  commCircle/.style={draw=sQtwo!50, line width=0.45pt, dashed, dash pattern=on 1.6pt off 1.4pt,
+                     fill=sQtwo!12},
+  netFrame/.style={draw=sQtwo!28, line width=0.45pt, dashed, dash pattern=on 2.2pt off 1.8pt,
+                   rounded corners=3pt},
+  barQ2/.style={draw=mmInk, line width=0.4pt, fill=sQtwo},
+  capQ2/.style={font=\scriptsize, text=sQtwo, inner sep=1pt},
+  capVal/.style={font=\scriptsize, text=sVal, inner sep=1pt},
+  bigNum/.style={font=\footnotesize\bfseries, text=mmInk, inner sep=1pt},
+  tick/.style={draw=sQtwo!55, line width=0.7pt},
+  tickHi/.style={draw=sQtwo, line width=1.5pt},
+  rankLine/.style={draw=sCon, line width=1.3pt, line cap=round},
+  rankLineL/.style={draw=sCon!30, line width=1.3pt, line cap=round},
+}
+
+\useasboundingbox (0,0) rectangle (15.86,8.80);
+
+% ===================== 下方「验证」分区带 =====================
+\node[mmZoneVal, fill=sVal!8, minimum width=15.26cm, minimum height=2.90cm,
+      anchor=south west] at (0.30,0.30) {};
+\fill[sVal] (0.36,0.38) rectangle (0.47,3.12);          % 左缘灰度锚条
+\node[mmZoneLabel, text=sVal, rotate=90] at (0.66,1.55) {验证};
+
+% ===================== 上半部主流程（整体上移 1.70）=====================
+\begin{scope}[yshift=-1.70cm]
+
+% ---------- 分区带 + 左缘灰度锚条 ----------
+\node[mmZoneQ2, fill=sQtwo!7, minimum width=4.00cm, minimum height=4.90cm,
+      anchor=south west] at (0.30,5.30) {};
+\node[mmZoneQ2, fill=sQtwo!7, minimum width=3.20cm, minimum height=4.90cm,
+      anchor=south west] at (4.60,5.30) {};
+\node[mmZoneQ2, fill=sQtwo!7, minimum width=4.05cm, minimum height=4.90cm,
+      anchor=south west] at (8.10,5.30) {};
+\node[mmZoneVal, fill=sVal!8, minimum width=3.11cm, minimum height=4.90cm,
+      anchor=south west] at (12.45,5.30) {};
+\fill[sQtwo] (0.36,5.38) rectangle (0.47,10.12);
+\fill[sQtwo] (4.66,5.38) rectangle (4.77,10.12);
+\fill[sQtwo] (8.16,5.38) rectangle (8.27,10.12);
+\fill[sVal]  (12.51,5.38) rectangle (12.62,10.12);
+
+\node[mmZoneLabel, text=sQtwo, rotate=90] at (0.66,6.35) {结构};
+\node[mmZoneLabel, text=sQtwo, rotate=90] at (4.96,6.35) {筛选};
+\node[mmZoneLabel, text=sQtwo, rotate=90] at (8.46,6.35) {决策};
+\node[mmZoneLabel, text=sVal,  rotate=90] at (12.81,6.35) {评价};
+
+% ---------- Z1 结构：迷你共表达网络（12 点 / 3 社区 + 整体网络框）----------
+\draw[netFrame] (0.70,5.98) rectangle (4.26,10.04);
+\draw[commCircle] (1.70,9.00) circle (0.86);
+\draw[commCircle] (3.47,8.40) circle (0.74);
+\draw[commCircle] (2.52,6.92) circle (0.86);
+
+\foreach \p/\q in {%
+  {1.70,9.00}/{1.14,8.55}, {1.70,9.00}/{2.26,8.55}, {1.14,8.55}/{1.38,7.98},
+  {2.26,8.55}/{2.05,8.02}, {1.38,7.98}/{2.05,8.02},
+  {3.47,8.40}/{3.00,8.02}, {3.47,8.40}/{3.94,8.02}, {3.00,8.02}/{3.94,8.02},
+  {2.52,6.92}/{1.96,6.50}, {2.52,6.92}/{3.02,6.16}, {1.96,6.50}/{2.05,6.12},
+  {2.05,6.12}/{3.02,6.16}%
+}{\draw[mmGlyphEdge] (\p) -- (\q);}
+
+\foreach \x/\y in {1.14/8.55, 2.26/8.55, 1.38/7.98, 2.05/8.02}
+  {\mmnetnode{\x}{\y}{fQtwo}}
+\foreach \x/\y in {3.00/8.02, 3.94/8.02}{\mmnetnode{\x}{\y}{fQtwo}}
+\foreach \x/\y in {1.96/6.50, 2.05/6.12, 3.02/6.16}{\mmnetnode{\x}{\y}{fQtwo}}
+\mmnetnode{1.70}{9.00}{sQtwo!45}
+\mmnetnode{3.47}{8.40}{sQtwo!45}
+\mmnetnode{2.52}{6.92}{sQtwo!45}
+\draw[draw=sPri, line width=0.8pt] (1.70,9.00) circle (0.185);
+\draw[draw=sPri, line width=0.8pt] (3.47,8.40) circle (0.185);
+\draw[draw=sPri, line width=0.8pt] (2.52,6.92) circle (0.185);
+
+\node[capQ2] at (2.48,5.78) {共表达网络};
+\node[font=\tiny, text=sQtwo, inner sep=1pt] at (2.48,5.50) {节点 231};
+
+% ---------- Z2 筛选：Louvain（32 种子取 Q_max）+ 分组置换 ----------
+\node[mmPillQ2, font=\tiny] (lou) at (6.20,9.72) {Louvain};
+\node[font=\tiny, text=sQtwo, inner sep=1pt] at (5.62,9.16) {24 组};
+\draw[vfQ2] (6.20,9.50) -- (6.20,9.02);
+\node[mmEq, right=1.5pt] at (6.28,9.26) {式(10)};
+
+% 32 种子 → 取 Q 最大（一排刻度，1 根高亮）
+\foreach \i in {0,...,8}{%
+  \draw[tick] (5.50+\i*0.18,8.14) -- (5.50+\i*0.18,8.36);}
+\draw[tickHi] (6.04,8.10) -- (6.04,8.48);
+\node[font=\tiny, text=sQtwo, inner sep=1pt] at (7.06,8.30) {$Q_{\max}$};
+
+\filldraw[barQ2, fill=sQtwo!85] (5.38,6.55) rectangle ++(0.30,1.55);
+\filldraw[barQ2, fill=sQtwo!55] (6.05,6.55) rectangle ++(0.30,1.05);
+\filldraw[barQ2, fill=sQtwo!32] (6.72,6.55) rectangle ++(0.30,0.68);
+\draw[mmGlyphEdge] (5.30,6.55) -- (7.10,6.55);
+
+\node[capQ2] at (6.20,6.10) {分组置换};
+
+\draw[vfQ2] (4.20,7.28) -- (4.72,7.28);
+\node[mmEqB, above] at (4.46,7.30) {$\rho_{jk}\!\ge\!0.40$ 式(9)};
+
+% ---------- Z3 决策：三代表汇聚 → Top-3；A/B/C → 竖直总线 → 单箭头 ----------
+\mmnetnode{9.20}{9.72}{sQtwo!45}
+\mmnetnode{10.40}{9.95}{sQtwo!45}
+\mmnetnode{11.60}{9.72}{sQtwo!45}
+\draw[draw=sPri, line width=0.8pt] (9.20,9.72) circle (0.185);
+\draw[draw=sPri, line width=0.8pt] (10.40,9.95) circle (0.185);
+\draw[draw=sPri, line width=0.8pt] (11.60,9.72) circle (0.185);
+\foreach \x/\y in {9.20/9.72, 10.40/9.95, 11.60/9.72}
+  {\draw[draw=sPri, line width=0.55pt] (\x,\y) -- (10.40,8.88);}
+
+\node[mmPillPri, font=\scriptsize\bfseries] (top3) at (10.40,8.66) {Top-3};
+
+\node[mmPillPri, minimum width=2.10cm] (pa) at (9.85,7.15) {\textbf{A}~证据优先};
+\node[mmPillQ2,  minimum width=2.10cm] (pb) at (9.85,6.62) {\textbf{B}~统计最优};
+\node[mmPillCon, minimum width=2.10cm, dashed] (pc) at (9.85,6.10) {\textbf{C}~单项 PFI};
+
+% 三种取舍的符号：实心三角 / 实心圆 / 空心菱形
+\filldraw[draw=sPri, line width=0.6pt, fill=sPri]
+  (8.78,7.25) -- (8.92,7.07) -- (8.64,7.07) -- cycle;
+\filldraw[draw=sQtwo, line width=0.6pt, fill=sQtwo!45] (8.78,6.62) circle (0.075);
+\filldraw[draw=sCon, line width=0.6pt, fill=white]
+  (8.78,6.20) -- (8.88,6.10) -- (8.78,6.00) -- (8.68,6.10) -- cycle;
+
+% 三条短横线 → 竖直总线
+\draw[draw=sPri, line width=0.6pt] (pa.east) -- (11.50,7.15);
+\draw[draw=sQtwo, line width=0.6pt] (pb.east) -- (11.50,6.62);
+\draw[draw=sCon, line width=0.55pt] (pc.east) -- (11.50,6.10);
+\node[mmEq, above] at (11.28,7.16) {式(13)};
+\node[mmEq, above] at (11.28,6.63) {式(12)};
+% 总线：下端接 C，上端折入 Top-3
+\draw[draw=sPri, line width=0.6pt, rounded corners=1.2pt]
+  (11.50,6.10) -- (11.50,8.66) -- (10.90,8.66);
+% 单箭头：自总线中部（无胶囊高度）进入「下游评价」带
+\draw[vfVal] (11.50,7.72) -- (12.45,7.72);
+\node[mmEqB, above] at (11.98,7.74) {式(14)};
+
+% 单项 PFI 排序（4 根由长到短，前 3 高亮）
+\draw[rankLine]  (9.10,5.78) -- (10.60,5.78);
+\draw[rankLine]  (9.10,5.64) -- (10.34,5.64);
+\draw[rankLine]  (9.10,5.50) -- (10.06,5.50);
+\draw[rankLineL] (9.10,5.36) -- (9.78,5.36);
+
+\draw[vfQ2] (7.80,7.28) -- (8.10,7.28);
+\node[mmEqB, above] at (7.95,7.30) {式(11)};
+
+% ---------- Z4 评价：MAE 对比条 + 3×5 折网格 ----------
+\node[mmPillVal, font=\small\bfseries] (ev) at (14.00,9.55) {下游评价};
+\node[font=\small\bfseries, text=sPri, inner sep=1pt] at (13.45,8.80) {0.3742};
+\node[font=\tiny, text=mmLine, inner sep=1pt] at (14.62,8.80) {基线 0.3918};
+\filldraw[draw=mmInk, line width=0.4pt, fill=sPri] (12.98,8.28) rectangle ++(1.78,0.32);
+\filldraw[draw=mmInk, line width=0.4pt, fill=sNeu!35] (12.98,7.88) rectangle ++(1.86,0.32);
+\node[font=\tiny, text=sPri, inner sep=1pt] at (14.00,7.52) {降 4.51\%};
+
+\foreach \i in {0,...,4}{%
+  \foreach \j in {0,...,2}{%
+    \draw[draw=mmLine!55, line width=0.3pt, fill=fVal]
+      (13.30+\i*0.30,6.10+\j*0.30) rectangle ++(0.24,0.24);}}
+\filldraw[draw=mmLine!55, line width=0.3pt, fill=sVal] (13.30,6.10) rectangle ++(0.24,0.24);
+\filldraw[draw=mmLine!55, line width=0.3pt, fill=sVal] (13.90,6.40) rectangle ++(0.24,0.24);
+\filldraw[draw=mmLine!55, line width=0.3pt, fill=sVal] (14.50,6.70) rectangle ++(0.24,0.24);
+\node[font=\tiny, text=sVal, inner sep=1pt] at (14.02,5.78) {$3\times5$ 折};
+
+\end{scope}
+
+% ===================== 主流程 → 验证支线（虚线）=====================
+\draw[vfValD] (14.00,3.58) -- (14.00,2.86);
+
+% ===================== 验证：Bootstrap 环 / 阈值滑标 / 删列 / 稳定比例 =====================
+\draw[vfVal, line width=0.7pt] (2.55,1.82) ++(30:0.62)
+  arc[start angle=30, end angle=340, radius=0.62];
+\node[font=\scriptsize\bfseries, text=sVal, inner sep=1pt] at (2.55,1.82) {$\times$200};
+\node[capVal] at (2.55,0.72) {重采样};
+
+\draw[draw=sVal, line width=0.6pt] (5.20,1.72) -- (8.20,1.72);
+\filldraw[draw=sVal, line width=0.5pt, fill=fVal] (5.55,1.72) circle (0.065);
+\filldraw[draw=sVal, line width=0.5pt, fill=fVal] (7.85,1.72) circle (0.065);
+\filldraw[draw=sVal, line width=0.9pt, fill=sVal] (6.70,1.72) circle (0.105);
+\node[font=\tiny, text=mmLine, inner sep=1pt] at (5.55,2.08) {0.30};
+\node[font=\tiny, text=mmLine, inner sep=1pt] at (6.70,2.12) {0.40};
+\node[font=\tiny, text=mmLine, inner sep=1pt] at (7.85,2.08) {0.50};
+\node[capVal] at (6.70,0.95) {阈值};
+\node[font=\tiny, text=sVal, inner sep=1pt] at (6.70,0.60) {Jaccard 0.74 / 0.51};
+
+\filldraw[draw=mmInk, line width=0.4pt, fill=sCon!45] (10.55,1.62) rectangle ++(0.34,0.22);
+\filldraw[draw=mmInk, line width=0.4pt, fill=sCon!85] (11.35,1.62) rectangle ++(0.34,0.86);
+\draw[mmGlyphEdge] (10.40,1.62) -- (11.80,1.62);
+\node[font=\tiny, text=sCon, inner sep=1pt] at (10.72,2.06) {+0.00056};
+\node[font=\tiny, text=sCon, inner sep=1pt] at (11.52,2.66) {+0.01145};
+\node[capVal, text=sCon] at (11.10,0.95) {删列};
+
+\node[bigNum, text=sVal] at (14.20,1.92) {61/150};
+\node[capVal] at (14.20,0.95) {稳定位置};
+
+\end{tikzpicture}
+\end{document}

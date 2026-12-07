@@ -1,0 +1,95 @@
+% =====================================================================
+%  bpstyle.tex —— 方案B 统一版式：直角细框 + 标题栏着色 + 虚线分区（XeLaTeX）
+%  来源：整理自「drawing_pseudocode_pack/figures/tikz/tikz_styles.tex」，
+%        并把原文的"全英文"口径改成中文（字体、关键字、图注全部中文化）。
+%
+%  与方案A 的分工：
+%    · 内容块一律 白底 / 浅灰底，**只有标题栏着色**（方案A 是整块上色）；
+%    · 所有矩形直角、线宽 0.4pt（方案A 圆角 0.4–2pt、线宽 0.7–1.0pt）；
+%    · 字号整体大一号：10.5 / 9 / 8 pt（方案A 是 9 / 8 / 7 pt），留白更多；
+%    · 语义靠"分区 + 标题栏文字"承载，不靠色相，因此黑白印刷几乎不损失信息。
+% =====================================================================
+\usepackage[fontset=none]{ctex}
+\setCJKmainfont{simsun.ttc}[Path=C:/Windows/Fonts/,BoldFont=simhei.ttf,ItalicFont=simkai.ttf]
+\setCJKsansfont{simhei.ttf}[Path=C:/Windows/Fonts/]
+\setCJKmonofont{simsun.ttc}[Path=C:/Windows/Fonts/]
+\xeCJKDeclareCharClass{CJK}{"2460 -> "24FF}   % ①②③ 交给中文字体，否则静默丢字
+
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{newtxtext}      % 西文与数学用 Times，和 Word 正文一致
+\usepackage{newtxmath}
+\usepackage{bm}
+\usepackage{siunitx}
+\sisetup{detect-all}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric,
+                decorations.pathreplacing,decorations.markings}
+
+% =====================================================================
+%  标题栏专用字族：微软雅黑（真粗体走 msyhbd，不用伪粗）
+%  放在所有 \usepackage 之后，且必须用「Extension=.ttc + 基名」的写法：
+%  一旦加载了 newtxtext，fontspec 的 Path= 会失效，
+%  \setCJKfamilyfont{..}[Path=..]{msyh.ttc} 会在**使用**时（不是定义时）报
+%      "The font msyh cannot be found"。
+%  加上 Extension=.ttc、字体名只写基名 msyh 就恢复正常。
+% =====================================================================
+\setCJKfamilyfont{bpband}[Path=C:/Windows/Fonts/,Extension=.ttc,
+                          BoldFont=msyhbd.ttc]{msyh}
+\newcommand{\bpbandfont}{\CJKfamily{bpband}}
+
+% ---------- 色板：黑 / 白 / 灰阶 + 一个深红强调 + 三个标题栏色 ----------
+\definecolor{bpInk}{HTML}{1A1A1A}      % 全部线条与文字
+\definecolor{bpRed}{HTML}{C00000}      % 唯一强调色（结论、关键数值、否定分支）
+\definecolor{bpGreyA}{HTML}{F2F2F2}    % 最浅底（输入区）
+\definecolor{bpGreyB}{HTML}{E6E6E6}    % 次浅底
+\definecolor{bpGreyC}{HTML}{808080}    % 结构元素（辅助图形）
+\definecolor{bpBandT}{HTML}{A00000}    % 总标题栏（深红）
+\definecolor{bpBandA}{HTML}{1F4E8C}    % 阶段一（深蓝）
+\definecolor{bpBandB}{HTML}{2E6B2E}    % 阶段二（深绿）
+
+\tikzset{
+  % ---------- 节点：一律直角、0.4pt ----------
+  bpBase/.style={draw=bpInk, line width=0.4pt, rectangle, align=center,
+                 text=bpInk, inner sep=3.2pt, font=\footnotesize,
+                 execute at begin node={\baselineskip=1.16em}},
+  % 普通处理框：给定文本宽度，白底
+  bpBox/.style={bpBase, text width=#1},
+  bpBox/.default=4.6cm,
+  % 浅灰底（输入 / 数据）—— 注意 #1 必须显式传下去，
+  % 否则 text width 会退回 bpBox 的默认值，节点被撑成 4.6cm 宽。
+  bpTint/.style={bpBox=#1, fill=bpGreyA},
+  bpTint/.default=4.6cm,
+  % 计算框：白底
+  bpCalc/.style={bpBox=#1, fill=white},
+  bpCalc/.default=4.6cm,
+  % 强调框：深红细边框，只用于"结论/输出"节点
+  bpKey/.style={bpBox=#1, draw=bpRed, line width=0.8pt, fill=white},
+  bpKey/.default=4.6cm,
+  % ---------- 标题栏：深色实底 + 白字（微软雅黑加粗），与所属虚线框等宽 ----------
+  % 只有标题栏用雅黑：它是"块面"文字，笔画粗、字面满，白字压在深底上更实；
+  % 正文仍用宋体，保持"内容轻、标题重"的层级。
+  bpBand/.style={draw=bpInk, line width=0.4pt, fill=bpInk!78, text=white,
+                 align=center, font=\bpbandfont\small\bfseries, inner sep=3pt,
+                 minimum height=0.44cm},
+  bpBandT/.style={bpBand, fill=bpBandT},
+  bpBandA/.style={bpBand, fill=bpBandA},
+  bpBandB/.style={bpBand, fill=bpBandB},
+  % ---------- 虚线分区框（必须画在 background layer） ----------
+  bpFrame/.style={draw=bpInk, line width=0.4pt, dashed, fill=none,
+                  dash pattern=on 3pt off 2pt},
+  % ---------- 箭头：黑 0.55pt；强调分支用深红 ----------
+  bpArrow/.style={-{Latex[length=1.8mm,width=1.2mm]}, draw=bpInk, line width=0.55pt},
+  bpArrowR/.style={-{Latex[length=1.8mm,width=1.2mm]}, draw=bpRed, line width=0.7pt},
+  bpFlow/.style={draw=bpInk, line width=0.55pt},
+  % ---------- 判定菱形：白底、加粗黑边（方案B 不用黄色底） ----------
+  bpDiamond/.style={draw=bpInk, line width=0.9pt, shape=diamond, aspect=1.9,
+                    align=center, inner sep=1.5pt, font=\footnotesize,
+                    fill=white, execute at begin node={\baselineskip=1.1em}},
+  % ---------- 分支标签与注释 ----------
+  bpYes/.style={font=\scriptsize\bfseries, text=bpInk, fill=white, inner sep=1.4pt},
+  bpNo/.style={font=\scriptsize\bfseries, text=bpRed, fill=white, inner sep=1.4pt},
+  bpNote/.style={font=\scriptsize, text=bpInk, inner sep=1pt, align=center},
+  bpCap/.style={font=\scriptsize, text=bpInk, inner sep=1pt, align=left},
+}

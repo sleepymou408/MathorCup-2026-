@@ -1,0 +1,36 @@
+% =====================================================================
+%  B4  算法块（algpseudocode + 中文关键字，无浮动体）
+%  方案B 的伪代码口径（与方案A 的 algorithm2e 分工）：
+%    · 层级靠「结束 对于 / 结束 当」这类关键字重复表达，不依赖细竖线 ——
+%      缩到 8 pt、黑白打印都还看得清嵌套；
+%    · 每行一句，行尾用全角分号（自己写，宏包不会替你加）；
+%    · 注释用 ▷，只写"为什么"或"边界条件"，不写"做什么"；
+%    · Input/Output 用 \Require/\Ensure，bpalgo.tex 已映射成中文；
+%    · 块用 bpalgo 环境（不是 algorithm 浮动体），原因见 bpalgo.tex 顶部的坑。
+%  成品 ≈ 15.74 × 7 cm
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../style/bpstyle.tex}
+\input{../style/bpalgo.tex}
+\begin{document}
+\begin{minipage}{15.6cm}
+\begin{bpalgo}{分组置换重要性的分层计算}
+\Require 训练集 $\mathcal{T}$；分组 $\mathcal{G}=\{G_1,\dots,G_5\}$；重复次数 $R=30$
+\Ensure 各分组的 $\mathrm{PFI}(G)$ 与入选的 Top-3 组 $S$
+\State 将 $\mathcal{T}$ 按站点分组划为 $K=5$ 折，确保同一站点不跨折；
+\State 训练参考模型 $\hat f$，并记录折外损失 $L_0\gets$ \Call{折外损失}{$\hat f,\mathcal{T}$}；
+\For{$r=1$ 到 $R$}
+  \For{每个分组 $G\in\mathcal{G}$}
+    \State 抽取同一行置换 $\pi_r$，对 $G$ 内全部列同步施加；
+    \State $\mathrm{PFI}_r(G)\gets L\big(\hat f(\mathbf{X}^{\pi_r(G)})\big)-L_0$；
+  \EndFor
+\EndFor
+\State $\mathrm{PFI}(G)\gets\frac{1}{R}\sum_{r=1}^{R}\mathrm{PFI}_r(G)$；
+\Comment{组内各列必须同步置换，分开置换会低估该组的重要性}
+\State 按 $\mathrm{PFI}$ 降序取前 3 组，记作 $S$；
+\Comment{组的身份由成员列名集合确定，与列号无关}
+\State \Return $S$ 与 $\{\mathrm{PFI}(G)\}_{G\in\mathcal{G}}$
+\Comment{正的不足 3 组时仍按序输出并打标记}
+\end{bpalgo}
+\end{minipage}
+\end{document}

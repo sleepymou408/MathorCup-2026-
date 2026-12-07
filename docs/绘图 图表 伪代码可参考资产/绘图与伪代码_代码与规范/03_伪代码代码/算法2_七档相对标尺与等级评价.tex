@@ -1,0 +1,21 @@
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmalgo.tex}
+\setcounter{algocf}{1}
+\begin{document}
+\begin{minipage}{15.6cm}
+\begin{algorithm}[H]
+\caption{训练分位七档标尺的构建与等级评价}
+\KwIn{训练折上第 $j$ 项感官观测 $\mathbf{y}_{j,T}$；待分级值 $v$（预测值或观测值）}
+\KwOut{等级 $Q_j(v)$ 与四项评价指标}
+计算标尺端点：$l_j=Q_{0.02}(\mathbf{y}_{j,T})$，\ $u_j=Q_{0.98}(\mathbf{y}_{j,T})$\;
+\If{$l_j=u_j$}{标尺退化，返回 NA}
+将 $[l_j,u_j]$ 等分为 7 档，切点为 $b_{jk}=l_j+\dfrac{2k-1}{12}\,(u_j-l_j)$，\ $k=1,\dots,6$\;
+按切点计数定级：$Q_j(v)=\sum_{k=1}^{6}\mathbf{1}(v\ge b_{jk})$\;
+观测值与预测值共用同一组切点，分别得 $Q_j(\mathbf{y})$ 与 $Q_j(\hat y)$\;
+计算等级 MAE、完全同级率、$\pm1$ 级内比例与 $\ge2$ 级错误率\;
+改用各 $1/7$ 分位切点重复上述步骤，作标尺敏感性对照\tcp*{切点改变使等级定义随之改变，两套结果不宜直接比较}
+\KwRet{$Q_j(v)$ 与四项指标}
+\end{algorithm}
+\end{minipage}
+\end{document}

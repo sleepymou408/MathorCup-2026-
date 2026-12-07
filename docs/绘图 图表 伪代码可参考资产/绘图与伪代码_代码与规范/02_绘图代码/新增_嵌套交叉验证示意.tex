@@ -1,0 +1,169 @@
+% =====================================================================
+%  新增图 嵌套交叉验证与折外评价示意（v2：语义配色 + 阶段徽章 + 三段层级）
+%  依据：A题论文_最终稿.pdf  §4.3（第7页）划分与误差指标、§4.4（第8页）缺失压力试验
+%  编译： powershell -File C:\texwork\build.ps1 -Src C:\texwork\fig-roadmap\fig2_nestedcv.tex -Name 新增_嵌套交叉验证示意
+%  配色：蓝 = 问题一流程（训练折/折内三段）；橄榄 = 评价；砖红 = 隔离封锁；琥珀 = 额外扰动与唯一通道
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmpalette.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+
+  % 16 cm 宽；内容四边留白 0.30 cm
+  \useasboundingbox (0,0.27) rectangle (15.86,8.47);
+
+  \tikzset{
+    mmTtl/.style={font=\footnotesize\bfseries, text=sNeu, inner sep=1pt},
+    mmSmall/.style={font=\scriptsize, text=mmLine, align=center,
+                    execute at begin node={\baselineskip=1.15em}},
+    mmBar/.style={draw=sQone!45, line width=0.3pt, fill=fQone},
+    mmBarT/.style={draw=sQone, line width=0.3pt, fill=sQone},
+    mmFlowA/.style={mmFlow, draw=sQone, line width=0.55pt},
+    mmFlowC/.style={mmFlow, draw=sCon, line width=0.55pt},
+    mmFlowV/.style={mmFlow, draw=sVal, line width=0.55pt},
+    mmGate/.style={draw=sCon, line width=0.85pt, dashed, dash pattern=on 3pt off 2pt},
+    mmStage/.style={mmQ1s, text width=3.22cm, minimum width=3.58cm,
+                    execute at begin node={\baselineskip=1.15em}},
+  }
+
+  % =================================================================
+  % （a）输入层：外层 3 次重复 × 5 折
+  % =================================================================
+  \node[mmTtl] at (2.28,8.10) {（a）输入层：外层 3 次重复 $\times$ 5 折};
+
+  \foreach \j in {0,...,4}
+    {\node[mmSmall] at (1.36+\j*0.65,7.62) {折\the\numexpr\j+1\relax};}
+
+  % 15 条折条：每条 5 段，实色段为该次运行的测试折（同色系深浅对比）
+  \foreach \i in {0,...,14}{
+    \pgfmathsetmacro{\yy}{7.30-0.30*\i}
+    \pgfmathtruncatemacro{\kk}{int(mod(\i,5))}
+    \foreach \j in {0,...,4}{
+      \pgfmathsetmacro{\xx}{1.05+\j*0.65}
+      \ifnum\j=\kk
+        \draw[mmBarT] (\xx,\yy-0.11) rectangle (\xx+0.62,\yy+0.11);
+      \else
+        \draw[mmBar] (\xx,\yy-0.11) rectangle (\xx+0.62,\yy+0.11);
+      \fi
+    }
+  }
+  \foreach \r/\yy in {1/6.70,2/5.20,3/3.70}
+    {\node[mmSmall, anchor=east] at (0.97,\yy) {重复 \r};}
+
+  \draw[mmBarT] (1.17,2.72) rectangle (1.63,2.90);
+  \node[mmSmall, anchor=west] at (1.71,2.81) {测试折 50 款（实色）};
+  \draw[mmBar] (1.17,2.38) rectangle (1.63,2.56);
+  \node[mmSmall, anchor=west] at (1.71,2.47) {训练折 200 款};
+
+  \node[mmSmall] at (2.28,2.02) {每折 200 训练 / 50 测试（$4{:}1$）};
+  \node[mmSmall] at (2.28,1.72) {5 折折外预测 $\rightarrow$ 拼回 250 款};
+
+  % =================================================================
+  % （b）方法层：放大其中一折，按 1 2 3 顺序执行
+  % =================================================================
+  \node[mmTtl] at (7.85,8.10) {（b）方法层：放大其中一折（框内按 1→2→3 执行）};
+
+  \draw[mmGroupQ1] (4.80,2.45) rectangle (8.58,7.80);
+  \node[font=\scriptsize, text=sQone] at (6.69,7.62) {\textbf{外层训练折内部}（200 款）};
+
+  % 阶段 1：折内预处理
+  \node[mmStage, minimum height=1.65cm] (s1) at (6.69,6.50)
+    {\textbf{折内预处理}\\[1pt]
+     \scriptsize（仅由训练折拟合）\\
+     \scriptsize 中位数填补 $\cdot$ Z-score\\
+     \scriptsize 经验秩变换 $\cdot$ 48 字段重筛\\
+     \scriptsize PCA 基 $V_5$ $\cdot$ 分位切点 $l_j,u_j$};
+
+  % 阶段 2：内层 3 折轻量交叉验证
+  \node[mmStage, minimum height=1.45cm] (s2) at (6.69,4.725)
+    {\textbf{内层 3 折交叉验证}\\[1pt]
+     \scriptsize Extra Trees 超参优选\\
+     \scriptsize 跨输出校正的折外残差\\
+     \scriptsize \textcolor{sCon}{\textbf{仅用外层训练折数据}}};
+
+  % 阶段 3：三分量融合
+  \node[mmStage, minimum height=1.00cm] (s3) at (6.69,3.25)
+    {\textbf{三分量 $B/L/C$ 融合}\\
+     $\rightarrow$ 连续预测 $\hat y$};
+
+  \draw[mmFlowA] (6.69,5.65) -- (6.69,5.45);
+  \draw[mmFlowA] (6.69,4.00) -- (6.69,3.80);
+
+  % 阶段徽章（统一钉在各段框左上角内侧）
+  \node[mmBadge, fill=sQone] at (5.14,7.09) {1};
+  \node[mmBadge, fill=sQone] at (5.14,5.21) {2};
+  \node[mmBadge, fill=sQone] at (5.14,3.51) {3};
+
+  % ---- 封锁线（测试折全程隔离，砖红虚线 + 禁用标记）----
+  \draw[mmGate] (8.75,7.80) -- (8.75,2.29);
+  \draw[mmGate] (8.75,2.01) -- (8.75,1.86);
+  \fill[sCon] (8.75,6.72) circle (0.15);
+  \draw[draw=white, line width=0.55pt] (8.655,6.625) -- (8.845,6.815);
+  \draw[draw=white, line width=0.55pt] (8.655,6.815) -- (8.845,6.625);
+  \node[font=\scriptsize, text=sCon, rotate=90] at (8.95,5.30) {测试折全程隔离};
+
+  % ---- 测试折侧 ----
+  \node[mmCon, text width=1.62cm, minimum width=1.80cm, minimum height=1.20cm] (te) at (10.00,6.90)
+    {\textbf{外层测试折}\\[1pt]
+     \scriptsize 50 款（1/5）\\
+     \scriptsize \textcolor{sPri}{情景 M0—M3}\\
+     \scriptsize \textcolor{sPri}{叠加于此}};
+
+  \node[mmQ1, text width=1.62cm, minimum width=1.80cm, minimum height=1.20cm] (yh) at (10.00,3.70)
+    {\textbf{折外预测}\\[1pt]
+     \scriptsize $\hat y$：50 维 $\times$ 50 款\\
+     \scriptsize 只读入，不回流};
+
+  \draw[mmFlowC] (10.00,6.30) -- (10.00,4.30);
+
+  % 冻结模型参数：唯一穿越封锁线的通道（琥珀 0.85pt，全图唯一高亮）
+  \draw[mmArrowPri]
+      (6.69,2.75) -- (6.69,2.15) -- (10.00,2.15) -- (10.00,3.10);
+  \node[mmCap, fill=white, inner sep=1.4pt, text=sPri] at (8.75,2.15)
+    {冻结模型参数（唯一通道）};
+
+  % =================================================================
+  % （c）评价层：折外拼接 → 指标
+  % =================================================================
+  \node[mmTtl] at (13.42,8.10) {（c）评价层：折外拼接 $\rightarrow$ 指标};
+
+  \node[mmSmall, text=sVal] at (13.42,7.75) {\textbf{5 折折外预测拼接}};
+  \foreach \j in {0,...,4}{
+    \pgfmathsetmacro{\xx}{11.55+\j*0.76}
+    \node[mmVals, minimum width=0.70cm, minimum height=0.30cm,
+          font=\scriptsize, inner sep=1pt] at (\xx+0.35,7.38) {F\the\numexpr\j+1\relax};
+  }
+  \node[mmSmall] at (13.42,7.06) {$\Rightarrow$ 拼接为 250 款完整折外预测};
+
+  \draw[mmFlowV] (13.42,6.88) -- (13.42,6.71);
+
+  \node[mmVal, text width=3.95cm, minimum width=4.36cm, minimum height=2.26cm] (mt) at (13.42,5.58)
+    {\textbf{指标集}（每次重复、拼接后计算）\\[2pt]
+     \scriptsize 连续 $MAE$ $\cdot$ 宏平均 $R^2$\\
+     \scriptsize 等级 $MAE$ $\cdot$ 完全同级率\\
+     \scriptsize $\pm1$ 级内比例 $\cdot$ $\ge2$ 级严重错误率\\
+     \scriptsize （口径同第 4.3 节式（7））};
+
+  \draw[mmFlowV] (13.42,4.45) -- (13.42,4.28);
+
+  \node[mmVal, text width=3.95cm, minimum width=4.36cm, minimum height=1.40cm] (mean) at (13.42,3.58)
+    {\textbf{3 次重复取算术平均}\\
+     \scriptsize $\rightarrow$ 论文报告的指标值\\
+     \scriptsize 展示汇总表：等级取 3 次重复\\
+     \scriptsize 折外预测等级的中位数};
+
+  % =================================================================
+  % 底部：缺失压力情景（琥珀 = 叠加在测试折上的额外扰动）
+  % =================================================================
+  \node[mmPri, text width=14.55cm, minimum width=15.36cm, minimum height=0.98cm,
+        align=left, font=\scriptsize,
+        execute at begin node={\baselineskip=1.18em}] at (7.93,1.00)
+    {\textcolor{sPri}{\textbf{缺失压力情景（仅叠加于上述外层测试折）}}：M0—M3 均在测试折上重新计算
+     $\cdot$ M0 保留原始输入及已有缺失
+     $\cdot$ M1 将训练中曾缺失的 \textbf{7—9} 个字段在测试集整列遮挡
+     $\cdot$ M2 随机遮挡原可观测单元格的 \textbf{10\%} $\cdot$ M3 同一随机置换下遮挡 \textbf{30\%}（含 M2 位置）；
+     各折使用预先生成的固定掩码并保存遮挡位置与置换顺序};
+
+\end{tikzpicture}
+\end{document}

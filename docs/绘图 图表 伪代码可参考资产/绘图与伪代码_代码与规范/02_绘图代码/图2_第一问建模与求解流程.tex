@@ -1,0 +1,166 @@
+% =====================================================================
+%  图2  第一问多输出感官预测与相对分级的总体建模与求解流程   (v2 语义配色)
+%  (a) 模型架构：输入层 → 方法层(B/L/C 并行) → 产出层(融合+输出)
+%  (b) 求解与评价流程：① → ⑥
+%  画布 16.00 cm x 10.27 cm  (build.ps1 -Name '图2_第一问建模与求解流程')
+% =====================================================================
+\documentclass[border=0pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmpalette.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+  \useasboundingbox (0,0.38) rectangle (16,10.65);
+
+  \tikzset{
+    % ---- (a) 方法层：三分量行（蓝 → 蓝浅 → 橄榄） ----
+    mmChipB/.style={mmQ1, line width=0.8pt, fill=sQone!30,
+                    minimum width=1.28cm, minimum height=1.45cm, inner sep=2.4pt},
+    mmChipL/.style={mmQ1s, line width=0.8pt, fill=sQone!14,
+                    minimum width=1.28cm, minimum height=1.45cm, inner sep=2.4pt},
+    mmChipC/.style={mmVal, line width=0.8pt, fill=sVal!30,
+                    minimum width=1.28cm, minimum height=1.45cm, inner sep=2.4pt},
+    mmModB/.style={mmQ1,  minimum width=2.10cm, minimum height=1.45cm, inner sep=2.6pt},
+    mmModL/.style={mmQ1s, minimum width=2.10cm, minimum height=1.45cm, inner sep=2.6pt},
+    mmModC/.style={mmVal, minimum width=2.10cm, minimum height=1.45cm, inner sep=2.6pt},
+    % ---- (a) 产出层（琥珀） ----
+    mmPriB/.style={mmPri, line width=0.85pt},
+    % ---- 汇聚总线（中性）与同色无箭头连线 ----
+    mmWireQ1/.style={draw=sQone, line width=0.6pt},
+    mmWireVal/.style={draw=sVal,  line width=0.6pt},
+    % ---- (b) 阶段框（紧凑行距） ----
+    mmStageQ/.style={mmQ1,  minimum width=5.37cm, inner sep=2.4pt,
+                    execute at begin node={\baselineskip=1.03em}},
+    mmStageQs/.style={mmQ1s, minimum width=5.37cm, inner sep=2.4pt,
+                    execute at begin node={\baselineskip=1.03em}},
+    mmStageV/.style={mmVal, minimum width=5.37cm, inner sep=2.4pt,
+                    execute at begin node={\baselineskip=1.03em}},
+    % ---- 面板标签 ----
+    mmLabQ/.style={font=\footnotesize\bfseries, text=sQone, inner sep=1pt},
+    mmLabV/.style={font=\footnotesize\bfseries, text=sVal,  inner sep=1pt},
+  }
+
+  % ================= 面板标签 / 分隔线 =================
+  \node[mmLabQ] at (5.155,10.22) {(a) 模型架构（三分量并行 $\to$ 融合）};
+  \node[mmLabV] at (13.015,10.22) {(b) 求解与评价流程（按 1$\to$6 执行）};
+  \draw[draw=mmLine!40, line width=0.5pt] (10.15,0.66) -- (10.15,10.04);
+  % 面板色条（与标签同色，标明左右两栏的语义归属）
+  \draw[draw=sQone!60, line width=0.7pt] (0.36,10.08) -- (9.95,10.08);
+  \draw[draw=sVal!60,  line width=0.7pt] (10.33,10.08) -- (15.70,10.08);
+
+  % ================= (a) 第一层：输入层（石板灰横条） =================
+  \node[mmBandNeu, minimum width=9.59cm, minimum height=0.62cm] (in) at (5.155,9.59)
+    {输入层｜输入 $\mathbf{x}$：231 维化学与理化测量（各列单位不一）};
+
+  % 输入总线：由输入层下行至三分量行（正交折线，沿面板左缘）
+  \draw[draw=mmLine, line width=0.55pt]
+    (1.36,9.28) -- (1.36,9.05) -- (0.36,9.05) -- (0.36,3.605);
+
+  % ================= (a) 第二层：方法层（B / L / C 三行等高等宽） =========
+  % ---------- 行 B：直接融合分量（蓝，主干） ----------
+  \node[mmChipB] (B) at (1.36,8.105) {\textbf{$\boldsymbol{B}$}\\[1pt]\scriptsize 直接融合};
+  \node[mmModB] (b1) at (3.35,8.105)
+    {\textbf{K$_{\mathrm{proj}}$ 核回归}\\[1pt]\scriptsize 多项式核＋\\\scriptsize 目标正交投影};
+  \node[mmModB] (b2) at (5.75,8.105)
+    {\textbf{E$_{\mathrm{top3}}$ 分组树}\\[1pt]\scriptsize Extra Trees\\\scriptsize 折内优选前三};
+  \node[mmModB] (b3) at (8.15,8.105)
+    {\textbf{P/T 基模型}\\[1pt]\scriptsize TabPFN·TabICLv2\\\scriptsize 44/48 子集};
+  \draw[mmFlowQ1] (0.36,8.105) -- (B.west);
+  \draw[mmFlowQ1] (B.east)  -- (b1.west);
+  \draw[mmFlowQ1] (b1.east) -- (b2.west);
+  \draw[mmFlowQ1] (b2.east) -- (b3.west);
+  \draw[mmWireQ1] (b3.east) -- (9.55,8.105);
+  \node[mmCap, anchor=west] at (0.72,7.17)
+    {$R=\frac{1}{4}\left(K_{\mathrm{proj}}+E_{\mathrm{top3}}+P_{44}+P_{48}\right)$，$B=0.50R+0.25T_{44}+0.25T_{48}$};
+
+  % ---------- 行 L：潜在感官分量（蓝浅版，同族辅助） ----------
+  \node[mmChipL] (L) at (1.36,5.855) {\textbf{$\boldsymbol{L}$}\\[1pt]\scriptsize 潜在感官};
+  \node[mmModL] (l1) at (3.35,5.855)
+    {\textbf{标签标准化}\\[1pt]\scriptsize AF30 逐列\\\scriptsize 标准化得 $Z$};
+  \node[mmModL] (l2) at (5.75,5.855)
+    {\textbf{PCA $\to V_5$}\\[1pt]\scriptsize 前 5 主成分\\\scriptsize $H=ZV_5^{\mathsf T}$};
+  \node[mmModL] (l3) at (8.15,5.855)
+    {\textbf{TabICLv2}\\[1pt]\scriptsize 44 项字段\\\scriptsize 预测 $\hat{h}(x)$};
+  \draw[mmFlowQ1] (0.36,5.855) -- (L.west);
+  \draw[mmFlowQ1] (L.east)  -- (l1.west);
+  \draw[mmFlowQ1] (l1.east) -- (l2.west);
+  \draw[mmFlowQ1] (l2.east) -- (l3.west);
+  \draw[mmWireQ1] (l3.east) -- (9.55,5.855);
+  \node[mmCap, anchor=west] at (0.72,4.92)
+    {$H=ZV_5^{\mathsf T}$，$L_{\mathrm{AF30}}=\mu+\hat{h}(x)\,V_5\,\mathrm{diag}(\sigma)$；其余 20 项沿用 $B$};
+
+  % ---------- 行 C：跨输出校正分量（橄榄，残差校正/评价性） ----------
+  \node[mmChipC] (C) at (1.36,3.605) {\textbf{$\boldsymbol{C}$}\\[1pt]\scriptsize 跨输出校正};
+  \node[mmModC] (c1) at (3.35,3.605)
+    {\textbf{内层折外残差}\\[1pt]\scriptsize 三类基模型\\\scriptsize OOF 预测};
+  \node[mmModC] (c2) at (5.75,3.605)
+    {\textbf{4 语义组 $D_g$}\\[1pt]\scriptsize 麦芽/酒花/酯类/\\\scriptsize 其余 20 项＋截距};
+  \node[mmModC] (c3) at (8.15,3.605)
+    {\textbf{岭回归 $W_g$}\\[1pt]\scriptsize $\Lambda=\mathrm{diag}(100,$\\\scriptsize $\dots,100,\,200)$};
+  \draw[mmFlowVal] (0.36,3.605) -- (C.west);
+  \draw[mmFlowVal] (C.east)  -- (c1.west);
+  \draw[mmFlowVal] (c1.east) -- (c2.west);
+  \draw[mmFlowVal] (c2.east) -- (c3.west);
+  \draw[mmWireVal] (c3.east) -- (9.55,3.605);
+  \node[mmCap, anchor=west] at (0.72,2.67)
+    {$W_g=(D_g^{\mathsf T}D_g+\Lambda)^{-1}D_g^{\mathsf T}E_g$，$\Lambda=\mathrm{diag}(100,\dots,100,\,200)$};
+
+  % ---------------- 三分量汇聚总线 → 产出层 ----------------
+  \draw[draw=mmLine, line width=0.55pt] (9.55,8.105) -- (9.55,2.28);
+  \draw[mmArrowPri, rounded corners=1.2pt] (9.55,2.28) -- (3.90,2.28) -- (3.90,2.07);
+
+  % ================= (a) 第三层：产出层（琥珀） =================
+  \node[mmPriB, minimum width=3.80cm, minimum height=0.98cm, anchor=north] (fus) at (3.90,2.07)
+    {\textbf{线性融合}\\[1pt]\scriptsize $\hat{y}(x)=0.50B+0.25L+0.25C$\\\scriptsize 权重开发阶段锁定，不再调整};
+  \node[mmPriB, minimum width=3.80cm, minimum height=0.98cm, anchor=north] (out) at (8.10,2.07)
+    {\textbf{输出 50 维感官预测 $\hat{y}(x)$}\\[1pt]\scriptsize 与 $\mathbf{y}$ 同尺度（附件 4 单位）\\\scriptsize 供面板 (b) 分级与评价};
+  \draw[mmArrowPri] (fus.east) -- (out.west);
+
+  % ---------------- 图注小字 ----------------
+  \node[mmCap] at (5.155,0.80)
+    {注：44＝固定先验核心字段子集；48＝折内重筛子集；AF30＝30 项核心香气与入口风味};
+
+  % ================= (b) 求解与评价流程：① → ⑥ =================
+  \node[mmStageQ, anchor=north] (s1) at (13.015,9.90)
+    {\textbf{外层交叉验证}\\[1pt]
+     \scriptsize 3 次重复 $\times$ 5 折，种子 20261023/24/25\\\scriptsize 每折 200 款训练 · 50 款测试};
+  \node[mmStageQ, below=0.30cm of s1] (s2)
+    {\textbf{折内预处理}\\[1pt]
+     \scriptsize 中位数填补；Z-score 或经验秩变换\\\scriptsize 48 字段折内重筛；参数仅用训练折估计};
+  \node[mmStageQ, below=0.30cm of s2] (s3)
+    {\textbf{三分量融合}\\[1pt]
+     \scriptsize $B/L/C$ 融合（面板 a）\\\scriptsize 折外预测拼接为 250 款酒样};
+  \node[mmStageQs, below=0.30cm of s3] (s4)
+    {\textbf{逐维七档标尺}\\[1pt]
+     \scriptsize 端点 $l_j=Q_{0.02}$，$u_j=Q_{0.98}$\\\scriptsize 切点 $b_{jk}=l_j+(2k-1)(u_j-l_j)/12$\\\scriptsize
+     $Q_j(v)=\sum_{k=1}^{6}\mathbf{1}(v\ge b_{jk})$，$k=1,\dots,6$};
+  \node[mmStageV, below=0.30cm of s4] (s5)
+    {\textbf{误差评价（对比最优常数基线）}\\[1pt]
+     \scriptsize 连续 MAE / 宏平均 $R^2$；等级 MAE\\\scriptsize
+     完全同级率 / $\pm1$ 级内 / $\ge2$ 级严重错误率\\[2pt]
+     \scriptsize\textcolor{sVal}{连续 MAE 0.3396（训练均值 0.4121，$-17.61\%$）}\\
+     \scriptsize\textcolor{sVal}{等级 MAE 0.9238 级（中位数 1.0760，$-14.15\%$）}\\
+     \scriptsize\textcolor{sVal}{$\pm1$ 级内比例 80.53\%}};
+  \node[mmStageV, below=0.30cm of s5] (s6)
+    {\textbf{缺失压力（叠加于固定预测器）}\\[1pt]
+     \scriptsize M0 原样；M1 训练曾有缺失的 7--9 字段整列遮挡\\\scriptsize M2 随机 10\%；M3 同一置换下 30\%\\[2pt]
+     \scriptsize\textcolor{sVal}{M3 等级 MAE 0.9645 级（M0 0.9238 级）}};
+
+  % ---------------- (b) 主流程箭头（蓝实线 → 橄榄；⑥ 为虚线旁路） ----------------
+  \draw[mmFlowQ1]  (s1.south) -- (s2.north);
+  \draw[mmFlowQ1]  (s2.south) -- (s3.north);
+  \draw[mmFlowQ1]  (s3.south) -- (s4.north);
+  \draw[mmFlowVal] (s4.south) -- (s5.north);   % 评分 → 评价
+  \draw[mmLoopVal, dash pattern=on 1.3pt off 1.3pt] (s5.south) -- (s6.north);
+
+  % ---------------- 跨面板箭头：同一数据底座进入 (b) ① ----------------
+  \draw[mmFlowVal] (in.east) -- (s1.west |- in.east);
+
+  % ---------------- 阶段徽章 ① → ⑥（统一钉在左上角内侧） ----------------
+  \node[mmBadge, fill=sQone] at ([xshift=0.21cm,yshift=-0.20cm]s1.north west) {1};
+  \node[mmBadge, fill=sQone] at ([xshift=0.21cm,yshift=-0.20cm]s2.north west) {2};
+  \node[mmBadge, fill=sQone] at ([xshift=0.21cm,yshift=-0.20cm]s3.north west) {3};
+  \node[mmBadge, fill=sQone] at ([xshift=0.21cm,yshift=-0.20cm]s4.north west) {4};
+  \node[mmBadge, fill=sQone] at ([xshift=0.21cm,yshift=-0.20cm]s5.north west) {5};
+  \node[mmBadge, fill=sQone] at ([xshift=0.21cm,yshift=-0.20cm]s6.north west) {6};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,30 @@
+# ---- 原始数据（协议 §5.2：支撑材料排除附件 1–8，见 原始数据放置清单.md）
+附件/
+A2600718/
+
+# ---- Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ---- LaTeX 中间件（矢量图源码保留，中间产物不入库）
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# ---- 临时与缓存
+_tmp/
+.tmp/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# ---- 大型中间产物（可由脚本再生成）
+*.npz
+*.joblib

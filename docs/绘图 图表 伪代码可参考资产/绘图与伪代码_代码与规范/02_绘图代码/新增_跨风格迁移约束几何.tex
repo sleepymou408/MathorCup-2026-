@@ -1,0 +1,163 @@
+% =====================================================================
+%  新增图  跨风格迁移的约束几何示意（二维投影，非真实坐标）v2 语义配色
+%  16.00 cm 宽 × ≤8.5 cm 高；四周边距 0.30 cm
+%  石板 = 盒子约束/源酒　砖红 = 不可行域与淘汰　紫 = 目标支持域　琥珀 = 主路径与最优解　橄榄 = 等Δ线与可行判据
+% =====================================================================
+\documentclass[border=0pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmpalette.tex}
+\newcommand{\cmark}[2]{\tikz[baseline=-0.55ex]{\node[circle, fill=#1, text=white,
+  font=\scriptsize\bfseries, inner sep=0pt, minimum size=0.26cm, draw=none]{#2};}}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+
+  \useasboundingbox (0,0) rectangle (16.0,7.60);
+
+  % ================= 顶部说明 =================
+  \node[mmNeu, text width=15.00cm, minimum width=15.40cm, minimum height=0.34cm]
+    at (8.00,7.13)
+    {\scriptsize 示意：二维投影（\textbf{非真实坐标}），实际优化在 226 维标准化空间中求解};
+
+  % ================= 坐标轴 =================
+  \draw[sNeu, line width=0.5pt, -{Stealth[length=1.8mm,width=1.2mm]}] (1.50,1.62) -- (11.30,1.62);
+  \draw[sNeu, line width=0.5pt, -{Stealth[length=1.8mm,width=1.2mm]}] (1.50,1.62) -- (1.50,6.85);
+  \node[mmCap, anchor=south east] at (11.26,1.68) {$u_1$（标准化坐标，示意）};
+  \node[mmCap, rotate=90, anchor=center] at (1.36,4.40) {$u_2$（标准化坐标，示意）};
+
+  % ================= 盒子约束 B（石板灰）=================
+  \filldraw[fill=fNeu, draw=sNeu, line width=0.6pt]
+    (2.40,2.25) rectangle (8.00,5.30);
+  % 缺陷超阈不可行域（砖红）
+  \filldraw[fill=fCon, draw=sCon, line width=0.45pt, dashed]
+    (2.40,4.90) -- (2.40,5.30) -- (8.00,5.30) -- (8.00,4.30) -- cycle;
+
+  % ================= 等 Δ 线（橄榄虚线，3 条完整同心圆）=================
+  \foreach \r in {0.48,0.64,0.80}{
+    \draw[draw=sVal, line width=0.4pt, dashed, dash pattern=on 1.4pt off 1.7pt]
+      (2.85,2.60) circle (\r);
+  }
+
+  % ================= 目标风格支持域（紫）=================
+  \draw[draw=sQthree, line width=0.6pt, dashed, dash pattern=on 2.4pt off 1.4pt]
+    (6.55,3.55) ellipse [x radius=1.35cm, y radius=0.85cm, rotate=12];
+  \draw[draw=sQthree!75, line width=0.5pt, dashed, dash pattern=on 0.8pt off 1.5pt]
+    plot [smooth cycle, tension=0.8] coordinates
+    {(5.10,3.10) (5.30,4.05) (6.20,4.50) (7.15,4.40) (7.80,3.75) (7.70,2.95)
+     (6.85,2.45) (5.85,2.50)};
+  \foreach \x/\y in {6.10/3.15, 6.25/3.70, 6.70/2.90, 6.75/3.50, 7.15/3.20,
+                     7.20/3.90, 6.95/3.80, 6.55/2.65}{
+    \fill[sNeu!70] (\x,\y) circle (0.042);
+  }
+  \fill[sNeu] (6.55,3.55) circle (0.055);
+  \draw[sNeu, line width=0.6pt] (6.42,3.55) -- (6.68,3.55);
+  \draw[sNeu, line width=0.6pt] (6.55,3.42) -- (6.55,3.68);
+  \node[mmCap, anchor=north west] at (6.62,3.41) {$\mu_t$};
+
+  % ================= 锚点池（紫）=================
+  \foreach \x/\y in {6.05/3.00, 6.90/4.10, 7.10/2.90}{
+    \node[regular polygon, regular polygon sides=3, fill=fQthree, draw=sQthree,
+          line width=0.5pt, minimum size=0.18cm, inner sep=0pt] at (\x,\y) {};
+  }
+  \node[regular polygon, regular polygon sides=3, fill=fQthree, draw=sQthree,
+        line width=0.6pt, minimum size=0.20cm, inner sep=0pt] (anch) at (10.40,5.85) {};
+  \node[mmCap, text=sQthree, anchor=south west] at (10.44,5.91) {锚点 $a$};
+
+  % ================= 插值路径与候选（琥珀 = 主路径）=================
+  \draw[draw=sPri, line width=0.7pt] (2.85,2.60) -- (10.40,5.85);
+
+  % 源酒（石板深色实心点）
+  \fill[sNeu] (2.85,2.60) circle (0.085);
+  \node[mmCap, text=sNeu, anchor=north] at (2.85,2.47) {$u_0$};
+
+  % 淘汰候选（支持度不足）
+  \foreach \x/\y in {3.830/3.020, 4.360/3.295}{
+    \node[circle, draw=sPri, line width=0.45pt, fill=white, minimum size=0.14cm,
+          inner sep=0pt] at (\x,\y) {};
+    \draw[sCon, line width=0.55pt] (\x-0.085,\y-0.085) -- (\x+0.085,\y+0.085);
+    \draw[sCon, line width=0.55pt] (\x-0.085,\y+0.085) -- (\x+0.085,\y-0.085);
+  }
+  % 优选 u*
+  \fill[sPri] (5.266,3.635) circle (0.062);
+  \draw[sPri, line width=0.9pt] (5.266,3.635) circle (0.24);
+  \node[mmCap, text=sPri, anchor=west] at (3.55,4.22) {$u^{*}$：$\Delta$ 最小};
+  \draw[draw=sPri!70, line width=0.4pt] (4.97,4.18) -- (5.16,3.80);
+  % 其余可行候选
+  \fill[sPri] (6.400,4.135) circle (0.062);
+  \node[mmCap, anchor=south, text=sVal] at (6.40,4.20) {$\checkmark$};
+  % 越缺陷阈值被淘汰
+  \fill[sPri] (7.229,4.490) circle (0.062);
+  \draw[sCon, line width=0.55pt] (7.14,4.40) -- (7.31,4.57);
+  \draw[sCon, line width=0.55pt] (7.14,4.57) -- (7.31,4.40);
+  % 越出盒子 → Π_B 投影
+  \node[circle, draw=sPri, line width=0.5pt, fill=white, minimum size=0.14cm, inner sep=0pt]
+    (outp) at (8.89,5.20) {};
+  \fill[sPri] (8.00,5.20) circle (0.062);
+  \draw[mmArrowD, draw=sPri] (8.84,5.20) -- (8.06,5.20);
+  \node[mmCap, text=sPri, anchor=west] at (8.97,4.92) {$\Pi_B$ 投影};
+  \draw[sCon, line width=0.5pt] (7.90,5.11) -- (8.08,5.29);
+  \draw[sCon, line width=0.5pt] (7.90,5.29) -- (8.08,5.11);
+
+  % ================= 编号标注（各取所指对象的语义色）=================
+  \node[circle, fill=sNeu, text=white, font=\scriptsize\bfseries, inner sep=0pt,
+        minimum size=0.30cm] at (7.80,2.47) {1};
+  \node[circle, fill=sCon, text=white, font=\scriptsize\bfseries, inner sep=0pt,
+        minimum size=0.30cm] at (7.62,4.69) {2};
+  \node[circle, fill=sQthree, text=white, font=\scriptsize\bfseries, inner sep=0pt,
+        minimum size=0.30cm] at (7.72,3.39) {3};
+  \node[circle, fill=sQthree, text=white, font=\scriptsize\bfseries, inner sep=0pt,
+        minimum size=0.30cm] at (5.32,4.29) {4};
+  \node[circle, fill=sVal, text=white, font=\scriptsize\bfseries, inner sep=0pt,
+        minimum size=0.30cm] at (3.85,2.55) {5};
+  \node[circle, fill=sPri, text=white, font=\scriptsize\bfseries, inner sep=0pt,
+        minimum size=0.30cm] at (5.62,3.33) {6};
+
+  % ================= 右侧：标注清单（石板灰）=================
+  \node[mmNeu, text width=3.78cm, minimum width=4.00cm, minimum height=3.80cm,
+        anchor=north west] (lab) at (11.70,6.84) {};
+  \node[font=\scriptsize\bfseries, anchor=north west, text=mmInk] at (11.80,6.72) {图中标注};
+  \node[mmCap, anchor=north west, text width=3.74cm, align=left] at (11.80,6.44)
+    {\cmark{sNeu}{1}\ 盒子约束 $B$（阴影）：物理合法域 $+$ 缺陷超阈不增\\[2pt]
+     \cmark{sCon}{2}\ 缺陷阈值边界：越过即不可行\\[2pt]
+     \cmark{sQthree}{3}\ 马氏椭圆 $q_{t,0.90}$（协方差 $V_t$）\\[2pt]
+     \cmark{sQthree}{4}\ 支持半径 $r_t$（最近邻流形）\\[2pt]
+     \cmark{sVal}{5}\ 以 $u_0$ 为心的等 $\Delta$ 线（外扩即增大）\\[2pt]
+     \cmark{sPri}{6}\ $u^{*}$：可行集内 $\Delta$ 最小};
+
+  % ================= 右侧：可行集（紫）=================
+  \node[mmQ3, text width=3.78cm, minimum width=4.00cm, minimum height=1.62cm,
+        anchor=north west] (feas) at (11.70,2.96)
+    {\scriptsize\textbf{可行集}：$u\in B$、$a_t\ge\max_{s\ne t}a_s$、
+     $D_t\le q_{t,0.90}$、$\mathrm{NN}\le r_t$、$g_\ell$ 不恶化\\[1pt]
+     \scriptsize $u^{*}=\arg\min_{u\in\mathcal{C}}\Delta(u)$};
+
+  % ================= 图例（底部横条：色块 + 符号）=================
+  \node[mmNeu, text width=15.00cm, minimum width=15.40cm, minimum height=0.90cm]
+    (leg) at (8.00,0.75) {};
+  \node[font=\scriptsize\bfseries, anchor=west, text=mmInk] at (0.40,1.00) {配色};
+  \node[mmSw, fill=fNeu,  draw=sNeu]    at (1.20,1.05) {};
+  \node[mmLegendTxt, anchor=west] at (1.42,1.05) {盒子约束域};
+  \node[mmSw, fill=fCon,  draw=sCon]    at (3.62,1.05) {};
+  \node[mmLegendTxt, anchor=west] at (3.84,1.05) {不可行域 / 淘汰};
+  \node[mmSw, fill=sQthree!6, draw=sQthree, dashed, dash pattern=on 1.6pt off 1.2pt]
+    at (6.42,1.05) {};
+  \node[mmLegendTxt, anchor=west] at (6.64,1.05) {目标风格支持域};
+  \node[mmSw, fill=fPri,  draw=sPri]    at (9.34,1.05) {};
+  \node[mmLegendTxt, anchor=west] at (9.56,1.05) {主路径与最优解};
+  \node[mmSw, fill=fVal,  draw=sVal]    at (12.24,1.05) {};
+  \node[mmLegendTxt, anchor=west] at (12.46,1.05) {等 $\Delta$ 线与可行判据};
+  % 第二行：符号
+  \node[font=\scriptsize\bfseries, anchor=west, text=mmInk] at (0.40,0.52) {符号};
+  \fill[sNeu] (1.26,0.52) circle (0.072);
+  \node[mmLegendTxt, anchor=west] at (1.42,0.52) {源酒 $u_0$};
+  \node[regular polygon, regular polygon sides=3, fill=fQthree, draw=sQthree,
+        line width=0.5pt, minimum size=0.17cm, inner sep=0pt] at (3.62,0.52) {};
+  \node[mmLegendTxt, anchor=west] at (3.84,0.52) {锚点 $a$（锚点池）};
+  \node[circle, draw=sPri, line width=0.5pt, fill=white, minimum size=0.13cm, inner sep=0pt]
+    at (6.42,0.52) {};
+  \node[mmLegendTxt, anchor=west] at (6.64,0.52) {候选（$\eta$ 网格点）};
+  \draw[mmArrowD, draw=sPri] (9.34,0.52) -- (9.66,0.52);
+  \node[mmLegendTxt, anchor=west] at (9.76,0.52) {越界点的 $\Pi_B$ 投影};
+  \node[mmCap, anchor=west, text=sVal] at (12.24,0.52) {$\checkmark$ 可行};
+  \node[mmCap, anchor=west, text=sCon] at (13.30,0.52) {$\times$ 淘汰};
+\end{tikzpicture}
+\end{document}

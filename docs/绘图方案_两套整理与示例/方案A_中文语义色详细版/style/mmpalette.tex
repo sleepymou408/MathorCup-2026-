@@ -1,0 +1,87 @@
+% =====================================================================
+%  mmpalette.tex —— 语义配色与层级版式
+%  风格（2026-10-27 第三版）：**黑色粗框 + 高饱和 Office 经典色填充 + 实色标题带**
+%    · 边框一律纯黑 1.0pt，不再"跟随填充色加深"——这是本轮的核心改动
+%    · 填充取 Word/Excel 经典色块，饱和、直接、不怕土气
+%    · 标题带用深色实底 + 白字（Word 表格表头那种），层级一眼分开
+%    · 语义不变：蓝=问题一 绿=问题二 紫=问题三 黄=验证 红=约束/对照 橙=主路径 灰=数据
+%  想回到淡雅版：用 mmpalette_muted_backup.tex 覆盖本文件
+% =====================================================================
+\definecolor{sQone}{HTML}{1F5FA8}   \definecolor{fQone}{HTML}{7EA6E0}
+\definecolor{sQtwo}{HTML}{3E7D1F}   \definecolor{fQtwo}{HTML}{97D077}
+\definecolor{sQthree}{HTML}{5B3A87} \definecolor{fQthree}{HTML}{B4A7D6}
+\definecolor{sVal}{HTML}{A67C00}    \definecolor{fVal}{HTML}{FFD966}
+\definecolor{sCon}{HTML}{B02020}    \definecolor{fCon}{HTML}{EA9999}
+\definecolor{sPri}{HTML}{C46A00}    \definecolor{fPri}{HTML}{FFB570}
+\definecolor{sNeu}{HTML}{404040}    \definecolor{fNeu}{HTML}{D9D9D9}
+
+\tikzset{
+  % ---------- 语义方框：黑框 + 高饱和填充 ----------
+  mmQt/.style={mmBase, draw=mmInk, text=mmInk, line width=1.0pt, rounded corners=0.4pt},
+  mmQ1/.style={mmQt, fill=fQone},
+  mmQ2/.style={mmQt, fill=fQtwo},
+  mmQ3/.style={mmQt, fill=fQthree},
+  mmVal/.style={mmQt, fill=fVal},
+  mmCon/.style={mmQt, fill=fCon},
+  mmPri/.style={mmQt, fill=fPri},
+  mmNeu/.style={mmQt, fill=fNeu},
+  % 次要节点：同色系淡一档 + 细一点的框（仍为黑框）
+  mmQ1s/.style={mmQ1, fill=fQone!55,  line width=0.7pt},
+  mmQ2s/.style={mmQ2, fill=fQtwo!55,  line width=0.7pt},
+  mmQ3s/.style={mmQ3, fill=fQthree!55, line width=0.7pt},
+  mmVals/.style={mmVal, fill=fVal!55,  line width=0.7pt},
+  % ---------- 标题带：深色实底 + 白字 ----------
+  mmBandQ1/.style={mmBase, fill=sQone,   draw=mmInk, text=white, line width=1.2pt, font=\footnotesize\bfseries, minimum height=6.5mm, rounded corners=0.4pt},
+  mmBandQ2/.style={mmBase, fill=sQtwo,   draw=mmInk, text=white, line width=1.2pt, font=\footnotesize\bfseries, minimum height=6.5mm, rounded corners=0.4pt},
+  mmBandQ3/.style={mmBase, fill=sQthree, draw=mmInk, text=white, line width=1.2pt, font=\footnotesize\bfseries, minimum height=6.5mm, rounded corners=0.4pt},
+  mmBandVal/.style={mmBase, fill=sVal,   draw=mmInk, text=white, line width=1.2pt, font=\footnotesize\bfseries, minimum height=6.5mm, rounded corners=0.4pt},
+  mmBandNeu/.style={mmBase, fill=sNeu,   draw=mmInk, text=white, line width=1.2pt, font=\footnotesize\bfseries, minimum height=6.5mm, rounded corners=0.4pt},
+  % ---------- 分区带（v3 用，v2 不使用） ----------
+  mmZone/.style={rounded corners=1.5pt, draw=none, inner sep=0pt, align=center},
+  mmZoneQ1/.style={mmZone, fill=fQone!30},
+  mmZoneQ2/.style={mmZone, fill=fQtwo!30},
+  mmZoneQ3/.style={mmZone, fill=fQthree!30},
+  mmZoneVal/.style={mmZone, fill=fVal!40},
+  mmZoneNeu/.style={mmZone, fill=fNeu!55},
+  mmZoneCon/.style={mmZone, fill=fCon!30},
+  mmZonePri/.style={mmZone, fill=fPri!35},
+  mmZoneLabel/.style={font=\scriptsize\bfseries, align=center, inner sep=1pt},
+  % ---------- 短标签胶囊（v3 用） ----------
+  mmPill/.style={rounded corners=2pt, draw=mmInk, line width=0.8pt, fill=white,
+                 inner xsep=3.2pt, inner ysep=1.1pt, font=\scriptsize, align=center,
+                 execute at begin node={\baselineskip=1.05em}},
+  mmPillQ1/.style={mmPill, fill=fQone},
+  mmPillQ2/.style={mmPill, fill=fQtwo},
+  mmPillQ3/.style={mmPill, fill=fQthree},
+  mmPillVal/.style={mmPill, fill=fVal},
+  mmPillCon/.style={mmPill, fill=fCon},
+  mmPillPri/.style={mmPill, fill=fPri},
+  mmPillNeu/.style={mmPill, fill=fNeu},
+  % ---------- 阶段徽章：实色圆 + 白字 + 黑边 ----------
+  mmBadge/.style={circle, draw=mmInk, line width=0.7pt, text=white, font=\scriptsize\bfseries,
+                  inner sep=0pt, minimum size=3.4mm, align=center},
+  % ---------- 箭头：更粗、纯色 ----------
+  mmFlow/.style={-{Stealth[length=2.2mm,width=1.6mm]}, draw=mmInk, line width=0.8pt},
+  mmArrow/.style={-{Stealth[length=2.2mm,width=1.6mm]}, draw=mmInk, line width=0.9pt, rounded corners=1.2pt},
+  mmArrowD/.style={mmArrow, dashed},
+  mmArrowT/.style={mmArrow, draw=sPri, line width=1.1pt},
+  mmFlowQ1/.style={mmFlow, draw=sQone},
+  mmFlowQ2/.style={mmFlow, draw=sQtwo},
+  mmFlowQ3/.style={mmFlow, draw=sQthree},
+  mmFlowVal/.style={mmFlow, draw=sVal},
+  mmFlowCon/.style={mmFlow, draw=sCon},
+  mmArrowPri/.style={-{Stealth[length=2.4mm,width=1.8mm]}, draw=sPri, line width=1.3pt},
+  mmLoopPri/.style={mmArrowPri, dashed, dash pattern=on 2.6pt off 1.8pt},
+  mmLoopVal/.style={-{Stealth[length=2.2mm,width=1.6mm]}, draw=sVal, line width=0.9pt,
+                    dashed, dash pattern=on 2.6pt off 1.8pt},
+  % ---------- 分组框 / 图例 / 色块 ----------
+  mmGroup/.style={draw=mmInk, line width=0.8pt, dashed, rounded corners=2pt, inner sep=4.5pt, fill=none, dash pattern=on 3pt off 2pt},
+  mmGroupQ1/.style={mmGroup, fill=fQone!30},
+  mmGroupQ2/.style={mmGroup, fill=fQtwo!30},
+  mmGroupQ3/.style={mmGroup, fill=fQthree!30},
+  mmGroupVal/.style={mmGroup, fill=fVal!35},
+  mmGroupCon/.style={mmGroup, fill=fCon!30},
+  mmSw/.style={draw=mmInk, line width=0.7pt, rounded corners=0.4pt,
+               minimum width=3.6mm, minimum height=2.4mm, inner sep=0pt},
+  mmLegendTxt/.style={font=\scriptsize, text=mmInk, inner sep=1.6pt},
+}

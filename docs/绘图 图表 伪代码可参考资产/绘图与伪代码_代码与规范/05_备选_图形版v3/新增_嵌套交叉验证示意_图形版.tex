@@ -1,0 +1,105 @@
+% =====================================================================
+%  新增图 嵌套交叉验证与折外评价 · 图形版（v3）
+%  取向：3×5 折网格 + 嵌套框 + 封锁线 + 折外指标条形图；式号挂在箭头上（式7）
+%  编译： powershell -File C:\texwork\build.ps1 -Src C:\texwork\fig-roadmap\fig2_v3.tex `
+%           -OutDir 'D:\A题_最终提交包_20261026\07_图形版流程图' -Name '新增_嵌套交叉验证示意_图形版'
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmpalette.tex}
+\input{../mmv3.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+
+  % 画布 16.00 cm 宽；四边留白 0.30 cm
+  \useasboundingbox (0,2.98) rectangle (15.86,7.48);
+
+  \tikzset{
+    mmEqS/.style={mmEq, fill=white, inner sep=1.2pt},
+    mmTag/.style={font=\scriptsize, text=mmLine, inner sep=1pt},
+    mmFlowQ/.style={mmArrowV3, draw=sQone, line width=0.6pt},
+    mmFlowV/.style={mmArrowV3, draw=sVal, line width=0.6pt},
+  }
+
+  % ===================== 两条分区带 =====================
+  \fill[mmZoneQ1] (0.90,3.25) rectangle (10.70,7.10);
+  \fill[mmZoneVal] (11.20,3.25) rectangle (15.60,7.10);
+
+  \node[mmZoneLabel, text=sNeu, rotate=90] at (0.60,5.180) {折内};
+  \node[mmZoneLabel, text=sVal, rotate=90] at (10.95,5.180) {评价};
+
+  % ===================== 3 × 5 折网格 =====================
+  \foreach \r in {0,...,2}{
+    \foreach \c in {0,...,4}{
+      \pgfmathsetmacro{\gx}{1.25+\c*0.625}
+      \pgfmathsetmacro{\gy}{4.55+(2-\r)*0.625}
+      \ifnum\c=\r
+        \draw[draw=sQone, line width=0.35pt, fill=sQone] (\gx,\gy) rectangle ++(0.625,0.625);
+      \else
+        \draw[draw=sQone!50, line width=0.35pt, fill=fQone] (\gx,\gy) rectangle ++(0.625,0.625);
+      \fi
+    }
+  }
+  % 行/列序号（仅数字）
+  \foreach \c in {0,...,4}{
+    \node[mmTag] at ({1.25+\c*0.625+0.3125},6.72) {\the\numexpr\c+1\relax};
+  }
+  \foreach \r in {0,...,2}{
+    \node[mmTag] at (1.06,{4.55+(2-\r)*0.625+0.3125}) {\the\numexpr\r+1\relax};
+  }
+  \node[mmTag] at (2.81,4.20) {3$\times$5};
+
+  % 放大：从网格指向嵌套框
+  \draw[mmFlowQ] (4.42,5.30) -- (4.86,5.30);
+
+  % ===================== 嵌套框（外层训练折 + 内层 3 折） =====================
+  \draw[mmZoneQ1, draw=sQone, line width=0.45pt, rounded corners=2pt]
+       (4.90,3.80) rectangle (8.35,6.35);
+  \node[font=\scriptsize, text=sQone, anchor=north west] at (5.00,6.27) {训练};
+  % 内层 3 折
+  \foreach \i/\fx in {1/5.05,2/6.20,3/7.35}{
+    \ifnum\i=3
+      \draw[draw=sQone, line width=0.4pt, fill=sQone!35, rounded corners=1pt]
+        (\fx,4.15) rectangle ++(1.10,0.95);
+    \else
+      \draw[draw=sQone!60, line width=0.4pt, fill=white, rounded corners=1pt]
+        (\fx,4.15) rectangle ++(1.10,0.95);
+    \fi
+    \node[mmTag] at ({\fx+0.55},4.62) {\i};
+  }
+  \node[mmTag] at (6.62,3.72) {内层};
+
+  % ===================== 封锁线 + 测试折 =====================
+  \draw[draw=sCon, line width=0.9pt, dashed, dash pattern=on 3pt off 2pt]
+       (8.72,3.35) -- (8.72,7.00);
+  \fill[sCon] (8.72,6.58) circle (0.15);
+  \draw[draw=white, line width=0.55pt] (8.625,6.485) -- (8.815,6.675);
+  \draw[draw=white, line width=0.55pt] (8.625,6.675) -- (8.815,6.485);
+
+  \draw[draw=sCon, line width=0.55pt, fill=fCon, rounded corners=1.2pt]
+       (9.02,4.35) rectangle (10.55,5.75);
+  \node[font=\scriptsize, text=sCon] at (9.785,5.42) {测试};
+
+  % 冻结通道：唯一穿过封锁线的连线
+  \draw[mmFrozen] (8.35,6.02) -- (9.78,6.02) -- (9.78,5.75);
+  \node[mmEqS, text=sPri] at (8.72,6.02) {冻结};
+
+  % 折外预测 -> 评价
+  \draw[mmFlowV] (10.55,5.05) -- (11.14,5.05);
+  \node[mmEqS] at (10.85,5.32) {折外};
+  \node[mmTag] at (10.85,4.72) {$250$};
+
+  % ===================== 折外指标（3 次重复取平均） =====================
+  \fill[sVal!45] (11.75,4.55) rectangle (12.05,5.55);
+  \fill[sVal!70] (12.20,4.55) rectangle (12.50,5.85);
+  \fill[sVal!45] (12.65,4.55) rectangle (12.95,5.15);
+  \draw[draw=sVal, line width=0.7pt, dashed, dash pattern=on 2pt off 1.4pt]
+       (11.65,5.45) -- (13.05,5.45);
+  \node[mmTag, anchor=west] at (13.12,5.52) {MAE};
+  \node[mmTag, anchor=west] at (13.12,4.72) {$R^2$};
+
+  \node[mmPillVal] at (14.30,5.05) {指标};
+  \node[mmEqS] at (15.05,5.05) {式(7)};
+
+\end{tikzpicture}
+\end{document}

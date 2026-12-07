@@ -1,0 +1,138 @@
+% =====================================================================
+%  A2  建模与求解流程（双面板：(a) 预测架构  |  (b) 求解与评价流程）
+%  方案A 的第二个核心句式：
+%    · 一个面板放"架构"（自上而下的数据流），另一个面板放"流程"（编号阶段）；
+%    · 面板标签用语义色粗体 + 一条同色细横线，中间一条 0.5pt 竖线分栏；
+%    · 阶段框钉编号徽章，徽章压在框的上边框上（不压文字），钉法与尺寸全图统一。
+%  画布 16.00 × 9.14 cm
+%
+%  排版要点：所有方框都显式给 text width，否则 TikZ 会按文字撑宽、
+%            把整张图顶出画布 —— 这是本方案最容易踩的坑。
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../style/mmstyle.tex}
+\input{../style/mmpalette.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+  \useasboundingbox (0,1.10) rectangle (15.86,10.10);
+
+  \tikzset{
+    % (a) 特征/模型三分量
+    mmChip/.style={mmQ1, line width=0.8pt, fill=sQone!30,
+                   text width=2.45cm, align=center, minimum height=0.52cm,
+                   inner sep=2pt, font=\scriptsize},
+    mmMod/.style={mmQ1, text width=2.45cm, align=center, minimum height=1.22cm,
+                  inner sep=2.4pt},
+    mmModA/.style={mmQ1s, text width=2.45cm, align=center, minimum height=1.22cm,
+                   inner sep=2.4pt},
+    % (b) 阶段框：左对齐 + 固定文本宽度
+    mmStage/.style={mmQ1, text width=5.00cm, align=left, inner sep=2.6pt,
+                    execute at begin node={\hspace*{0.52cm}\baselineskip=1.14em}},
+    mmStageV/.style={mmVal, text width=5.00cm, align=left, inner sep=2.6pt,
+                     execute at begin node={\hspace*{0.52cm}\baselineskip=1.14em}},
+    mmLabQ/.style={font=\footnotesize\bfseries, text=sQone, inner sep=1pt},
+    mmLabV/.style={font=\footnotesize\bfseries, text=sVal,  inner sep=1pt},
+  }
+
+  % ===================== 面板标签与分栏 =====================
+  \node[mmLabQ, anchor=west] at (0.55,9.84)  {(a) 预测架构：三分量并行 $\rightarrow$ 融合};
+  \node[mmLabV, anchor=west] at (10.10,9.84) {(b) 求解流程：按 1$\rightarrow$5 执行};
+  \draw[draw=mmLine!40, line width=0.5pt] (9.85,2.55) -- (9.85,10.02);
+  \draw[draw=sQone!60, line width=0.7pt] (0.55,9.68) -- (9.45,9.68);
+  \draw[draw=sVal!60,  line width=0.7pt] (10.10,9.68) -- (15.70,9.68);
+
+  % ===================== (a) L1 输入层 =====================
+  \node[mmNeu, text width=8.20cm, align=center, minimum height=0.50cm] (in) at (5.05,9.24)
+    {\textbf{输入} $\mathbf{X}\in\mathbb{R}^{96\times128}$：滞后 1--8 期客流 + 逐时气象 + 日历有效编码};
+
+  % 扇出总线
+  \draw[draw=mmLine, line width=0.55pt] (5.05,8.98) -- (5.05,8.76);
+  \draw[draw=mmLine, line width=0.55pt] (2.05,8.76) -- (8.05,8.76);
+  \foreach \cx in {2.05,5.05,8.05}
+    {\draw[mmFlowQ1] (\cx,8.76) -- (\cx,8.52);}
+
+  % ===================== (a) L2 特征三分量 =====================
+  \node[mmChip] (f1) at (2.05,8.26) {\textbf{滞后窗} $L=8$ 标准化};
+  \node[mmChip] (f2) at (5.05,8.26) {\textbf{气象}：降水分档 + 平滑};
+  \node[mmChip] (f3) at (8.05,8.26) {\textbf{日历}：4 档编码};
+
+  % ===================== (a) L3 模型三分量 =====================
+  \node[mmModA] (m1) at (2.05,7.12)
+    {\textbf{岭回归（基线）}\\[1pt]\scriptsize $\hat y=\mathbf{x}^{\mathsf T}\boldsymbol\beta$\\
+     \scriptsize $\lambda$ 由内层折定};
+  \node[mmMod] (m2) at (5.05,7.12)
+    {\textbf{随机森林}\\[1pt]\scriptsize 500 棵，深度 12\\
+     \scriptsize 折内调参};
+  \node[mmMod] (m3) at (8.05,7.12)
+    {\textbf{梯度提升}\\[1pt]\scriptsize 4 档并行，$M=800$\\
+     \scriptsize 学习率 $0.05$};
+
+  \foreach \a/\b in {f1/m1, f2/m2, f3/m3}
+    {\draw[mmFlowQ1] (\a.south) -- (\b.north);}
+
+  % 汇聚总线
+  \foreach \cx in {2.05,5.05,8.05}
+    {\draw[draw=sQone, line width=0.55pt] (\cx,6.51) -- (\cx,6.34);}
+  \draw[draw=sQone, line width=0.55pt] (2.05,6.34) -- (8.05,6.34);
+  \draw[mmArrowPri] (5.05,6.34) -- (5.05,6.14);
+
+  % ===================== (a) L4 融合 =====================
+  \node[mmPri, text width=7.30cm, align=center, minimum height=0.50cm] (fus) at (5.05,5.87)
+    {\textbf{线性融合} $\hat y_h=0.35\hat y_h^{R}+0.30\hat y_h^{F}+0.35\hat y_h^{G}$};
+
+  % ===================== (a) L5 输出 =====================
+  \node[mmVal, text width=8.34cm, align=center, minimum height=0.50cm] (out) at (5.05,5.13)
+    {\textbf{输出} $\hat y\in\mathbb{R}^{96\times4}$：$h\in\{15,30,45,60\}$ min 四档客流};
+  \draw[mmArrowPri] (fus.south) -- (out.north);
+
+  % ===================== (a) L6 评价 =====================
+  \node[mmVals, text width=8.34cm, align=center, minimum height=1.02cm,
+        execute at begin node={\baselineskip=1.18em}] (ev) at (5.05,4.10)
+    {\textbf{对比最优常数基线的改进}\\[1pt]
+     \scriptsize 连续 MAE 7.42（基线 9.08，$-18.3\%$）$\cdot$ 宏平均 $R^2$ 0.913\\
+     \scriptsize 等级 MAE 0.61 级（基线 0.74）$\cdot$ $\pm1$ 级内 86.4\%};
+  \draw[mmFlowVal] (out.south) -- (ev.north);
+
+  \node[align=left, font=\scriptsize, text width=8.60cm, inner sep=0pt,
+        execute at begin node={\baselineskip=1.20em}, anchor=west] at (0.60,3.10)
+    {注：$R$/$F$/$G$ 为岭回归、随机森林、梯度提升；四档独立建模，不共享残差。};
+
+  % ===================== (b) 求解流程 ① -- ⑤ =====================
+  \node[mmStage, anchor=north] (s1) at (12.90,9.50)
+    {\textbf{外层交叉验证}\\
+     \scriptsize 3 次重复 $\times$ 5 折，种子 20261207/08/09\\
+     \scriptsize 每折 77 站点训练 $\cdot$ 19 站点测试};
+  \node[mmStage, below=0.30cm of s1] (s2)
+    {\textbf{折内预处理}\\
+     \scriptsize 中位数填补；Z-score 或经验秩变换\\
+     \scriptsize 滞后窗按折内时间重算};
+  \node[mmStage, below=0.30cm of s2] (s3)
+    {\textbf{三分量训练与融合}\\
+     \scriptsize $R/F/G$ 三路训练（面板 a），权重折内锁定\\
+     \scriptsize 折外预测拼成 $96\times1464$ 长表};
+  \node[mmStage, below=0.30cm of s3] (s4)
+    {\textbf{四档分档评级}\\
+     \scriptsize 端点 $l_h=P_{2}$，$u_h=P_{98}$\\
+     \scriptsize 切点 $b_{h,k}=l_h+(2k-1)(u_h-l_h)/12$\\
+     \scriptsize $Q_h=\sum_{k=1}^{6}\mathbf{1}(v\ge b_{h,k})$};
+  \node[mmStageV, below=0.30cm of s4] (s5)
+    {\textbf{误差评价（对比最优常数基线）}\\
+     \scriptsize 连续 MAE / 宏平均 $R^2$；等级 MAE\\
+     \scriptsize 完全同级率 / $\pm1$ 级内 / $\ge2$ 级严重错误率\\
+     \scriptsize\textcolor{sVal}{MAE 7.42（基线 9.08，$-18.3\%$）}};
+
+  % (b) 主流程箭头
+  \draw[mmFlowQ1]  (s1.south) -- (s2.north);
+  \draw[mmFlowQ1]  (s2.south) -- (s3.north);
+  \draw[mmFlowQ1]  (s3.south) -- (s4.north);
+  \draw[mmFlowVal] (s4.south) -- (s5.north);
+
+  % 阶段徽章：压在上边框上（半出半入），不遮挡首行文字
+  \node[mmBadge, fill=sQone] at ([xshift=0.31cm,yshift=-0.24cm]s1.north west) {1};
+  \node[mmBadge, fill=sQone] at ([xshift=0.31cm,yshift=-0.24cm]s2.north west) {2};
+  \node[mmBadge, fill=sQone] at ([xshift=0.31cm,yshift=-0.24cm]s3.north west) {3};
+  \node[mmBadge, fill=sQone] at ([xshift=0.31cm,yshift=-0.24cm]s4.north west) {4};
+  \node[mmBadge, fill=sVal]  at ([xshift=0.31cm,yshift=-0.24cm]s5.north west) {5};
+
+\end{tikzpicture}
+\end{document}

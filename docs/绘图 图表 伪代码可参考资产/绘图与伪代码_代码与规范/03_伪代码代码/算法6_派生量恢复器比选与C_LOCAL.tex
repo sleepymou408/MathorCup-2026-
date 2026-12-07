@@ -1,0 +1,24 @@
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmalgo.tex}
+\setcounter{algocf}{5}
+\begin{document}
+\begin{minipage}{15.6cm}
+\begin{algorithm}[H]
+\caption{派生量恢复映射的候选族比选与 C\_LOCAL 升级}
+\KwIn{训练折谱矩阵；5 项派生指标观测 $d_r$；候选族与 12 组固定配置}
+\KwOut{采纳的恢复映射 $\mathcal{R}=\{\mathcal{R}_r\}_{r=1}^{5}$}
+对内层 3 折依次留出验证\;
+\For{每个候选配置}{
+  对已核实 $\log_{10}$ 尺度列作指数反变换：$10^{x_j}$\;
+  以非负最小二乘估计权重：$\hat\beta_r=\arg\min_{\beta_j\ge0}\sum_{i\in O_r}\Big(10^{d_{ir}}-\sum_{j\in J_r}\beta_j10^{x_{ij}}\Big)^{2}$\;
+  推断端取对数并作下界保护：$\hat d_r(\mathbf{x})=\log_{10}\Big[\max\big(10^{-12},\sum_{j\in J_r}\hat\beta_j10^{x_j}\big)\Big]$\;
+  酒花芳香物汇总采用原尺度非负对数求和：$\hat d_h(\mathbf{x})=\log_{10}\sum_{j=1}^{7}\hat c_jx_{hj}$\;
+  出现非法负底数、非正对数和或迭代不收敛者，标记为失败并剔除\;
+}
+取 3 折平均 MAE 最小者，于完整训练折重新拟合\;
+四条准入条件同时满足方替换基准 C0：MAE 降幅 $\ge10\%$、$\ge4/5$ 折同向改善、$R^2$ 不低于基线、95\% 分位与最大误差 $\le110\%$\;
+\KwRet{$\mathcal{R}$（热量/总酯/总酸/硫汇总取对数求和；酒花汇总取 C\_LOCAL）}
+\end{algorithm}
+\end{minipage}
+\end{document}

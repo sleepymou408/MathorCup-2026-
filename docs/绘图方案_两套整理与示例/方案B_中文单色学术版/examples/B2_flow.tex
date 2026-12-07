@@ -1,0 +1,73 @@
+% =====================================================================
+%  B2  判定流程图（方案B 句式：判定菱形 + 回环 + 深红否定分支）
+%  演示方案B 的第二组句式：
+%    · 判定用菱形（白底、0.9pt 加粗黑边），不用色块；
+%    · "是"走主线（黑箭头），"否"走回环（深红箭头 + 深红标签）；
+%    · 回环从菱形左右顶点引出，绕到上一环节的侧边汇入，绝不穿过任何方框；
+%    · 全部节点直角、0.4pt 细边，层级由"菱形的分叉"承担而不是颜色。
+%  画布 16.00 × 9.26 cm
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../style/bpstyle.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \useasboundingbox (0,-0.24) rectangle (15.86,8.88);
+
+  \tikzset{
+    % 主流程处理框（7.2cm 宽，白底直角）
+    bpStep/.style={bpCalc=7.00cm, minimum height=0.55cm},
+    % 起点/终点（窄一些）
+    bpEnd/.style={bpCalc=2.20cm, minimum height=0.42cm},
+    % 回环里的修正动作框
+    bpFix/.style={bpCalc=2.07cm, minimum height=0.50cm},
+    % 回环箭头（深红虚线，与主线区分）
+    bpLoop/.style={-{Latex[length=1.8mm,width=1.2mm]}, draw=bpRed,
+                   line width=0.6pt, dashed, dash pattern=on 2.4pt off 1.6pt},
+  }
+
+  % ===================== 主流程（自上而下一条线） =====================
+  \node[bpEnd]   (start) at (7.93,8.39) {开始};
+  \node[bpStep]  (read)  at (7.93,7.555) {读入班次清单、站点 OD 矩阵与车辆可用性};
+  \node[bpStep]  (calc)  at (7.93,6.655) {计算站点间最短路程时间与最小停站时长 $\tau_{\min}$};
+  \node[bpDiamond, minimum width=4.60cm, minimum height=1.30cm] (d1) at (7.93,5.28)
+    {全部车次\\可按时到达？};
+  \node[bpStep]  (make)  at (7.93,3.905) {生成初始时刻表（按最晚出发时间贪心插入）};
+  \node[bpDiamond, minimum width=4.60cm, minimum height=1.30cm] (d2) at (7.93,2.53)
+    {车辆不重叠\\且班次全覆盖？};
+  \node[bpKey=7.00cm, minimum height=0.60cm] (out) at (7.93,1.13)
+    {\textbf{输出}排班表与最晚完成时刻 $t_{\max}$};
+  \node[bpEnd]   (fin)   at (7.93,0.27) {结束};
+
+  % ---- 主线箭头（"是"分支全部走主线）----
+  \draw[bpArrow] (start.south) -- (read.north);
+  \draw[bpArrow] (read.south)  -- (calc.north);
+  \draw[bpArrow] (calc.south)  -- (d1.north);
+  \draw[bpArrow] (d1.south)    -- (make.north);
+  \draw[bpArrow] (make.south)  -- (d2.north);
+  \draw[bpArrow] (d2.south)    -- (out.north);
+  \draw[bpArrow] (out.south)   -- (fin.north);
+
+  % ---- 分支标签：是（黑）/ 否（深红）----
+  \node[bpYes] at (8.16,4.42) {是};
+  \node[bpYes] at (8.16,1.67) {是};
+
+  % ===================== 回环①（右上）：不可达 → 放宽发车间隔 → 重算 =====================
+  \node[bpFix] (fix1) at (12.85,5.28) {放宽发车间隔};
+  \draw[bpArrowR] (d1.east) -- (fix1.west);          % 菱形右顶点 → 修正框
+  \node[bpNo] at (10.96,5.44) {否};
+  % 修正框顶 → 上折 → 左折汇入"计算路程"的右侧
+  \draw[bpLoop] (fix1.north) -- (12.85,6.655) -- (11.53,6.655);
+
+  % ===================== 回环②（左下）：不满足约束 → 局部搜索 → 重建时刻表 ==========
+  \node[bpFix] (fix2) at (2.60,2.53) {局部搜索交换};
+  \draw[bpArrowR] (d2.west) -- (fix2.east);          % 菱形左顶点 → 修正框
+  \node[bpNo] at (4.90,2.69) {否};
+  % 修正框顶 → 上折 → 右折汇入"生成时刻表"的左侧
+  \draw[bpLoop] (fix2.north) -- (2.60,3.905) -- (4.33,3.905);
+
+  % ===================== 图注 =====================
+  \node[bpCap, anchor=west] at (1.45,-0.08)
+    {注：两处回环各最多迭代 $5$ 轮；超限即输出当前最优解并标记「未收敛」，不强行凑可行解。};
+
+\end{tikzpicture}
+\end{document}

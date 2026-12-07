@@ -1,0 +1,20 @@
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmalgo.tex}
+\setcounter{algocf}{2}
+\begin{document}
+\begin{minipage}{15.6cm}
+\begin{algorithm}[H]
+\caption{共表达网络构建与候选因素分组}
+\KwIn{训练折测量矩阵 $\mathbf{X}_T\in\mathbb{R}^{200\times231}$；正相关阈值 $\theta=0.40$；随机种子 $0$–$31$}
+\KwOut{加权邻接矩阵 $\mathbf{W}$ 与候选因素组 $\mathcal{G}$}
+基于成对完整观测计算 Spearman 秩相关 $\rho_{jk}$\;
+仅保留显著正相关边：$W_{jk}=\rho_{jk}\mathbf{1}(\rho_{jk}\ge\theta,\ j\ne k)$，\ $W_{jj}=0$\tcp*{负相关另存明细，不取绝对值并入主网络}；
+以分辨率 $\gamma=1$ 执行加权 Louvain 共 32 次（种子 $0$–$31$），取模块度 $Q$ 最大者\;
+$Q=\dfrac{1}{2m}\sum_{j,k}\Big(W_{jk}-\dfrac{k_jk_k}{2m}\Big)\mathbf{1}(g_j=g_k)$\;
+无强正相关邻居的节点各自独立成组\;
+剔除色度、pH 与热量三项非成分指标，得 228 项合格候选池\;
+\KwRet{$\mathbf{W}$ 与 24 个候选组}
+\end{algorithm}
+\end{minipage}
+\end{document}

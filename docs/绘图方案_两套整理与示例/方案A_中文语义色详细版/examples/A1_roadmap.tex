@@ -1,0 +1,148 @@
+% =====================================================================
+%  A1  技术路线图（三层结构：输入层 → 方法层 → 评价层）
+%  方案A 的核心句式：左侧"层轴"竖排文字 + 深色标题带 + 浅色主体、
+%                    "外轮廓一次描边 + 内部两段填充"做出表头效果、
+%                    三问并列用 蓝/绿/紫 语义色、跨问调用用琥珀高亮。
+%  画布 16.00 × 7.84 cm（bbox 15.86 × 7.70 + 2pt 边框）
+%
+%  【改造成你自己的图】只需改三处：
+%   1) \useasboundingbox 的上下界 —— 决定成品高度；
+%   2) 三处 \pgfmathsetmacro 循环里的 cx/sc/fc —— 改配色与位置；
+%   3) 各节点的文字与公式 —— 保持"每框 ≤5 行"即可。
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../style/mmstyle.tex}
+\input{../style/mmpalette.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+  \useasboundingbox (0,1.40) rectangle (15.86,9.10);
+
+  \tikzset{
+    mmCell/.style={align=center, font=\scriptsize, text=mmInk, inner sep=0pt,
+                   execute at begin node={\baselineskip=1.10em}, text width=3.55cm},
+    mmBody/.style={align=center, font=\scriptsize, text=mmInk, inner sep=0pt,
+                   execute at begin node={\baselineskip=1.24em}, text width=4.10cm},
+    mmLay/.style={font=\footnotesize\bfseries, text=sNeu, rotate=90},
+    mmHd/.style={font=\footnotesize\bfseries, inner sep=2pt},
+  }
+
+  % ===================== 层轴（左侧竖排，显式标出三层） =====================
+  \node[mmLay] at (0.34,8.125) {输入层};
+  \node[mmLay] at (0.34,5.825) {方法层};
+  \node[mmLay] at (0.34,2.350) {评价层};
+
+  % ===================== 输入层：四源数据底座 =====================
+  % 关键句式：先 clip 出圆角区域，再分别填"表头"与"主体"两段，
+  %           最后整体描一次外轮廓 —— 表头与主体共用一条边，不会出现双线。
+  \begin{scope}
+    \clip[rounded corners=1.2pt] (0.60,7.42) rectangle (15.66,8.80);
+    \fill[sNeu!12] (0.60,8.50) rectangle (15.66,8.80);   % 表头（浅）
+    \fill[fNeu]    (0.60,7.42) rectangle (15.66,8.50);   % 主体（灰）
+  \end{scope}
+  \draw[draw=sNeu, line width=0.7pt, rounded corners=1.2pt] (0.60,7.42) rectangle (15.66,8.80);
+  \draw[draw=sNeu, line width=0.55pt] (0.66,8.50) -- (15.60,8.50);
+
+  \node[mmHd, text=sNeu] at (8.13,8.65)
+    {数据底座｜四源对齐到 $96$ 站点 $\times$ 15 min 网格，三问共享同一字段字典与尺度台账};
+
+  % 四个并列要点（text width 控制换行；每格严格 3 行，行距 1.10em，正好落在灰底内）
+  \node[mmCell, anchor=north] at (2.4825,8.42)
+    {\textbf{刷卡流水}｜$6.83\times10^{6}$ 条\\
+     96 站点 $\times$ 366 天 $\times$ 96 时段\\
+     脏数据 0.42\%，清洗后留存};
+  \node[mmCell, anchor=north] at (6.2475,8.42)
+    {\textbf{气象}｜逐小时 8 要素\\
+     插值到 15 min 网格\\
+     缺测 61 h，邻站回归补};
+  \node[mmCell, anchor=north] at (10.0125,8.42)
+    {\textbf{POI}｜站点 500 m 缓冲区\\
+     8 类业态密度，静态协变量\\
+     不随时间变化};
+  \node[mmCell, anchor=north] at (13.7775,8.42)
+    {\textbf{日历}｜工作日/周末/法定假\\
+     雨雪强度 4 档\\
+     作为问题二的分组变量};
+
+  \foreach \xx in {4.365,8.130,11.895}
+    {\draw[draw=sNeu!45, line width=0.4pt] (\xx,7.50) -- (\xx,8.40);}
+
+  % ===================== 方法层：三问并列（语义色，表头 + 主体一次成型） =====
+  \foreach \cx/\sc/\fc in {2.96/sQone/fQone, 8.13/sQtwo/fQtwo, 13.30/sQthree/fQthree}{
+    \pgfmathsetmacro{\xL}{\cx-2.36}
+    \pgfmathsetmacro{\xR}{\cx+2.36}
+    \begin{scope}
+      \clip[rounded corners=1.2pt] (\xL,4.55) rectangle (\xR,7.10);
+      \fill[\sc!14] (\xL,6.72) rectangle (\xR,7.10);   % 表头
+      \fill[\fc]    (\xL,4.55) rectangle (\xR,6.72);   % 主体
+    \end{scope}
+    \draw[draw=\sc, line width=0.6pt, rounded corners=1.2pt] (\xL,4.55) rectangle (\xR,7.10);
+    \draw[draw=\sc, line width=0.55pt] (\xL+0.05,6.72) -- (\xR-0.05,6.72);
+  }
+
+  \node[mmHd, text=sQone]   at (2.96,6.91)  {问题一｜多档短时客流预测};
+  \node[mmHd, text=sQtwo]   at (8.13,6.91)  {问题二｜关键影响因素识别};
+  \node[mmHd, text=sQthree] at (13.30,6.91) {问题三｜最小改动运力调度};
+
+  \node[mmBody] at (2.96,5.635)
+    {\textbf{多输出梯度提升树}，4 档并行\\
+     $\hat y_h=\sum_{m=1}^{M}\nu\,T_m^{(h)}(\mathbf{x})$\\
+     $h\in\{15,30,45,60\}$ min，窗口 $L=8$\\[3pt]
+     \textcolor{sQone}{\rule{4.10cm}{0.3pt}}\\[3pt]
+     \textcolor{sQone}{\textbf{产出}}：$1464\times96$ 条 4 档预测\\
+     MAE 7.42 人次$\cdot$h$^{-1}$，基线 $-18.3\%$};
+
+  \node[mmBody] at (8.13,5.635)
+    {\textbf{分组置换重要性}（PFI）\\
+     按 POI/气象/日历分 5 组 $G_1..G_5$\\
+     组内各列同步置换 $\pi_r$，$\mathrm{PFI}_G=\mathbb{E}[\Delta L_G]$\\[3pt]
+     \textcolor{sQtwo}{\rule{4.10cm}{0.3pt}}\\[3pt]
+     \textcolor{sQtwo}{\textbf{产出}}：Top-3 因素组\\
+     附 200 轮 Bootstrap 入选频率};
+
+  \node[mmBody] at (13.30,5.635)
+    {\textbf{最小化最晚完成时刻}（min--max）\\
+     $\min\ \max_a t^{\mathrm{end}}_a$\\
+     s.t.\ 车辆不重叠、班次全覆盖\\[3pt]
+     \textcolor{sQthree}{\rule{4.10cm}{0.3pt}}\\[3pt]
+     \textcolor{sQthree}{\textbf{产出}}：96 站点排班表\\
+     最晚完成 21:47 $\rightarrow$ 19:26（$-9.6\%$）};
+
+  % 数据底座 → 三问（中性灰流程箭头）
+  \foreach \cx in {2.96,8.13,13.30}
+    {\draw[mmFlow] (\cx,7.42) -- (\cx,7.10);}
+
+  % ===================== 方法层 → 评价层（灰 0.8pt，三路各自下行） ========
+  \draw[mmFlow] (2.10,4.55) -- (2.10,3.00);            % 问题一单独下行（左）
+  \draw[mmFlow] (14.30,4.55) -- (14.30,3.00);          % 问题三单独下行（右）
+  % 问题二汇流：先下行，再右行并入问题三的下行线
+  \draw[draw=mmLine, line width=0.55pt]
+       (8.13,4.55) -- (8.13,3.25) -- (14.30,3.25);
+  \fill[mmInk] (14.30,3.25) circle (0.055);
+  \node[mmCap, text=mmLine, anchor=west] at (14.44,3.10) {汇入};
+
+  % ===================== 跨问调用（琥珀 1.3pt，全图唯一高亮路径） ==========
+  % 通道：问题一 → 问题三（冻结预测器）。与问题二汇流线的交叉处留白断开。
+  \fill[white] (7.99,3.66) rectangle (8.27,3.84);   % 让问题二的下行线在交叉处断开
+  \draw[mmArrowPri] (2.96,4.55) -- (2.96,3.75) -- (13.30,3.75) -- (13.30,4.55);
+  \node[mmCap, text=sPri, align=center] at (5.40,3.52)
+    {冻结预测器 $\hat f$\\与残差结构};
+
+  % ===================== 评价层：统一验证（橄榄，与输入层同一句式） =========
+  \begin{scope}
+    \clip[rounded corners=1.2pt] (0.60,1.70) rectangle (15.66,3.00);
+    \fill[sVal!15] (0.60,2.67) rectangle (15.66,3.00);
+    \fill[fVal]    (0.60,1.70) rectangle (15.66,2.67);
+  \end{scope}
+  \draw[draw=sVal, line width=0.7pt, rounded corners=1.2pt] (0.60,1.70) rectangle (15.66,3.00);
+  \draw[draw=sVal, line width=0.55pt] (0.66,2.67) -- (15.60,2.67);
+
+  \node[mmHd, text=sVal] at (8.13,2.835) {统一验证｜三问共用同一评价口径与防泄漏协议};
+  \node[align=center, font=\scriptsize, text width=14.60cm, inner sep=0pt,
+        execute at begin node={\baselineskip=1.22em}] at (8.13,2.16)
+    {3 次重复 5 折外层交叉验证 $\cdot$ 200 轮完整流程 Bootstrap $\cdot$
+     全 5 类业态分层留出 $\cdot$ 逐站点多约束核查\\
+     独立隔离目录重放（5 个推断批次逐字节一致，最大偏差 $1.33\times10^{-15}$）
+     $\cdot$ 三问结论同源可逐项回溯};
+
+\end{tikzpicture}
+\end{document}

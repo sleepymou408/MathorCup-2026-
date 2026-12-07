@@ -1,0 +1,25 @@
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmalgo.tex}
+\setcounter{algocf}{3}
+\begin{document}
+\begin{minipage}{15.6cm}
+\begin{algorithm}[H]
+\caption{分组置换重要性与组内代表遴选}
+\KwIn{候选因素组 $\mathcal{G}$；目标 $t$；训练折；置换次数 $R=3$；方案 mode $\in\{A,B,C\}$}
+\KwOut{该目标的 Top-3 关键因素 $S_t$}
+于内层 3 折比较 4 组 Extra Trees 配置（树数 200），按验证样本数加权 MAE 择优，得 $\hat f_t$\;
+\For{每个组 $G\in\mathcal{G}$}{
+  对组内全部列同步施加同一行随机置换 $\pi_r(G)$，计算分组置换重要性\;
+  $\mathrm{PFI}(G)=\dfrac1R\sum_{r=1}^{R}\Big[L\big(\mathbf{y},\hat f_t(\mathbf{X}^{\pi_r(G)})\big)-L\big(\mathbf{y},\hat f_t(\mathbf{X})\big)\Big]$\;
+}
+按 $\mathrm{PFI}$ 降序取前 3 组\tcp*{正 PFI 不足 3 组时仍按序输出并附证据标记}；
+组内代表遴选：各候选拟合单变量岭回归，取内层 3 折平均 MAE 记作 $L$\;
+方案 B（纯统计）：取 $L$ 最小者\;
+方案 C（对照）：不经网络分组，取单项 PFI 前三\;
+方案 A（本文采用）：记证据候选 $c$ 与统计候选 $o$，$D=L_c-L_o$，\ $\mathrm{SE}=\mathrm{sd}(L_{c,s}-L_{o,s})/\sqrt3$\;
+\quad 当 $D>\max(2\mathrm{SE},\,0.10L_0)$ 时取 $o$，否则取 $c$\;
+\KwRet{$S_t$}
+\end{algorithm}
+\end{minipage}
+\end{document}

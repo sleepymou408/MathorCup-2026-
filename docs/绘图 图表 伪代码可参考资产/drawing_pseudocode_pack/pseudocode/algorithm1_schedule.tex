@@ -1,0 +1,21 @@
+\begin{algorithm}[htbp]
+\caption{Min-max schedule with a fixed-point timeline}
+\label{alg:schedule}
+\begin{algorithmic}[1]
+\Require alerts $a\in\{1,2,3\}$, vehicles $\V$, candidates $\mathcal S_{a,v}\subset\A(\mathrm{T}_a)$, floors
+$\gamma_{\min}$ and $F_{\max}$
+\Ensure assignment $\pi$, stations $P^\star_{a,v}$, starts $t^{\rm start}_a$
+\For{all assignments $\pi$ with $|\pi(a)|=2$ for every $a$}
+  \For{each alert $a$ and its two vehicles}
+    \State $P_{a,v}\gets\arg\min$ ready time over $\mathcal S_{a,v}$ s.t.\ $\gamma_a\ge\gamma_{\min}$,
+           $F_a\le F_{\max}$
+  \EndFor
+  \Repeat
+    \State $t\gets\mathcal F(t)$ \Comment{one sweep of the timing recursion \eqref{eq:timing}}
+  \Until{$t$ is unchanged to $10^{-10}\unit{s}$} \Comment{the least fixed point is the earliest timeline}
+  \State re-select the stations of the reused vehicle and run the fixed point again (three rounds)
+  \State record $t_{\max}(\pi)=\max_a t^{\rm start}_a$
+\EndFor
+\State \Return the assignment with the smallest $t_{\max}$, refined by pattern search
+\end{algorithmic}
+\end{algorithm}

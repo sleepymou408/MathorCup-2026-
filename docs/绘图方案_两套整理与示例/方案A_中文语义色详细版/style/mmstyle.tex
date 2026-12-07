@@ -1,0 +1,54 @@
+% =====================================================================
+%  mmstyle.tex —— 方案A 统一版式：字体 / 线宽 / 方框基类（XeLaTeX 专用）
+%  来源：整理自「绘图与伪代码_代码与规范/mmstyle.tex」，改动见 [整理] 标注
+%  说明：XeTeX 按字体名检索系统字体不稳定，故一律「文件名 + Path」加载
+%  配套正文字体：Times New Roman + 宋体（与 Word 正文一致）
+% =====================================================================
+\usepackage[fontset=none]{ctex}
+\setCJKmainfont{simsun.ttc}[Path=C:/Windows/Fonts/,BoldFont=simhei.ttf,ItalicFont=simkai.ttf]
+\setCJKsansfont{simhei.ttf}[Path=C:/Windows/Fonts/]
+\setCJKmonofont{simsun.ttc}[Path=C:/Windows/Fonts/]
+% [整理] 把「①②③…」交还中文字体。原包只在图1 里单独写了一次，
+%        其余图若用到圈号会静默丢字（日志里只有 Missing character，不报错）。
+%        写进共享样式后，任何图都能直接用 ①–⑳。
+\xeCJKDeclareCharClass{CJK}{"2460 -> "24FF}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric,
+                decorations.pathreplacing,decorations.markings}
+
+\definecolor{mmInk}{HTML}{1A1A1A}
+\definecolor{mmLine}{HTML}{3A3A3A}
+\definecolor{mmFillA}{HTML}{EEF1F5}
+\definecolor{mmFillB}{HTML}{F7F4EC}
+\definecolor{mmAccent}{HTML}{22506E}
+\definecolor{mmAccentL}{HTML}{DCE6EF}
+\definecolor{mmWarn}{HTML}{8A3B2E}
+\definecolor{mmWarnL}{HTML}{F3E3DF}
+
+\tikzset{
+  mmBase/.style={
+    draw=mmInk, line width=0.5pt, rounded corners=1.2pt,
+    align=center, inner sep=3.2pt, font=\footnotesize,
+    text=mmInk, execute at begin node={\baselineskip=1.15em}},
+  mmBox/.style={mmBase, fill=mmFillA, minimum height=7.5mm},
+  mmBoxB/.style={mmBase, fill=mmFillB},
+  mmKey/.style={mmBase, fill=mmAccentL, draw=mmAccent, line width=0.7pt},
+  mmConst/.style={mmBase, fill=mmWarnL, draw=mmWarn},
+  mmPlain/.style={mmBase, fill=white},
+  mmBand/.style={mmBase, fill=mmAccent!12, draw=mmAccent, line width=0.7pt,
+                 minimum height=6.5mm, font=\footnotesize\bfseries},
+  mmCap/.style={font=\scriptsize, text=mmLine, inner sep=1pt},
+  mmArrow/.style={-{Stealth[length=2.1mm,width=1.5mm]}, draw=mmLine,
+                  line width=0.55pt, rounded corners=1.2pt},
+  mmArrowD/.style={mmArrow, dashed},
+  mmArrowT/.style={mmArrow, draw=mmAccent, line width=0.8pt},
+  mmFlow/.style={-{Stealth[length=2.1mm,width=1.5mm]}, draw=mmLine, line width=0.55pt},
+  mmDash/.style={draw=mmLine, line width=0.5pt, dashed, dash pattern=on 2pt off 1.6pt},
+  mmGuide/.style={draw=mmLine!45, line width=0.4pt, dashed, dash pattern=on 1.2pt off 1.4pt},
+  mmGroup/.style={draw=mmLine, line width=0.45pt, dashed, rounded corners=2pt,
+                  inner sep=4.5pt, fill=mmLine!4},
+  mmLoop/.style={mmArrow, draw=mmAccent},
+}

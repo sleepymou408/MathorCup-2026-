@@ -1,0 +1,86 @@
+% =====================================================================
+%  B1  技术路线图（方案B 句式：标题栏着色 + 白/浅灰内容块 + 虚线分区）
+%  方案B 的核心句式，与方案A 的"整块上色"正好相反：
+%    · 内容块永远是 白底 / 最浅灰底，颜色只出现在**标题栏**上；
+%    · 所有矩形直角、0.4pt 细边，靠"分区框 + 标题栏文字"表达层级；
+%    · 虚线分区框画在 background layer，标题栏压在框的上沿并与之等宽；
+%    · 深红只留给"总标题"和"最终结论"，不参与中间层级。
+%  画布 16.00 × 9.64 cm
+%
+%  排版要点：本方案所有框都用"固定纵坐标 + 显式高度"。
+%  高度必须按行数算，否则 minimum height 只是下限、节点会自己长高并盖住上一行：
+%    footnotesize 一行 ≈ 0.37 cm，scriptsize 一行 ≈ 0.33 cm，上下内边距合计 ≈ 0.23 cm。
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../style/bpstyle.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \useasboundingbox (0,0.86) rectangle (15.86,10.36);
+
+  % ===================== 总标题栏（深红，全图最高层级） =====================
+  \node[bpBandT, minimum width=15.60cm, minimum height=0.44cm] (h0) at (7.93,9.88)
+    {区域短时客流预测与运力调度：一条模型链};
+
+  % ===================== 数据（最浅灰底，3 行） =====================
+  \node[bpTint=13.60cm, minimum height=1.30cm] (data) at (7.93,8.75)
+    {\textbf{数据}：$96$ 站点 $\times$ $366$ 天 $\times$ $96$ 时段刷卡流水 $6.83\times10^{6}$ 条；
+     逐时气象 $8$ 要素；站点 500\,m 缓冲区 $8$ 类 POI 密度；日历与雨雪 $4$ 档\\[1pt]
+     \scriptsize 时间粒度 15\,min，预测步长 $1$--$4$ 步；四源按「站点 $\times$ 时段」对齐到同一网格，
+     缺失用邻站回归补足};
+
+  % ===================== 阶段一：特征构造 =====================
+  \node[bpBandA, minimum width=15.00cm, minimum height=0.34cm] (h1) at (7.93,7.67)
+    {阶段一 · 特征构造};
+  \foreach \cx in {2.73,7.93,13.13} {\draw[bpArrow] (\cx,7.50) -- (\cx,7.28);}
+
+  \node[bpCalc=4.30cm, minimum height=1.25cm] (f1) at (2.73,6.705)
+    {\textbf{滞后窗特征}\\[1pt]\scriptsize $L=8$ 期滞后、滑动均值与一阶差分};
+  \node[bpCalc=4.30cm, minimum height=1.25cm] (f2) at (7.93,6.705)
+    {\textbf{气象与日历}\\[1pt]\scriptsize 降水分档、节假日与周末标识};
+  \node[bpCalc=4.30cm, minimum height=1.25cm] (f3) at (13.13,6.705)
+    {\textbf{站点静态特征}\\[1pt]\scriptsize $8$ 类 POI 密度、进站量基线};
+
+  % 三路 → 设计阵
+  \foreach \cx in {2.73,7.93,13.13} {\draw[bpArrow] (\cx,6.08) -- (\cx,5.83);}
+  \node[bpTint=13.60cm, minimum height=1.00cm] (X) at (7.93,5.33)
+    {\textbf{设计阵} $\mathbf{X}\in\mathbb{R}^{96\times128}$：行 = 站点$\cdot$时段，列 = 特征\\[1pt]
+     \scriptsize 填补、标准化与滞后窗一律在训练折内完成，避免折间信息泄漏};
+
+  % 设计阵 → 阶段二
+  \draw[bpArrowR] (7.93,4.83) -- (7.93,4.57);
+
+  % ===================== 阶段二：三分量预测与融合 =====================
+  \node[bpBandB, minimum width=15.00cm, minimum height=0.34cm] (h2) at (7.93,4.40)
+    {阶段二 · 三分量预测与融合};
+  \foreach \cx in {2.73,7.93,13.13} {\draw[bpArrow] (\cx,4.23) -- (\cx,4.01);}
+
+  \node[bpCalc=4.30cm, minimum height=1.05cm] (m1) at (2.73,3.485)
+    {\textbf{岭回归（基线）}\\[1pt]\scriptsize $\hat y=\mathbf{x}^{\mathsf T}\boldsymbol\beta$，$\lambda$ 内层折定};
+  \node[bpCalc=4.30cm, minimum height=1.05cm] (m2) at (7.93,3.485)
+    {\textbf{随机森林}\\[1pt]\scriptsize $500$ 棵，深度 $12$};
+  \node[bpCalc=4.30cm, minimum height=1.05cm] (m3) at (13.13,3.485)
+    {\textbf{梯度提升}\\[1pt]\scriptsize $4$ 档并行，$M=800$};
+
+  % 汇聚总线 → 结论框
+  \foreach \cx in {2.73,7.93,13.13} {\draw[bpFlow] (\cx,2.96) -- (\cx,2.68);}
+  \draw[bpFlow] (2.73,2.68) -- (13.13,2.68);
+  \draw[bpArrowR] (7.93,2.68) -- (7.93,2.40);
+
+  % ===================== 结论框（深红边框：全图唯一强调） =====================
+  \node[bpKey=13.60cm, minimum height=0.95cm] (out) at (7.93,1.925)
+    {\textbf{输出}：$\hat y_h=0.35\hat y_h^{R}+0.30\hat y_h^{F}+0.35\hat y_h^{G}$，$h\in\{15,30,45,60\}$\,min\\
+     \scriptsize MAE $7.42$ 人次$\cdot$h$^{-1}$（基线 $9.08$，$-18.3\%$）$\cdot$ $\pm1$ 档内 $86.4\%$};
+
+  % ===================== 注 =====================
+  \node[bpCap, anchor=west] at (1.13,1.16)
+    {注：$R$/$F$/$G$ 为岭回归、随机森林、梯度提升；三路权重在开发阶段锁定，四档独立建模、不共享残差。};
+
+  % ===================== 虚线分区框（background layer） =====================
+  % 规则：框上沿 = 标题栏下沿；框下沿 = 末行节点下沿再外扩 0.12 cm
+  \begin{scope}[on background layer]
+    \draw[bpFrame] (0.43,5.95) rectangle (15.43,7.50);
+    \draw[bpFrame] (0.43,2.84) rectangle (15.43,4.23);
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

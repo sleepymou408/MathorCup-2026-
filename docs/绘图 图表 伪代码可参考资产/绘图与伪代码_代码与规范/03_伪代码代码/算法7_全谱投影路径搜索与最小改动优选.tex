@@ -1,0 +1,28 @@
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmalgo.tex}
+\setcounter{algocf}{6}
+\begin{document}
+\begin{minipage}{15.6cm}
+\begin{algorithm}[H]
+\caption{全谱投影路径搜索与最小改动优选（主路径 M0）}
+\KwIn{源酒 $\mathbf{u}_0$；Tripel 训练集 $T_t$；缺陷阈值 $\tau_j$；陈旧酒花双代理 $g_1,g_2$；步长网格 $\eta$}
+\KwOut{推荐迁移谱 $\mathbf{u}^{*}$ 与逐项约束核查记录}
+构造锚点池：$T_t$ 全部参考谱，并加入 60 对凸组合（权重 $\sim U[0.1,0.9]$）\;
+\For{每个锚点 $a\in\mathcal{A}$}{
+  \For{每个 $\eta\in\{0.05,0.10,\dots,1.00\}$}{
+    沿插值路径生成候选：$\mathbf{u}=\Pi_{\mathcal{B}}\big[(1-\eta)\mathbf{u}_0+\eta a\big]$\;
+    由 $\Pi_{\mathcal{B}}$ 逐维投影至盒约束 $\mathcal{B}$（物理合法域与 4 项缺陷约束）\;
+    经 $\mathcal{R}$ 还原 5 项派生量、拼为 231 维谱，核验物理合法域 $\mathcal{D}$\;
+    缺陷超阈量不增：$E_j(C^{\text{new}})\le E_j(C^{0})$，\ $E_j=\max(C_j-\tau_j,0)$\;
+    陈旧酒花双代理不恶化：$g_\ell(\mathbf{x}^{\text{new}})-g_\ell(\mathbf{x}_0)\le10^{-6}$\;
+    目标风格三重支持度：$a_t\ge\max_{s\ne t}a_s$，\ $D_t\le q_{t,0.90}$，\ 最近邻 $\le r_t$\;
+    全部满足者并入可行集 $\mathcal{C}$\;
+  }
+}
+\If{$\mathcal{C}=\varnothing$}{返回"无可行方案"并记录缺失原因，不予放宽约束}
+$\mathbf{u}^{*}=\arg\min_{\mathbf{u}\in\mathcal{C}}\Delta(\mathbf{u})$，\ $\Delta(\mathbf{u})=\dfrac{\lVert\mathbf{u}-\mathbf{u}_0\rVert_2}{\sqrt{226}}$\;
+\KwRet{$\mathbf{u}^{*}$ 与逐项核查记录}
+\end{algorithm}
+\end{minipage}
+\end{document}

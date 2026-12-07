@@ -1,0 +1,162 @@
+% =====================================================================
+%  图5  第二问 共表达网络构建与 Top-3 关键因素筛选的建模与求解流程（v2）
+%  16 cm 宽；语义配色：青绿=问题二、琥珀=主方案、砖红=对照、橄榄=评价/验证
+%  层级链：结构层 → 筛选层 → 决策层 → 评价层 → 验证层
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmpalette.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+
+\tikzset{
+  stg/.style  ={mmQ2,  font=\fontsize{8}{8.6}\selectfont,  inner sep=2pt,   text width=3.46cm},
+  opt/.style  ={mmQ2s, font=\fontsize{8}{8.4}\selectfont,  inner sep=2.4pt, text width=4.74cm},
+  optA/.style ={mmPri, font=\fontsize{8}{8.4}\selectfont,  inner sep=2.4pt, text width=4.74cm,
+                line width=0.8pt},
+  optC/.style ={mmCon, font=\fontsize{8}{8.4}\selectfont,  inner sep=2.4pt, text width=4.74cm,
+                dashed, dash pattern=on 2.4pt off 1.5pt},
+  evl/.style  ={mmVal, font=\fontsize{8.2}{8.6}\selectfont, inner sep=3pt,  text width=14.96cm},
+  vld/.style  ={mmVal, font=\fontsize{7.6}{7.7}\selectfont, inner sep=2.6pt, text width=7.12cm},
+  ltag/.style ={font=\fontsize{7}{8}\selectfont, text=mmLine, inner sep=1pt, anchor=west},
+  juncQ/.style={fill=sQtwo, draw=none, circle, inner sep=0pt, minimum size=1.1mm},
+  juncV/.style={fill=sVal,  draw=none, circle, inner sep=0pt, minimum size=1.1mm},
+}
+
+\useasboundingbox (0,0) rectangle (15.86,10.98);
+
+% ===================== ①②③④ 结构层 → 筛选层 → 决策层 =====================
+\node[stg, minimum width=3.62cm, minimum height=3.83cm] (s1) at (2.11,8.765) {%
+  \vphantom{\rule{0pt}{5.2mm}}{\footnotesize\bfseries 网络构建}\\[0.5pt]
+  231 个测量节点\\
+  成对完整观测的\\
+  Spearman 秩相关 $\rho_{jk}$\\
+  $W_{jk}=\rho_{jk}\mathbf{1}(\rho_{jk}\geq0.40)$\\
+  $j\neq k$；$W_{jj}=0$（9）\\
+  节点自环、缺测置 0\\
+  1569 条正相关边\\
+  15 个孤立节点\\
+  负相关不入主网};
+
+\node[stg, minimum width=3.62cm, minimum height=3.83cm] (s2) at (5.99,8.765) {%
+  \vphantom{\rule{0pt}{5.2mm}}{\footnotesize\bfseries 社区分组}\\[0.5pt]
+  加权 Louvain，分辨率 1\\
+  32 种子 0--31，取 $Q$ 最大\\
+  种子 7，$Q=0.5246$\\
+  ARI 中位 0.8947\\
+  24 组 = 9 社区 + 15 单点\\
+  规模 56/49/31/25/24/18/8/3/2\\
+  孤立节点各自成组参筛\\
+  排除色度、pH、热量\\
+  $\Rightarrow$ 228 项合格候选池};
+
+\node[stg, minimum width=3.62cm, minimum height=3.83cm] (s3) at (9.87,8.765) {%
+  \vphantom{\rule{0pt}{5.2mm}}{\footnotesize\bfseries 分组置换重要性}\\[0.5pt]
+  内层 3 折；按折外样本加权\\
+  Extra Trees 超参\\
+  树数 200；depth 3/不限\\
+  leaf 5/10；max\_features 0.7\\
+  $\mathrm{PFI}(G)=\frac{1}{R}\sum_{r=1}^{R}\Delta_r(G)$\\[1pt]
+  $\Delta_r(G)=L(y,\hat f(X^{\pi_r(G)}))$\\
+  $-L(y,\hat f(X))$，$R=3$（11）\\
+  组内各列同步同一行置换\\
+  按 PFI 降序取前 3 组};
+
+\node[stg, minimum width=3.62cm, minimum height=3.83cm] (s4) at (13.75,8.765) {%
+  \vphantom{\rule{0pt}{5.2mm}}{\footnotesize\bfseries 组内代表遴选}\\[0.5pt]
+  组内逐列单变量 Ridge\\
+  内层 3 折 MAE 择优\\
+  $\alpha$：$10^{-4}\sim10$ 六档（12）\\
+  等效 L2 惩罚为 $n\alpha$\\
+  证据集：逐目标文献建档\\
+  平局：先 12 位 MAE\\
+  再单项 PFI、字段字典序\\
+  $\Rightarrow$ 方案 A / B / C};
+
+\node[mmBadge, fill=sQtwo] (b1) at ([xshift=1.4mm,yshift=-1.4mm]s1.north west) {1};
+\node[mmBadge, fill=sQtwo] (b2) at ([xshift=1.4mm,yshift=-1.4mm]s2.north west) {2};
+\node[mmBadge, fill=sQtwo] (b3) at ([xshift=1.4mm,yshift=-1.4mm]s3.north west) {3};
+\node[mmBadge, fill=sQtwo] (b4) at ([xshift=1.4mm,yshift=-1.4mm]s4.north west) {4};
+\node[ltag] at ([xshift=1.1mm]b1.east) {结构};
+\node[ltag] at ([xshift=1.1mm]b2.east) {结构};
+\node[ltag] at ([xshift=1.1mm]b3.east) {筛选};
+\node[ltag] at ([xshift=1.1mm]b4.east) {决策};
+
+\draw[mmFlowQ2] (s1.east) -- (s2.west);
+\draw[mmFlowQ2] (s2.east) -- (s3.west);
+\draw[mmFlowQ2] (s3.east) -- (s4.west);
+
+% ===================== ④ → 方案 A / B / C（三路异色下引）=====================
+\node[optA, minimum width=4.886cm, minimum height=1.95cm] (a) at (2.743,5.495) {%
+  \textbf{方案 A（主方案 · 化学证据优先）}\\
+  证据候选 $c$：$D=L_c-L_o$\\
+  $SE=\mathrm{sd}(L_{c,s}-L_{o,s})/\sqrt{3}$\\
+  仅当 $D>\max(2SE,\,0.10L_0)$\\
+  允许 $o$ 替代 $c$，否则保留 $c$\\
+  {\color{mmLine}式（13）；无证据候选回退方案 B}};
+
+\node[opt, minimum width=4.886cm, minimum height=1.95cm] (b) at (7.929,5.495) {%
+  \textbf{方案 B（纯统计，组内误差最小）}\\
+  取组内单变量 Ridge 内层 MAE 最小\\
+  各候选共用同一 $\alpha$ 网格与标准化\\
+  与 A 共用分组 PFI 选出的前三组\\
+  无证据候选时即为 A 的回退落点\\
+  {\color{mmLine}式（12）}};
+
+\node[optC, minimum width=4.886cm, minimum height=1.95cm] (c) at (13.115,5.495) {%
+  \textbf{方案 C（单项 PFI 前三，对照）}\\
+  不经网络分组，在 228 项候选中\\
+  直接取单项 PFI 前三名\\
+  允许三项同属一个共变社区\\
+  对网络阈值完全不敏感\\
+  {\color{mmLine}式（11）}};
+
+% ---- 分叉：④ 底部中心 → 水平总线 → 三条异色竖向下引 ----
+\draw[draw=sQtwo, line width=0.6pt, rounded corners=1.2pt]
+  (s4.south) -- (13.75,6.71) -- (2.743,6.71);
+\draw[mmArrowPri] (13.115,6.71) -- (c.north);
+\draw[mmFlowQ2]   (7.929,6.71) -- (b.north);
+\draw[mmFlowCon]  (2.743,6.71) -- (a.north);
+\node[juncQ] at (13.115,6.71) {};
+\node[juncQ] at (7.929,6.71) {};
+
+% ===================== ⑤ 评价层：下游评价（全宽条带）=====================
+\node[evl, minimum width=15.26cm, minimum height=1.60cm] (s5) at (7.929,3.34) {%
+  \vphantom{\rule{0pt}{5.2mm}}\textbf{下游评价}：三因素 Ridge + 浅层 Extra Trees；3 次重复 5 折外层 CV（每折 200 / 50）\\
+  宏平均折外 MAE（14），常数基线 = 训练集评分中位数\\
+  方案 A：MAE \textbf{0.3742} vs 基线 0.3918，降 \textbf{4.51\%}；随机三因素 0.4120；$R^2$ = \textbf{0.1204}（全 231 项 $-2.0207$）};
+\node[mmBadge, fill=sVal] (b5) at ([xshift=1.4mm,yshift=-1.4mm]s5.north west) {5};
+\node[ltag] at ([xshift=1.1mm]b5.east) {评价};
+
+% ---- 汇聚：三条短竖线 → 一条水平汇聚线 → 单箭头进入 ⑤ 上边缘 ----
+\draw[draw=sVal, line width=0.6pt] (a.south) -- (2.743,4.33) -- (13.115,4.33) -- (c.south);
+\draw[draw=sVal, line width=0.6pt] (b.south) -- (7.929,4.33);
+\draw[mmFlowVal] (7.929,4.33) -- (s5.north);
+\node[juncV] at (7.929,4.33) {};
+
+% ===================== 验证层：验证与稳定性支线 =====================
+\draw[mmGroupVal] (0.30,0.30) rectangle (15.558,2.34);
+\node[font=\fontsize{7.8}{8.6}\selectfont\bfseries, text=sVal, inner sep=0pt, anchor=north west]
+  at (0.42,2.28) {验证｜验证与稳定性支线（独立于外层 CV 的稳定性核查）};
+\node[font=\fontsize{7}{8}\selectfont, text=mmLine, inner sep=0pt, anchor=north east]
+  at (15.44,2.28) {读图：①→②→③→④→⑤ 依次执行；虚线框为并行支线};
+
+\node[vld, minimum width=7.38cm, minimum height=1.50cm] (v1) at (4.11,1.11) {%
+  \textbf{200 轮完整流程 Bootstrap（按 beer 重抽 250 行）}\\
+  内层 GroupKFold 按 beer\_id 分组；入选频率 $f_{tj}$（15）\\
+  社区按成员集合匹配；每目标 19900 个配对（16）\\
+  Jaccard 取 50 目标中位数\\
+  \textbf{150 个位置中 61 个} $f_{tj}\geq0.50$};
+
+\node[vld, minimum width=7.38cm, minimum height=1.50cm] (v2) at (11.72,1.11) {%
+  \textbf{网络阈值敏感性与特征删列诊断}\\
+  $\theta$：0.40 $\to$ 0.30 / 0.50 重跑名单\\
+  方案 A 名单 Jaccard：0.738 / 0.514\\
+  方案 B：0.788 / 0.502；方案 C 恒为 1.000\\
+  特征删列：单代表 $\Delta$MAE $+0.00056$；整社区 $+0.01145$};
+
+% ---- 主流程与验证支线的虚线关联 ----
+\draw[mmLoopVal] (s5.south) -- (7.929,2.34);
+
+\end{tikzpicture}
+\end{document}

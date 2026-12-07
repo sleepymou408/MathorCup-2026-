@@ -1,0 +1,122 @@
+% =====================================================================
+%  A3  机制示意图（图形版 v3 句式：分区带 / 竖条 / 几何小图 / 式号挂箭头）
+%  内容：分组置换重要性的计算机制 —— 左"同步置换"，右"重要性排序"。
+%  这是方案A 里"少字多几何"的那一档：不写长句，用矩阵、连线、条形编码代替文字。
+%  画布 16.00 × 4.34 cm
+%
+%  实现要点：
+%   · 矩阵用两层 \foreach 画填充 + 两层 \foreach 画网格线（先填充、后描线）；
+%   · "同步置换"用交叉连线表达：行 j 连到行 P[j]，P 用逗号列表写死；
+%   · 组内取值用"条长"编码，置换后条长在行间重排，读者一眼能看出"块被打乱了"。
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../style/mmstyle.tex}
+\input{../style/mmpalette.tex}
+\input{../style/mmv3.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+  \useasboundingbox (0,1.15) rectangle (15.86,5.45);
+
+  \tikzset{
+    mmEqS/.style={mmEqB, font=\scriptsize, inner sep=1.5pt},
+    mmZoneLab/.style={font=\scriptsize\bfseries, align=center, inner sep=1pt},
+    mmHead/.style={font=\scriptsize\bfseries, text=mmInk, inner sep=1pt},
+  }
+
+  % ===================== 分区带 + 左缘竖条 =====================
+  \path[mmZoneQ2]  (0.30,1.45) rectangle (6.10,5.10);
+  \path[mmZonePri] (6.40,1.45) rectangle (15.66,5.10);
+  \fill[sQtwo] (0.36,1.51) rectangle (0.48,5.04);   % 竖条：装饰 + 黑白打印的灰度锚点
+  \fill[sPri]  (6.46,1.51) rectangle (6.58,5.04);
+
+  \node[mmZoneLab, text=sQtwo, rotate=90] at (0.70,3.32) {分组置换};
+  \node[mmZoneLab, text=sPri,  rotate=90] at (6.74,3.32) {重要性};
+
+  \node[mmHead] at (3.20,4.82)  {同一组内的各列必须\textbf{同步}置换};
+  \node[mmHead] at (11.03,4.82) {$R=30$ 次重复的 $\mathrm{PFI}$ 均值，前 3 组入选};
+
+  % ===================== 左：两个 $5\times4$ 矩阵 + 置换交叉线 =====================
+  % 组 $G$ = 第 2、3 列；块内用"条长"编码各行的取值。
+  % --- 矩阵 A（原矩阵） ---
+  \begin{scope}[shift={(1.05,2.10)}]
+    \foreach \i in {0,...,3}{%
+      \foreach \j in {0,...,4}{%
+        \pgfmathparse{(\i>0 && \i<3)?1:0}%
+        \ifnum\pgfmathresult=1
+          \fill[fPri!45] ({\i*0.42},{\j*0.42}) rectangle ++(0.42,0.42);
+        \else
+          \fill[fQtwo!55] ({\i*0.42},{\j*0.42}) rectangle ++(0.42,0.42);
+        \fi
+      }}
+    \foreach \rr/\j in {0.30/0,0.78/1,0.52/2,0.95/3,0.60/4}{%
+      \fill[mmInk!70] ({0.47},{\j*0.42+0.14}) rectangle ++({0.74*\rr},0.14);}
+    \foreach \i in {0,...,4}{\draw[draw=mmLine, line width=0.4pt]
+      ({\i*0.42},0) -- ({\i*0.42},2.10);}
+    \foreach \j in {0,...,5}{\draw[draw=mmLine, line width=0.4pt]
+      (0,{\j*0.42}) -- (1.68,{\j*0.42});}
+  \end{scope}
+
+  % --- 矩阵 B（置换后）：条长按 $\pi$ 在行间重排 row0<-1, row1<-3, row2<-0, row3<-4, row4<-2 ---
+  \begin{scope}[shift={(4.33,2.10)}]
+    \foreach \i in {0,...,3}{%
+      \foreach \j in {0,...,4}{%
+        \pgfmathparse{(\i>0 && \i<3)?1:0}%
+        \ifnum\pgfmathresult=1
+          \fill[fPri!45] ({\i*0.42},{\j*0.42}) rectangle ++(0.42,0.42);
+        \else
+          \fill[fQtwo!55] ({\i*0.42},{\j*0.42}) rectangle ++(0.42,0.42);
+        \fi
+      }}
+    \foreach \rr/\j in {0.78/0,0.95/1,0.30/2,0.60/3,0.52/4}{%
+      \fill[mmInk!70] ({0.47},{\j*0.42+0.14}) rectangle ++({0.74*\rr},0.14);}
+    \foreach \i in {0,...,4}{\draw[draw=mmLine, line width=0.4pt]
+      ({\i*0.42},0) -- ({\i*0.42},2.10);}
+    \foreach \j in {0,...,5}{\draw[draw=mmLine, line width=0.4pt]
+      (0,{\j*0.42}) -- (1.68,{\j*0.42});}
+  \end{scope}
+
+  % --- 交叉连线：行 j -> 行 P[j]；组内全部列受同一置换支配 ---
+  \foreach \j/\k in {0/2,1/0,2/4,3/1,4/3}{%
+    \pgfmathsetmacro{\ya}{2.31+\j*0.42}
+    \pgfmathsetmacro{\yb}{2.31+\k*0.42}
+    \draw[draw=sQtwo, line width=0.5pt] (2.73,\ya) -- (4.33,\yb);
+    \fill[sQtwo] (2.73,\ya) circle (0.035);
+    \fill[sQtwo] (4.33,\yb) circle (0.035);
+  }
+
+  % --- 矩阵下方三条标注 ---
+  \node[font=\scriptsize, text=mmInk] at (1.70,1.82) {$\mathbf{X}$};
+  \node[mmEqS] at (3.60,1.82) {式(11)：$\pi_r(G)$};
+  \node[font=\scriptsize, text=mmInk] at (5.20,1.82) {$\mathbf{X}^{\pi(G)}$};
+
+  % 组 G 的范围括注
+  \draw[draw=mmLine!70, line width=0.4pt] (1.47,4.24) -- (1.47,4.30) --
+    (2.31,4.30) -- (2.31,4.24);
+  \node[font=\scriptsize, text=sCon] at (1.89,4.50) {组 $G$};
+
+  % ===================== 右：PFI 条形编码 =====================
+  \draw[draw=mmLine, line width=0.5pt] (9.55,1.84) -- (13.95,1.84);
+  \foreach \lab/\v/\hl/\y in {%
+      {$G_1$ POI$\cdot$办公}/0.412/1/4.28,
+      {$G_2$ 气象$\cdot$降水}/0.268/1/3.72,
+      {$G_3$ 日历$\cdot$节假日}/0.151/1/3.16,
+      {$G_4$ POI$\cdot$商业}/0.092/0/2.60,
+      {$G_5$ 滞后$\cdot$客流}/0.031/0/2.04}{%
+    \pgfmathsetmacro{\brw}{4.35*\v/0.45}
+    \ifnum\hl=1
+      \filldraw[draw=mmInk, line width=0.4pt, fill=fPri]
+        (9.55,{\y-0.15}) rectangle ++(\brw,0.30);
+    \else
+      \filldraw[draw=mmInk, line width=0.4pt, fill=fQtwo!45]
+        (9.55,{\y-0.15}) rectangle ++(\brw,0.30);
+    \fi
+    \node[font=\scriptsize, anchor=west, text=mmInk] at ({9.55+\brw+0.08},\y) {\v};
+    \node[font=\scriptsize, anchor=west] at (7.06,\y) {\lab};
+  }
+
+  % ===================== 右侧底部式号 =====================
+  \node[font=\scriptsize, anchor=west, text=sPri] at (7.06,1.66)
+    {式(12)：按 $\mathrm{PFI}$ 降序取前 3 组 $\rightarrow$ 组内代表遴选};
+
+\end{tikzpicture}
+\end{document}

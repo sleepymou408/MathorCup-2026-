@@ -1,0 +1,24 @@
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmalgo.tex}
+\setcounter{algocf}{4}
+\begin{document}
+\begin{minipage}{15.6cm}
+\begin{algorithm}[H]
+\caption{完整流程 Bootstrap 重采样与名单稳定性评估}
+\KwIn{全样本；重采样轮数 $B=200$；方案 mode $\in\{A,B,C\}$}
+\KwOut{入选频率 $f_{tj}$ 与名单 Jaccard 系数}
+\For{第 $b\gets1$ \KwTo $B$ 轮}{
+  以样本为单元有放回抽取 250 个观测\;
+  内层划分改用 GroupKFold（按 beer\_id 分组），确保副本不跨折\tcp*{避免副本跨折导致内层过拟合}
+  自零重新执行：相关矩阵 $\to$ Louvain 分组 $\to$ 内层调参 $\to$ 分组 PFI $\to$ Top-3\;
+  按成员集合标识社区，记录该轮名单 $S_t^{(b)}$\;
+}
+$f_{tj}=\dfrac{1}{B}\sum_{b=1}^{B}\mathbf{1}\big(j\in S_t^{(b)}\big)$\;
+各轮名单两两计算 Jaccard：$J(S,T)=\dfrac{|S\cap T|}{|S\cup T|}$，再对 50 个目标取中位数\;
+$f\ge0.50$ 记为高稳定，$f<0.20$ 记为低稳定\;
+令 $\theta\in\{0.30,0.50\}$ 重执行上述流程，评估名单敏感性\;
+\KwRet{$f_{tj}$ 与 Jaccard 系数}
+\end{algorithm}
+\end{minipage}
+\end{document}

@@ -1,0 +1,201 @@
+% =====================================================================
+%  图1 三问总体技术路线 · 图形版（v3, r2）
+%  取向：分区带（左缘实色竖条）+ 短标签转述 + 几何小图 + 式号挂箭头
+%  几何：231/50 向量条、231×231 相关矩阵、22 类点阵、0–6 七档阶梯、迷你网络、
+%        226→5 拆分块、3×5 折网格、×200 环箭头、重放叠框、逐酒 11 点
+%  编译： powershell -File C:\texwork\build.ps1 -Src C:\texwork\fig-roadmap\fig1_v3.tex `
+%           -OutDir 'D:\A题_最终提交包_20261026\07_图形版流程图' -Name '图1_三问总体技术路线_图形版'
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmpalette.tex}
+\input{../mmv3.tex}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+
+  % 画布 16.00 cm 宽；四边留白 0.30 cm
+  \useasboundingbox (0,0.37) rectangle (15.86,9.43);
+
+  \tikzset{
+    mmEqS/.style={mmEq, fill=white, inner sep=1.2pt},
+    mmTag/.style={font=\scriptsize, text=mmLine, inner sep=1pt},
+    mmFlowQ/.style={mmArrowV3, draw=sQone, line width=0.6pt},
+  }
+
+  % ===================== 分区带（浅色底 + 左缘实色竖条） =====================
+  \fill[mmZoneNeu] (0.70,7.90) rectangle (15.63,9.20);
+  \fill[mmZoneQ1] (0.70,3.80) rectangle (5.54,7.48);
+  \fill[mmZoneQ2] (5.74,3.80) rectangle (10.58,7.48);
+  \fill[mmZoneQ3] (10.78,3.80) rectangle (15.63,7.48);
+  \fill[mmZoneVal] (0.70,0.60) rectangle (15.63,2.90);
+  % 左缘实色竖条（0.12 cm，兼作黑白打印的灰度锚点）
+  \fill[sNeu]   (0.70,7.90) rectangle (0.82,9.20);
+  \fill[sQone]  (0.70,3.80) rectangle (0.82,7.48);
+  \fill[sQtwo]  (5.74,3.80) rectangle (5.86,7.48);
+  \fill[sQthree](10.78,3.80) rectangle (10.90,7.48);
+  \fill[sVal]   (0.70,0.60) rectangle (0.82,2.90);
+
+  \node[mmZoneLabel, text=sNeu, rotate=90] at (0.37,8.550) {数据};
+  \node[mmZoneLabel, text=sNeu, rotate=90] at (0.37,5.640) {三问};
+  \node[mmZoneLabel, text=sVal, rotate=90] at (0.37,1.750) {验证};
+
+  % ===================== 数据底座 =====================
+  % 231 维输入
+  \node[mmPillNeu] at (1.65,8.92) {附件1};
+  \mmvecstrip[fQone]{12}{0.215}{1.05,8.20}
+  \node[mmTag, anchor=west] at (3.78,8.28) {231};
+  % 50 维感官
+  \node[mmPillNeu] at (5.75,8.92) {附件4};
+  \mmvecstrip[fQone]{5}{0.215}{5.15,8.20}
+  \node[mmTag, anchor=west] at (6.40,8.28) {50};
+  % 22 类风格点阵
+  \node[mmPillNeu] at (9.90,8.92) {附件7};
+  \foreach \i in {0,...,10}{
+    \fill[sQthree] (9.10+\i*0.135,8.24) circle (0.034);
+    \fill[sQthree] (9.10+\i*0.135,8.50) circle (0.034);
+  }
+  \node[mmTag, anchor=west] at (10.62,8.36) {22};
+  % 231×231 相关矩阵（不设药丸，仅 ρ 标注）
+  \foreach \r in {0,...,3}{
+    \foreach \c in {0,...,3}{
+      \draw[draw=mmLine!55, line width=0.3pt, fill=sQtwo!16]
+        (12.30+\c*0.185,8.08+\r*0.185) rectangle ++(0.185,0.185);
+    }
+  }
+  \foreach \d in {0,...,3}{
+    \draw[draw=sQtwo, line width=0.3pt, fill=sQtwo!55]
+      (12.30+\d*0.185,8.08+\d*0.185) rectangle ++(0.185,0.185);
+  }
+  \node[mmTag, anchor=west] at (13.30,8.30) {$\rho_{jk}$};
+
+  % ===================== 问题一：231 →（式1）ŷ50 →（式5）0–6 七档 =====================
+  \node[mmPillQ1] at (2.45,7.15) {问题一};
+  \node[mmPillQ1] at (4.30,6.62) {多输出融合};
+  \node[mmPillQ1] at (4.30,6.10) {分位七档};
+  % ① 231 维输入
+  \mmvecstrip[fQone]{8}{0.175}{1.45,6.50}
+  \node[mmTag, anchor=west] at (2.98,6.57) {231};
+  % 式(1)：231 → ŷ（50 维）
+  \draw[mmFlowQ] (1.08,6.42) -- (1.08,5.46);
+  \node[mmEqS, anchor=west] at (1.16,5.94) {式(1)};
+  % ② ŷ 50 维输出
+  \mmvecstrip[fQone]{50}{0.052}{1.15,5.38}
+  \node[mmTag, anchor=west] at (3.86,5.41) {$50$};
+  % 式(5)：ŷ → 七档
+  \draw[mmFlowQ] (1.08,5.30) -- (1.08,4.60);
+  \node[mmEqS, anchor=west] at (1.16,4.95) {式(5)};
+  % ③ 0–6 七档阶梯（7 级逐级升高，数字骑在台阶上）
+  \foreach \i in {0,...,6}{
+    \pgfmathsetmacro{\bx}{1.45+\i*0.375}
+    \pgfmathsetmacro{\bh}{0.18+\i*0.105}
+    \draw[draw=sQone, line width=0.35pt, fill=sQone!35]
+      (\bx,3.98) rectangle ++(0.28,\bh);
+    \node[font=\tiny, text=sQone] at ({\bx+0.14},{3.98+\bh+0.16}) {\i};
+  }
+  \node[mmTag, anchor=west] at (4.20,4.22) {0–6};
+
+  % ===================== 问题二：共表达网络 + 分组 PFI =====================
+  \node[mmPillQ2] at (7.50,7.15) {问题二};
+  \node[mmPillQ2] at (7.50,6.60) {共表达网络};
+  \draw[mmArrowV3, draw=sQtwo] (7.50,6.38) -- (7.50,6.14);
+  \node[mmEqS] at (7.50,6.26) {式(9)};
+  \node[mmPillQ2] at (7.50,5.92) {分组 PFI};
+  \draw[mmArrowV3, draw=sQtwo] (7.50,5.70) -- (7.50,5.46);
+  \node[mmEqS] at (7.50,5.58) {式(11)};
+  \fill[sQtwo!13] (6.60,4.55) circle (0.52);
+  \fill[sQtwo!13] (8.15,4.85) circle (0.52);
+  \fill[sQtwo!13] (9.65,4.45) circle (0.52);
+  \begin{scope}[mmGlyphEdge]
+    \draw (6.35,4.72) -- (6.85,4.75) -- (6.60,4.32) -- (6.35,4.72);
+    \draw (6.85,4.75) -- (6.60,4.32);
+    \draw (7.90,5.02) -- (8.40,5.04) -- (8.15,4.60) -- (7.90,5.02);
+    \draw (8.40,5.04) -- (8.15,4.60);
+    \draw (9.40,4.62) -- (9.90,4.64) -- (9.65,4.20) -- (9.40,4.62);
+    \draw (9.90,4.64) -- (9.65,4.20);
+    \draw (6.85,4.75) -- (7.90,5.02);
+    \draw (8.40,5.04) -- (9.40,4.62);
+    \draw (6.60,4.32) -- (9.65,4.20);
+  \end{scope}
+  \mmnetnode{6.35}{4.72}{fQtwo}
+  \mmnetnode{6.85}{4.75}{fQtwo}
+  \mmnetnode{6.60}{4.32}{fQtwo}
+  \mmnetnode{7.90}{5.02}{fQtwo}
+  \mmnetnode{8.40}{5.04}{fQtwo}
+  \mmnetnode{8.15}{4.60}{fQtwo}
+  \mmnetnode{9.40}{4.62}{fQtwo}
+  \mmnetnode{9.90}{4.64}{fQtwo}
+  \mmnetnode{9.65}{4.20}{fQtwo}
+
+  % ===================== 问题三：条件生成 + 约束迁移 =====================
+  \node[mmPillQ3] at (12.50,7.15) {问题三};
+  \node[mmPillQ3] at (12.50,6.60) {条件生成};
+  \draw[mmArrowV3, draw=sQthree] (12.50,6.38) -- (12.50,6.14);
+  \node[mmEqS] at (12.50,6.26) {式(17)};
+  \node[mmPillQ3] at (12.50,5.92) {约束迁移};
+  \draw[mmArrowV3, draw=sQthree] (12.50,5.70) -- (12.50,5.46);
+  \node[mmEqS] at (12.50,5.58) {式(28)};
+  % 226 维基础谱 → 5 项派生
+  \foreach \r in {0,...,4}{
+    \foreach \c in {0,...,5}{
+      \draw[draw=mmLine!55, line width=0.3pt, fill=fQthree]
+        (11.10+\c*0.175,4.05+\r*0.175) rectangle ++(0.175,0.175);
+    }
+  }
+  \node[mmTag] at (11.62,3.88) {226};
+  \draw[mmArrowV3, draw=sQthree] (12.24,4.48) -- (12.94,4.48);
+  \foreach \c in {0,...,4}{
+    \draw[draw=mmLine!70, line width=0.35pt, fill=fPri]
+      (13.06+\c*0.175,4.40) rectangle ++(0.175,0.175);
+  }
+  \node[mmTag, anchor=west] at (14.02,4.48) {5};
+
+  % ===================== 跨问调用（琥珀主路径） =====================
+  \draw[mmArrowV3Pri] (8.20,3.80) -- (8.20,3.55) -- (11.20,3.55) -- (11.20,3.80);
+  \node[mmEqS] at (9.70,3.55) {成分先验};
+  \draw[mmArrowV3Pri] (3.20,3.80) -- (3.20,3.20) -- (13.60,3.20) -- (13.60,3.80);
+  \node[mmEqS] at (5.90,3.20) {冻结 $\hat f$};
+
+  % ===================== 层间流程箭头 =====================
+  \foreach \xx in {3.10,8.14,13.20}
+    {\draw[mmArrowV3, draw=mmLine] (\xx,7.90) -- (\xx,7.48);}
+  \draw[mmArrowV3, draw=sVal] (1.20,3.80) -- (1.20,2.90);
+  \draw[mmArrowV3, draw=sVal] (15.10,3.80) -- (15.10,2.90);
+
+  % ===================== 统一验证：四个小图形 =====================
+  % ① 3×5 折网格
+  \foreach \r in {0,...,2}{
+    \foreach \c in {0,...,4}{
+      \pgfmathsetmacro{\fx}{1.15+\c*0.30}
+      \pgfmathsetmacro{\fy}{1.30+\r*0.30}
+      \ifnum\c=\r
+        \draw[draw=sVal, line width=0.3pt, fill=sVal] (\fx,\fy) rectangle ++(0.30,0.30);
+      \else
+        \draw[draw=sVal!55, line width=0.3pt, fill=fVal] (\fx,\fy) rectangle ++(0.30,0.30);
+      \fi
+    }
+  }
+  \node[mmTag] at (1.90,1.05) {3$\times$5};
+  % 式(7) 挂在"折外拼接 → 指标"箭头上
+  \draw[mmArrowV3, draw=sVal] (2.95,1.72) -- (4.45,1.72);
+  \node[mmEqS] at (3.70,1.72) {式(7)};
+  % ② Bootstrap 环箭头 ×200
+  \draw[mmArrowV3, draw=sVal, line width=0.7pt]
+      (5.30,1.72) arc[start angle=55, end angle=305, radius=0.45];
+  \node[mmTag, anchor=west] at (6.05,1.72) {$\times$200};
+  % ③ 重放核查：两个重叠小方框 + 偏差标签
+  \draw[draw=sVal, line width=0.5pt, fill=white] (7.65,1.42) rectangle ++(0.62,0.62);
+  \draw[draw=sVal, line width=0.5pt, fill=fVal!70] (7.97,1.57) rectangle ++(0.62,0.62);
+  \node[mmPillVal] at (9.30,1.72) {重放 $\pm10^{-15}$};
+  % ④ 逐酒核查：11 点，其中 9 个通过
+  \foreach \i in {0,...,10}{
+    \pgfmathsetmacro{\dx}{11.05+\i*0.27}
+    \ifnum\i<9
+      \fill[sVal] (\dx,1.72) circle (0.066);
+    \else
+      \draw[draw=sVal, line width=0.5pt, fill=white] (\dx,1.72) circle (0.066);
+    \fi
+  }
+  \node[mmTag, anchor=west] at (14.05,1.72) {9/11};
+
+\end{tikzpicture}
+\end{document}

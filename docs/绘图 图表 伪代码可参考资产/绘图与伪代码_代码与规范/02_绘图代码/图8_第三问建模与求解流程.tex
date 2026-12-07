@@ -1,0 +1,219 @@
+% =====================================================================
+%  图8  第三问 风格条件生成与缺陷受控跨风格迁移的建模与求解流程（v2 语义配色版）
+%  16.00 cm 宽 × 11.42 cm 高；四周边距 0.30 cm
+%  上泳道 = 生成 S02（紫 1–7）  下泳道 = 迁移 M0（琥珀 A–G）  约束 = 砖红  核查 = 橄榄
+% =====================================================================
+\documentclass[border=0pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmpalette.tex}
+\newcommand{\bq}[1]{\tikz[baseline=-0.62ex]{\node[mmBadge, fill=sQthree]{#1};}}
+\newcommand{\bp}[1]{\tikz[baseline=-0.62ex]{\node[mmBadge, fill=sPri,
+  shape=rectangle, rounded corners=0.8pt]{#1};}}
+\tikzset{
+  mmConD/.style={mmCon, dashed, dash pattern=on 2.2pt off 1.4pt},
+  mmFlowConD/.style={mmFlowCon, dashed, dash pattern=on 2pt off 1.5pt},
+}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+  \useasboundingbox (0,0) rectangle (16.0,11.42);
+
+  % ================= 泳道底纹（先画，避免遮挡方框）=================
+  \filldraw[draw=sQthree, line width=0.45pt, dashed, dash pattern=on 2pt off 1.6pt,
+            rounded corners=2pt, fill=sQthree!4]
+    (0.98,5.96) rectangle (13.45,9.92);
+  \filldraw[draw=sPri, line width=0.45pt, dashed, dash pattern=on 2pt off 1.6pt,
+            rounded corners=2pt, fill=sPri!4]
+    (0.98,1.08) rectangle (13.45,5.84);
+
+  % ================= 共享头部（石板灰 = 数据与口径）=================
+  \node[mmBandNeu, text width=15.10cm, minimum width=15.40cm, minimum height=1.10cm]
+    (hdr) at (8.00,10.57)
+    {\scriptsize\textbf{共享数据口径}：231 项测量 $=$ 226 项基础化学字段 $+$ 5 项派生汇总（热量 / 总酯 / 总酸 / 硫汇总 / 酒花芳香物汇总）\\[-1pt]
+     \scriptsize 条件标签 tasting\_category\_fine（22 类细分风格）；预处理在训练折内：中位数填补 $\rightarrow$ Z-score（近零标准差置 1）\\[-1pt]
+     \scriptsize 算法只在 226 维基础空间中采样或改坐标，5 项派生量一律由经验恢复映射 $\mathcal{R}$ 重构};
+
+  % ================= 上泳道条头：起 / 止 + 读图提示 =================
+  \fill[sNeu] (1.16,9.75) circle (0.045);
+  \node[mmLegendTxt, anchor=west, text=sNeu] at (1.26,9.75)
+    {\scriptsize 起：风格 $s$、$T_s$};
+  \node[mmLegendTxt, text=mmLine] at (6.10,9.75) {\scriptsize 1$\rightarrow$7 顺序执行（紫 ＝ 生成 S02）};
+  \node[mmLegendTxt, text=sQthree, anchor=east] at (13.33,9.75)
+    {\scriptsize 止：$\rightarrow$ 统一核查（2153 条）$\blacktriangleright$};
+
+  % ================= 上泳道行 A（c=8.83, h=1.50）=================
+  \node[mmQ3, text width=2.72cm, minimum width=2.95cm, minimum height=1.50cm]
+    (A1) at (2.575,8.83)
+    {\bq{1}\ \textbf{风格内中心化}\\[1pt]
+     \scriptsize $(u_i{-}\mu_{s_i})\rightarrow$ PCA\\[-1pt]
+     \scriptsize 全训练集拟合得 $226\times k$\\[-1pt]
+     \scriptsize 正交基 $U$（$k{=}10$，共享）};
+  \node[mmQ3, text width=2.22cm, minimum width=2.45cm, minimum height=1.50cm]
+    (A2) at (5.455,8.83)
+    {\bq{2}\ \textbf{协方差收缩}\\[1pt]
+     \scriptsize $\Sigma_s=0.5S_s+0.5S_0$\\[-1pt]
+     \scriptsize $+\,10^{-6}I_k$\\[-1pt]
+     \scriptsize Stein 型线性收缩};
+  \node[mmQ3, text width=3.12cm, minimum width=3.35cm, minimum height=1.50cm]
+    (A3) at (8.535,8.83)
+    {\bq{3}\ \textbf{联合扰动采样}\\[1pt]
+     \scriptsize $I\sim\mathrm{Unif}(T_s)$\\[-1pt]
+     \scriptsize $\varepsilon\sim N(0,\Sigma_s)$\\[-1pt]
+     \scriptsize $u^{*}{=}u_I{+}hU\varepsilon$，$h{=}0.02$};
+  \node[mmQ3, text width=2.71cm, minimum width=2.94cm, minimum height=1.50cm]
+    (A4) at (11.86,8.83)
+    {\bq{4}\ \textbf{还原完整谱}\\[1pt]
+     \scriptsize 226 维基础谱\\[-1pt]
+     \scriptsize $\rightarrow\mathcal{R}$ 重构 5 项派生\\[-1pt]
+     \scriptsize $\rightarrow$ 231 维完整谱};
+
+  % ================= 上泳道行 B（c=6.96, h=1.76）=================
+  \node[mmQ3s, text width=2.39cm, minimum width=2.62cm, minimum height=1.76cm]
+    (NB) at (2.41,6.96)
+    {\textbf{旁注 Copula 对照}\\[1pt]
+     \scriptsize 能量距 1.5266\\[-1pt]
+     \scriptsize（S02 1.6286）\\[-1pt]
+     \scriptsize 相关误 0.2857\\[-1pt]
+     \scriptsize（S02 0.1509）};
+  \node[mmQ3, text width=4.25cm, minimum width=4.48cm, minimum height=1.76cm]
+    (B1) at (6.14,6.96)
+    {\bq{5}\ \textbf{两道合理性筛查}\\[1pt]
+     \scriptsize ① $\mathcal{D}$：36 项 $\log_{10}$ 反变换取正值\\[-1pt]
+     \scriptsize 33 项原始尺度非负；157 项仅查有限性\\[-1pt]
+     \scriptsize pH / ABV 设物理上下界\\[-1pt]
+     \scriptsize ② 同风格留一最近邻 $\le r_s$（95\% 分位）};
+  \node[mmQ3, text width=1.97cm, minimum width=2.20cm, minimum height=1.76cm]
+    (B2) at (9.66,6.96)
+    {\bq{6}\ \textbf{感官映射}\\[1pt]
+     \scriptsize 合格谱 $\rightarrow$\\[-1pt]
+     \scriptsize 固定化 $\hat{f}$\\[-1pt]
+     \scriptsize $\rightarrow$ 50 维画像};
+  \node[mmQ3, text width=2.16cm, minimum width=2.39cm, minimum height=1.76cm]
+    (B3) at (12.145,6.96)
+    {\bq{7}\ \textbf{固定配额}\\[1pt]
+     \scriptsize 每风格 2000 条\\[-1pt]
+     \scriptsize $\rightarrow$ 保留 100 条\\[-1pt]
+     \scriptsize 22 类共 2153 条\\[-1pt]
+     \scriptsize 不足据实记录};
+
+  \node[font=\footnotesize\bfseries, text=sQthree, rotate=90] at (0.50,7.94)
+    {上泳道 S02（1$\rightarrow$7）};
+
+  % ================= 下泳道条头 =================
+  \fill[sNeu] (1.16,5.67) circle (0.045);
+  \node[mmLegendTxt, anchor=west, text=sNeu] at (1.26,5.67)
+    {\scriptsize 起：源酒 $u_0$（11 款）};
+  \node[mmLegendTxt, text=mmLine] at (6.10,5.67) {\scriptsize A$\rightarrow$G 顺序执行（琥珀 ＝ 主路径 M0）};
+  \node[mmLegendTxt, text=sPri, anchor=east] at (13.33,5.67)
+    {\scriptsize 止：$u^{*}$ 推荐方案 $\blacktriangleright$};
+
+  % ================= 下泳道行 A（c=4.75, h=1.50）=================
+  \node[mmPri, text width=2.29cm, minimum width=2.52cm, minimum height=1.50cm]
+    (L1) at (2.36,4.75)
+    {\bp{A}\ \textbf{源酒 $u_0$}\\[1pt]
+     \scriptsize 11 款 Pils / Lager\\[-1pt]
+     \scriptsize 28、119 号双乙酰缺测\\[-1pt]
+     \scriptsize $\Rightarrow$ 单列无法判定};
+  \node[mmPri, text width=2.67cm, minimum width=2.90cm, minimum height=1.50cm]
+    (L2) at (5.25,4.75)
+    {\bp{B}\ \textbf{目标引导锚点池}\\[1pt]
+     \scriptsize 全部 Tripel 参考谱\\[-1pt]
+     \scriptsize $+$ 60 对凸组合\\[-1pt]
+     \scriptsize（权重 $\sim U[0.1,0.9]$）};
+  \node[mmPri, text width=3.54cm, minimum width=3.77cm, minimum height=1.50cm]
+    (L3) at (8.765,4.75)
+    {\bp{C}\ \textbf{全谱投影路径 $\Pi_B$}\\[1pt]
+     \scriptsize $u(a,\eta)=\Pi_B[(1{-}\eta)u_0{+}\eta a]$\\[-1pt]
+     \scriptsize $\eta$ 取 0.05--1.00，共 20 个网格点\\[-1pt]
+     \scriptsize 逐维投影至盒约束 $B$（含 $\mathcal{D}$）};
+  \node[mmPri, text width=2.27cm, minimum width=2.50cm, minimum height=1.50cm]
+    (L4) at (12.08,4.75)
+    {\bp{D}\ \textbf{候选构建}\\[1pt]
+     \scriptsize 每源酒 1620--1640 条\\[-1pt]
+     \scriptsize 路径候选 $\rightarrow\mathcal{R}$\\[-1pt]
+     \scriptsize 还原 5 项 $\rightarrow$ 231 维};
+
+  % ================= 下泳道行 B（c=2.48, h=2.56）=================
+  \node[mmCon, text width=6.07cm, minimum width=6.30cm, minimum height=2.56cm]
+    (M1) at (4.25,2.48)
+    {\bp{E}\ \textbf{三重约束筛选（约束 / 缺陷）}\\[1pt]
+     \scriptsize $\bullet$ \textbf{缺陷超阈量不增}：$E_j{=}\max(C_j{-}\tau_j,0)$，$E_j^{\mathrm{new}}\le E_j^{0}$\\[-1pt]
+     \scriptsize \ \ $\tau_{\mathrm{DMS}}{=}19\ \mu$g/L、$\tau_{\text{双乙酰}}{=}0.09$ mg/L、\\[-1pt]
+     \scriptsize \ \ $\tau_{\mathrm{4VG}}{=}0.20$ mg/L\\[-1pt]
+     \scriptsize \ \ E-2-壬烯醛无阈值 $\rightarrow$ 不高于源值\\[-1pt]
+     \scriptsize $\bullet$ \textbf{陈旧酒花双代理}：$g_\ell(x_{\mathrm{new}}){-}g_\ell(x_0)\le 10^{-6}$，$\ell{=}1,2$\\[-1pt]
+     \scriptsize $\bullet$ \textbf{三重支持度}：$a_t\ge\max_{s\ne t}a_s$，$D_t\le q_{t,0.90}$，NN$\le r_t$\\[-1pt]
+     \scriptsize \ \ $V_t{=}0.5S_t{+}0.5\max(\mathrm{tr}S_t/q,10^{-3})I_q$};
+  \node[mmPri, text width=1.87cm, minimum width=2.10cm, minimum height=2.56cm]
+    (M2) at (8.63,2.48)
+    {\bp{F}\ \textbf{可行集优选}\\[1pt]
+     \scriptsize 可行集 $\mathcal{C}\rightarrow$\\[-1pt]
+     \scriptsize $u^{*}=\arg\min\Delta(u)$\\[-1pt]
+     \scriptsize $\Delta(u)=\|u-u_0\|_2$\\[-1pt]
+     \scriptsize $/\sqrt{226}$\\[-1pt]
+     \scriptsize $\Rightarrow$ 推荐方案};
+  \node[mmConD, text width=3.24cm, minimum width=3.47cm, minimum height=2.56cm]
+    (M3) at (11.595,2.48)
+    {\bp{G}\ \textbf{对照：M1 凸优化}\\[1pt]
+     \scriptsize $\min_{u\in B}\,D_t^2/c_D+$\\[-1pt]
+     \scriptsize $(\lambda_s/30c_y)\sum_k(\cdot)^2+$\\[-1pt]
+     \scriptsize $(0.01/q)\|u-u_0\|_2^2+$\\[-1pt]
+     \scriptsize $(\lambda_1/q)\|u-u_0\|_1$\\[-1pt]
+     \scriptsize 6 组权重；FISTA $\le$2000 步\\[-1pt]
+     \scriptsize 残差 $\le 10^{-6}$；解须再走同一筛查};
+
+  \node[font=\footnotesize\bfseries, text=sPri, rotate=90] at (0.50,3.55)
+    {下泳道 M0（A$\rightarrow$G）};
+
+  % ================= 左侧竖向汇入（数据层 = 中性石板灰）=================
+  \draw[draw=sNeu, line width=0.7pt] (0.86,10.02) -- (0.86,4.75);
+  \fill[sNeu] (0.86,10.02) circle (0.05);
+  \draw[mmArrow, draw=sNeu, line width=0.7pt] (0.86,4.75) -- (1.10,4.75);
+  \draw[mmArrow, draw=sNeu, line width=0.7pt] (0.86,8.83) -- (1.10,8.83);
+
+  % ================= 泳道内流程箭头 =================
+  \draw[mmFlowQ3] (A1.east) -- (A2.west);
+  \draw[mmFlowQ3] (A2.east) -- (A3.west);
+  \draw[mmFlowQ3] (A3.east) -- (A4.west);
+  \draw[mmFlowQ3] (B1.east) -- (B2.west);
+  \draw[mmFlowQ3] (B2.east) -- (B3.west);
+  \draw[mmFlowQ3] (L1.east) -- (L2.west);
+  \draw[mmFlowQ3] (L2.east) -- (L3.west);
+  \draw[mmFlowQ3] (L3.east) -- (L4.west);
+  \draw[mmFlowCon] (M1.east) -- (M2.west);
+  \draw[mmFlowConD] (M2.east) -- (M3.west);
+
+  % ---- 行间折返（正交折线，只走行间空隙）----
+  \draw[mmFlowQ3] (11.86,8.08) -- (11.86,7.96) -- (6.14,7.96) -- (6.14,7.84);
+  \draw[mmFlowCon] (12.08,4.00) -- (12.08,3.88) -- (4.25,3.88) -- (4.25,3.76);
+
+  % ================= 右侧统一核查列（橄榄 = 验证/评价）=================
+  \filldraw[draw=sVal, line width=0.45pt, dashed, dash pattern=on 2pt off 1.6pt,
+            rounded corners=2pt, fill=sVal!5]
+    (13.64,1.20) rectangle (15.70,9.92);
+  \node[mmBandVal, text width=1.72cm, minimum width=1.94cm, minimum height=0.60cm]
+    (T0) at (14.67,9.47) {\scriptsize\bfseries 统一物理域与支持度核查};
+  \node[mmVal, text width=1.53cm, minimum width=1.76cm, minimum height=1.30cm]
+    (T1) at (14.67,8.41) {\textbf{\scriptsize 物理域 $\mathcal{D}$}\\[-1pt]\scriptsize 231 维逐项\\[-1pt]\scriptsize 合法域核查};
+  \node[mmVal, text width=1.53cm, minimum width=1.76cm, minimum height=1.30cm]
+    (T2) at (14.67,7.01) {\textbf{\scriptsize 留一支持度}\\[-1pt]\scriptsize $\le r_s$（生成）\\[-1pt]\scriptsize $\le r_t$（迁移）};
+  \node[mmVal, draw=sCon, dashed, dash pattern=on 2pt off 1.4pt,
+        text width=1.53cm, minimum width=1.76cm, minimum height=1.30cm]
+    (T3) at (14.67,5.61) {\textbf{\scriptsize 三重支持度}\\[-1pt]\scriptsize E·式 (26)\\[-1pt]\scriptsize $a_t,\,D_t,\,r_t$};
+  \node[mmVal, draw=sCon, dashed, dash pattern=on 2pt off 1.4pt,
+        text width=1.53cm, minimum width=1.76cm, minimum height=1.30cm]
+    (T4) at (14.67,4.21) {\textbf{\scriptsize 陈旧酒花}\\[-1pt]\scriptsize E·式 (24)\\[-1pt]\scriptsize $g_1,\,g_2$};
+  \node[mmVal, text width=1.53cm, minimum width=1.76cm, minimum height=1.30cm]
+    (T5) at (14.67,2.81) {\textbf{\scriptsize 派生量 $\mathcal{R}$}\\[-1pt]\scriptsize 5 项一致\\[-1pt]\scriptsize 逐条核对};
+  \node[mmLegendTxt, text=sCon, align=center] at (14.67,1.55)
+    {\scriptsize 砖红虚线框\\[-1pt]＝ E 的判据展开};
+  \draw[mmFlowVal] (13.33,6.96) -- (13.62,6.96);
+  \draw[mmFlowVal] (13.33,2.48) -- (13.62,2.48);
+  \draw[mmFlowVal] (14.67,1.20) -- (14.67,0.90);
+
+  % ================= 底部产出条（橄榄 = 成果/评价）=================
+  \node[mmBandVal, text width=15.10cm, minimum width=15.40cm, minimum height=0.60cm,
+        font=\scriptsize\bfseries]
+    (out) at (8.00,0.60)
+    {\textbf{产出}：主情景 9/9 款源值完整酒样通过（平均 $\Delta{=}0.5229$；$>\!0.1$ SD 字段均数 144.3）；2153 条主生成谱 $+$ 300 条典型风格完整谱 $+$ 9 对迁移前后配对画像};
+\end{tikzpicture}
+\end{document}

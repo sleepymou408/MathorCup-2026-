@@ -1,0 +1,42 @@
+% =====================================================================
+%  mmv3.tex —— 「图形版」流程图的额外版式（v3）
+%  在 mmstyle + mmpalette 之后 \input。分区带 / 胶囊 / 徽章 已统一放到 mmpalette.tex，
+%  本文件只保留 v3 专用的：公式标签、图形位、向量条宏、迷你网络宏、强调箭头。
+% =====================================================================
+\usetikzlibrary{shapes.misc,patterns,patterns.meta,decorations.markings,fadings}
+
+\tikzset{
+  % ---------- 箭头上的公式标签 ----------
+  mmEq/.style={font=\tiny, text=mmInk, fill=white, inner sep=1.1pt,
+               rounded corners=0.6pt, align=center},
+  mmEqB/.style={mmEq, draw=mmLine!55, line width=0.3pt},
+  % ---------- 几何小图标位 ----------
+  mmIcon/.style={draw=none, inner sep=0pt, minimum size=4.6mm},
+  mmGlyphPt/.style={circle, draw=none, inner sep=0pt, minimum size=1.5mm},
+  mmGlyphEdge/.style={draw=mmLine, line width=0.5pt},
+  mmVecCell/.style={draw=mmLine!70, line width=0.4pt, minimum size=1.9mm, inner sep=0pt},
+  % ---------- 强调箭头 ----------
+  mmArrowV3/.style={-{Stealth[length=2.3mm,width=1.6mm]}, draw=mmLine,
+                    line width=0.7pt, rounded corners=1.2pt},
+  mmArrowV3Pri/.style={-{Stealth[length=2.4mm,width=1.7mm]}, draw=sPri,
+                       line width=1.1pt, rounded corners=1.2pt},
+  % ---------- 虚线"冻结 / 只读"通道 ----------
+  mmFrozen/.style={-{Stealth[length=2.1mm,width=1.5mm]}, draw=sPri,
+                   line width=0.9pt, dashed, dash pattern=on 2.4pt off 1.6pt},
+}
+
+% ---- 向量条：一排小方格，表示"某维度向量" ----
+\newcommand{\mmvecstrip}[4][fNeu]{%
+  \begin{scope}[shift={(#4)}]
+  \foreach \i in {1,...,#2}{%
+    \draw[draw=mmLine, line width=0.45pt, fill=#1]
+      ({(\i-1)*#3},0) rectangle ++(#3,#3);
+  }
+  \end{scope}%
+}
+
+% ---- 迷你网络节点 ----
+\newcommand{\mmnetnode}[3]{%
+  \node[circle, draw=mmInk, line width=0.5pt, fill=#3, inner sep=0pt,
+        minimum size=2.2mm] at (#1,#2) {};
+}

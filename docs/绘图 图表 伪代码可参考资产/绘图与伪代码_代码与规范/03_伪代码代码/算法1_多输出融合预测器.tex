@@ -1,0 +1,26 @@
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmalgo.tex}
+\setcounter{algocf}{0}
+\begin{document}
+\begin{minipage}{15.6cm}
+\begin{algorithm}[H]
+\caption{多输出融合预测器的折内训练与折外推断}
+\KwIn{化学测量矩阵 $\mathbf{X}\in\mathbb{R}^{250\times231}$；感官观测 $\mathbf{Y}\in\mathbb{R}^{250\times50}$；重复次数 $3$、折数 $5$}
+\KwOut{折外预测 $\hat{\mathbf{Y}}$ 与固定化模型参数}
+\For{$r\gets1$ \KwTo $3$}{
+  \For{$k\gets1$ \KwTo $5$}{
+    将 250 款样本划分为训练集 $T$（200 款）与测试集 $V$（50 款）\;
+    仅以 $T$ 估计中位数、均值、标准差与分位点\tcp*{$V$ 不参与任何预处理}
+    在 $T$ 内拟合三个分量：
+    $\mathbf{B}=0.50\mathbf{R}+0.25\mathbf{T}_{44}+0.25\mathbf{T}_{48}$，\ $\mathbf{R}=\dfrac14(\mathbf{K}_{\mathrm{proj}}+\mathbf{E}_{\mathrm{top3}}+\mathbf{P}_{44}+\mathbf{P}_{48})$\;
+    $\mathbf{L}_{AF30}=\boldsymbol\mu+\hat{\mathbf{h}}\mathbf{V}_5\mathrm{diag}(\boldsymbol\sigma)$，\ 其余 20 项 $\mathbf{L}\gets\mathbf{B}$\;
+    $\mathbf{W}_g=(\mathbf{D}_g^{\mathsf T}\mathbf{D}_g+\boldsymbol\Lambda)^{-1}\mathbf{D}_g^{\mathsf T}\mathbf{E}_g$，\ $\boldsymbol\Lambda=\mathrm{diag}(100,\dots,100,200)$\;
+    融合输出 $\hat{\mathbf{y}}=0.50\mathbf{B}+0.25\mathbf{L}+0.25\mathbf{C}$，记入折外预测\;
+  }
+}
+按算术平均（连续值）与中位数（等级）汇总 3 次重复\;%
+\KwRet{$\hat{\mathbf{Y}}$ 与模型参数}
+\end{algorithm}
+\end{minipage}
+\end{document}

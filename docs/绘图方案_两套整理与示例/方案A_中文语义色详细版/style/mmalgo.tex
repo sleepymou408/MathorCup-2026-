@@ -1,0 +1,43 @@
+% =====================================================================
+%  mmalgo.tex —— 伪代码统一版式（在 \input{mmstyle.tex} 之后使用）
+% =====================================================================
+\usepackage[ruled,linesnumbered,vlined]{algorithm2e}
+\SetAlgorithmName{算法}{算法}{算法列表}
+\SetKwInput{KwIn}{输入}
+\SetKwInput{KwOut}{输出}
+\SetKwInput{KwData}{前置}
+\SetKwInput{KwResult}{返回}
+\SetKw{KwFor}{对于}
+\SetKw{KwTo}{至}
+\SetKw{KwDo}{执行}
+\SetKw{KwEnd}{结束}
+\SetKw{KwAnd}{且}
+\SetKw{KwOr}{或}
+\SetKw{KwNot}{非}
+\SetKw{KwTrue}{真}
+\SetKw{KwFalse}{假}
+\SetKw{KwRet}{返回}
+\SetKw{KwBreak}{跳出}
+\SetKw{KwContinue}{继续}
+\SetKw{KwPara}{并行}
+\SetKwComment{tcp}{// }{}%
+% ---- 关键：默认 \CommentSty 为 \texttt，会请求 CJK 等宽字族，
+%      而本机 XeTeX 无法按字体名检索系统字体，必然报 "font simsun cannot be found"。
+%      改走正文字族的小一号宋体，避开 \texttt。
+\newcommand{\mmcommentstyle}{\footnotesize}
+\SetCommentSty{mmcommentstyle}
+% ---- 结构化关键字中文化（不改这些的话 \For 会打印英文 for..do）----
+\SetKwFor{For}{对于}{执行}{结束}
+\SetKwFor{While}{当}{执行}{结束}
+\SetKwFor{ForEach}{对每个}{执行}{结束}
+\SetKwIF{If}{ElseIf}{Else}{若}{则}{否则若}{否则}{结束}
+\SetKwBlock{Begin}{}{结束}
+\SetAlgoLined
+\SetAlgoVlined
+\SetNlSty{}{}{:}
+\SetAlCapFnt{\normalsize}
+\SetAlCapNameFnt{\normalsize}
+% 题注形如「算法 6　标题」，不用英文冒号
+\SetAlgoCaptionSeparator{　}
+\SetAlFnt{\small}
+\SetAlgoNlRelativeSize{-1}

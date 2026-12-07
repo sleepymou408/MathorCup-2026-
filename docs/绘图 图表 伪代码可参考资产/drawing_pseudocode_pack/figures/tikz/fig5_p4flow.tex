@@ -1,0 +1,44 @@
+% extracted from 07_problem4.tex
+\begin{tikzpicture}[x=1cm,y=1cm]
+% , , , - stage 1: state , , , -
+\node[hbar, fill=red!60!black, minimum width=13.4cm, minimum height=0.48cm] (hb1) at (0,0.95) {state at the decision epoch};
+\draw[fframe] (-6.7,0.70) rectangle (6.7,-2.05);
+\node[abox=12.0cm] (n1) at (0,0.10) {\textbf{1\ disturbance at $t=5$}: a new alert $(\theta,R,50)$, the failure
+of exactly one vehicle, or an outage $[5,t_{\mathrm{rec}}]$};
+\node[cbox=5.6cm] (n2) at (-3.3,-1.40) {\textbf{2\ decision epoch} $\tau=\max(5,t_{\mathrm{rec}})$; alerts
+already observing are frozen};
+\node[cbox=5.6cm] (n3) at (3.3,-1.40) {\textbf{3\ snapshot} $(p_v,u_v,\alpha_v,\beta_v)$; the failed vehicle's
+partner is released};
+% , , , - stage 2: candidate plan , , , -
+\node[hbar, fill=blue!65!black, minimum width=14.4cm, minimum height=0.48cm] (hb2) at (0,-2.50) {candidate plan};
+\draw[fframe] (-7.2,-2.90) rectangle (7.2,-4.30);
+\node[gbox=3.7cm] (n4) at (-4.9,-3.62) {\textbf{4\ prune} rank pairs by ready time, $K=6$};
+\node[gbox=3.7cm] (n5) at (0,-3.62) {\textbf{5\ stations} mask, $\gamma\ge30^\circ$, $F\le800\unit{m^2}$};
+\node[gbox=3.7cm] (n6) at (4.9,-3.62) {\textbf{6\ timing} least fixed point of \eqref{eq:p4ready}};
+% , , , - stage 3: improvement, guarantee, evaluation , , , -
+\node[hbar, fill=green!45!black, minimum width=15.2cm, minimum height=0.48cm] (hb3) at (0,-4.90) {improvement, guarantee and
+evaluation};
+\draw[fframe] (-7.6,-5.30) rectangle (7.6,-8.20);
+\node[pbox=4.3cm] (n7) at (-4.5,-6.15) {\textbf{7\ local search}: single-task re-pairing and re-stationing};
+\node[dnode, text width=1.9cm, aspect=2.2] (dec) at (0.95,-6.15) {improved?};
+\node[inb=4.4cm] (n9) at (-4.8,-7.55) {\textbf{9\ output}: $(\eta,t_{\rm last})$ on the 122 scenarios};
+\node[pbox=4.4cm] (n8) at (0.95,-7.55) {\textbf{8\ fallback}: keep the simpler plan, $S_2\succeq S_1\succeq S_0$};
+% , , , - arrows , , , -
+\draw[arr] (n1.south) -- (0,-0.50);
+\draw[semithick] (-3.3,-0.50) -- (3.3,-0.50);
+\draw[arr] (-3.3,-0.50) -- (n2.north);
+\draw[arr] (3.3,-0.50) -- (n3.north);
+\draw[arr] (n2.south) -- (-3.3,-2.32);
+\draw[arr] (n3.south) -- (3.3,-2.32);
+\draw[arr] (-4.9,-2.68) -- (n4.north);
+\draw[arr] (n4.east) -- (n5.west);
+\draw[arr] (n5.east) -- (n6.west);
+\draw[arr] (n6.south) -- (4.9,-4.72);
+\draw[arr] (-4.5,-5.08) -- (n7.north);
+\draw[arr] (n7.east) -- (dec.west);
+\draw[arr] (dec.east) -- (7.78,-6.15) -- (7.78,-3.62) -- (n6.east);
+\node[ylab] at (7.28,-5.90) {yes};
+\draw[arr] (dec.south) -- (n8.north);
+\node[nolab] at (1.40,-6.88) {no};
+\draw[arr] (n8.west) -- (n9.east);
+\end{tikzpicture}

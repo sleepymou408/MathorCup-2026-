@@ -1,0 +1,54 @@
+% extracted from 01_intro.tex
+\begin{tikzpicture}[x=1cm,y=1cm, node distance=0pt]
+% , , , - title bars and boxes, laid out top-down with fixed gaps , , , -
+\node[hbar, fill=red!60!black, minimum width=16.2cm, minimum height=0.50cm] (h0)
+  {UAV localisation: one model chain};
+\node[inb=13.6cm, below=0.55cm of h0] (in) {\textbf{scene data}: field $\Omega=[0,100]^2$, buildings $B_{1..5}$,
+  vehicles $V_{1..5}$, alerts $(\theta,R,H)$; disk $\rho=1.5\unit{m}$, camera $h_c=2\unit{m}$, gimbal
+  $[-10^\circ,80^\circ]$ at $30^\circ/\mathrm{s}$, joint observation $5\unit{s}$, $v=3\unit{m/s}$};
+\node[hbar, fill=blue!65!black, minimum width=15.2cm, minimum height=0.50cm, below=0.55cm of in] (h1)
+  {observability predicates};
+\node[cbox=4.1cm, minimum height=1.30cm, below=0.50cm of h1, xshift=-4.8cm] (c1)
+  {\textbf{vehicle geometry}\\ $\A_{geo}$: disk inside the field and clear of buildings};
+\node[cbox=4.1cm, minimum height=1.30cm, below=0.50cm of h1] (c2)
+  {\textbf{occlusion}\\ closed sight segment vs.\ prism, any tangency counts};
+\node[cbox=4.1cm, minimum height=1.30cm, below=0.50cm of h1, xshift=4.8cm] (c3)
+  {\textbf{elevation}\\ $\varepsilon\le80^\circ\Leftrightarrow r\ge r_0$};
+\node[gbox=11.6cm, minimum height=0.55cm, below=0.55cm of c2] (A)
+  {\textbf{observable region} $\A=\A_{geo}\cap\A_{elev}\cap\A_{occ}$ \quad (mask on a $0.05\unit{m}$ grid)};
+\node[hbar, fill=green!45!black, minimum width=15.2cm, minimum height=0.50cm, below=0.50cm of A] (h2)
+  {four questions};
+\node[abox=2.42cm, minimum height=1.55cm, below=0.50cm of h2, xshift=-5.75cm] (q1)
+  {\textbf{Q1}\\ $\max Q=1/r$: $r^\star=r_0$, optimal arc, tie-break};
+\node[abox=2.42cm, minimum height=1.55cm, below=0.50cm of h2, xshift=-2.88cm] (q2)
+  {\textbf{Q2(1)}\\ $\operatorname{Cov}\to F=r_1r_2/|\sin\gamma|$, $\min F=r_0^2$};
+\node[abox=2.42cm, minimum height=1.55cm, below=0.50cm of h2] (q3)
+  {\textbf{Q2(2)}\\ min--max schedule, complete timelines};
+\node[abox=2.42cm, minimum height=1.55cm, below=0.50cm of h2, xshift=2.88cm] (q4)
+  {\textbf{Q3}\\ $\Delta\psi$ budget: $s_{\max}$, $a+80b\le1.638$};
+\node[abox=2.42cm, minimum height=1.55cm, below=0.50cm of h2, xshift=5.75cm] (q5)
+  {\textbf{Q4}\\ snapshot $\to$ rescheduling $\to(\eta,t_{\rm last})$};
+\node[inb=13.6cm, below=0.55cm of q3] (out) {\textbf{answers}: $S^\star$, optimal station pairs, complete vehicle
+  timelines, bearing-error budget, 122-scenario policy comparison, every number verified by an independent
+  recomputation};
+% , , , - arrows , , , -
+\draw[arr] (in.south) -- (h1.north);
+\foreach \x in {-4.8,0,4.8}{\draw[arr] (\x,0 |- h1.south) -- (\x,0 |- c1.north);}
+\coordinate (el1) at ([yshift=-0.28cm]c1.south);
+\coordinate (el3) at ([yshift=-0.28cm]c3.south);
+\draw[arr] (c1.south) -- (el1) -- (-2.9,0 |- el1) -- (-2.9,0 |- A.north);
+\draw[arr] (c2.south) -- (A.north);
+\draw[arr] (c3.south) -- (el3) -- (2.9,0 |- el3) -- (2.9,0 |- A.north);
+\draw[arr] (A.south) -- (h2.north);
+\foreach \x in {-5.75,-2.88,0,2.88,5.75}{\draw[arr] (\x,0 |- h2.south) -- (\x,0 |- q1.north);}
+\coordinate (busq) at ([yshift=-0.30cm]q1.south);
+\foreach \x in {-5.75,-2.88,0,2.88,5.75}{\draw[semithick] (\x,0 |- q1.south) -- (\x,0 |- busq);}
+\draw[semithick] (-5.75,0 |- busq) -- (5.75,0 |- busq);
+\draw[arr] (0,0 |- busq) -- (out.north);
+% , , , - dashed frames on the background layer , , , -
+\begin{scope}[on background layer]
+  \draw[fframe] let \p1=(h0.south), \p2=(out.south) in (-8.1,\y1) rectangle (8.1,\y2-0.28cm);
+  \draw[fframe] let \p1=(h1.south), \p2=(c1.south) in (-7.6,\y1) rectangle (7.6,\y2-0.22cm);
+  \draw[fframe] let \p1=(h2.south), \p2=(q1.south) in (-7.6,\y1) rectangle (7.6,\y2-0.34cm);
+\end{scope}
+\end{tikzpicture}

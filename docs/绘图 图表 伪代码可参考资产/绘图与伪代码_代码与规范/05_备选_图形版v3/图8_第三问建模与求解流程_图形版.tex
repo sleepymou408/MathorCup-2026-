@@ -1,0 +1,154 @@
+% =====================================================================
+%  图8  第三问 风格条件生成与约束迁移 · 图形版（v3.1）
+%  16.00 cm 宽 × 11.10 cm 高；四边留白 0.30 cm
+%  几何 1：S02 = 参考点 + 风格椭圆 + 两支正交主轴 + 扰动合成（u*=u_I+hUε）
+%  几何 2：M0 = 源点（在盒 B 内）→（η 刻度）→ 锚点，越界点 Π_B 拉回
+%  修正：u0 移入盒 B 内；S02 几何整体左移放大；补 2000→100 与 1620–1640 两条刻度条
+% =====================================================================
+\documentclass[border=0pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmpalette.tex}
+\input{../mmv3.tex}
+\tikzset{
+  mmZonePri/.style={mmZone, fill=sPri!10},
+  mmDblArr/.style={{Stealth[length=1.6mm,width=1.1mm]}-{Stealth[length=1.6mm,width=1.1mm]},
+                   draw=sQthree!85, line width=0.5pt},
+}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+
+  \useasboundingbox (0,0) rectangle (16.0,11.10);
+
+  % ================= 分区带 =================
+  \fill[mmZoneQ3]  (0.60,6.60) rectangle (13.60,10.05);   % 上泳道 S02（紫）
+  \fill[mmZonePri] (0.60,1.25) rectangle (13.60,6.40);    % 下泳道 M0（琥珀）
+  \fill[mmZoneNeu] (0.60,10.25) rectangle (13.60,10.80);  % 数据条（石板）
+  \fill[mmZoneVal] (13.85,3.90) rectangle (15.70,9.90);   % 核查竖条（橄榄）
+  \fill[mmZoneVal] (0.60,0.30) rectangle (15.70,1.05);    % 落点数字（橄榄）
+
+  % 竖排分区名
+  \node[mmZoneLabel, rotate=90, text=sQthree] at (0.80,8.32) {生成 S02};
+  \node[mmZoneLabel, rotate=90, text=sPri]    at (0.80,3.82) {迁移 M0};
+
+  % ================= 数据条：向量条 231 / 226 / 5 =================
+  \mmvecstrip[fNeu]{12}{0.150}{1.10,10.42}
+  \node[mmLegendTxt, anchor=west] at (3.00,10.56) {\scriptsize 231};
+  \draw[mmArrowV3, draw=sNeu, line width=0.6pt] (3.55,10.56) -- (4.00,10.56);
+  \mmvecstrip[fQthree]{12}{0.150}{4.10,10.42}
+  \node[mmLegendTxt, anchor=west] at (6.00,10.56) {\scriptsize 226};
+  \node[mmLegendTxt, anchor=west] at (6.55,10.56) {\scriptsize $+$};
+  \mmvecstrip[fPri]{3}{0.150}{6.85,10.42}
+  \node[mmLegendTxt, anchor=west] at (7.50,10.56) {\scriptsize 5};
+  \node[mmPillNeu, minimum width=1.05cm, inner xsep=4pt] at (8.60,10.56) {\scriptsize 22 类};
+
+  % ================= 上泳道 S02：几何（左移放大）=================
+  % 风格协方差椭圆
+  \draw[draw=sQthree, line width=0.6pt, dashed, dash pattern=on 2.8pt off 1.6pt]
+    (4.30,8.05) ellipse [x radius=2.12cm, y radius=1.17cm, rotate=20];
+  % 两支正交主轴（PCA 基 U）
+  \draw[mmDblArr] (1.67,7.09) -- (6.93,9.01);
+  \draw[mmDblArr] (4.78,6.73) -- (3.82,9.37);
+  \node[mmCap, text=sQthree, anchor=west] at (7.02,9.04) {$U$};
+
+  % 扰动：u_I → u*，及在两支主轴上的分量（平行四边形 = 投影）
+  \draw[draw=sQthree, line width=0.75pt] (4.30,8.05) -- (6.007,8.671);
+  \draw[draw=sQthree, line width=0.75pt] (4.30,8.05) -- (3.944,9.029);
+  \draw[draw=sQthree!70, line width=0.45pt, dashed, dash pattern=on 1.7pt off 1.3pt]
+    (6.007,8.671) -- (5.65,9.65);
+  \draw[draw=sQthree!70, line width=0.45pt, dashed, dash pattern=on 1.7pt off 1.3pt]
+    (3.944,9.029) -- (5.65,9.65);
+  % 投影足标记
+  \draw[sQthree, line width=0.55pt] (5.93,8.58) -- (6.09,8.76);
+  \draw[sQthree, line width=0.55pt] (3.87,8.95) -- (4.03,9.10);
+  % 合成向量
+  \draw[draw=sQthree, line width=0.9pt, -{Stealth[length=2.2mm,width=1.5mm]}]
+    (4.37,8.15) -- (5.57,9.51);
+  \node[mmEqB, fill=white] at (5.10,9.18) {式(18)};
+
+  \fill[sQthree] (4.30,8.05) circle (0.068);
+  \node[mmCap, anchor=north east, text=sQthree] at (3.60,7.66) {$u_I$ 参考};
+  \fill[sQthree] (5.65,9.65) circle (0.068);
+  \node[mmCap, anchor=south west, text=sQthree] at (5.71,9.69) {$u^{*}$ 新点};
+  \node[mmCap, anchor=west, text=sQthree] at (2.42,8.98) {$\Sigma_s$};
+  \node[mmEqB, anchor=west] at (1.72,6.92) {式(17)};
+
+  % 新点 → 50 维画像（输出向量条）
+  \draw[mmArrowV3, draw=sQthree, line width=0.7pt] (5.95,9.62) -- (8.62,9.62);
+  \node[mmEqB, fill=white, text=sQthree] at (7.28,9.62) {$\mathcal{R},\hat{f}$};
+  \mmvecstrip[fPri]{10}{0.155}{8.78,9.46}
+  \node[mmLegendTxt, anchor=west, text=sPri] at (10.42,9.62) {\scriptsize 50};
+  \node[mmPillPri, anchor=west] at (10.96,9.62) {\scriptsize 画像};
+
+  % 提议配额刻度条：2000 → 100（最左一段高亮）
+  \draw[draw=sQthree!45, line width=0.5pt] (7.70,7.33) -- (11.90,7.33);
+  \foreach \k in {0,...,20}{
+    \draw[draw=sQthree!45, line width=0.45pt] ({7.70+\k*0.21},7.18) -- ({7.70+\k*0.21},7.48);
+  }
+  \draw[draw=sQthree, line width=2.2pt] (7.70,7.33) -- (7.91,7.33);
+  \node[mmCap, text=sQthree, anchor=south] at (7.80,7.52) {$2000\rightarrow100$};
+
+  % ================= 下泳道 M0：几何（u0 在盒 B 内）=================
+  % 盒约束矩形（左下扩到包住 u0）
+  \filldraw[fill=fNeu, draw=sNeu, line width=0.6pt]
+    (1.55,1.90) rectangle (9.60,5.60);
+  \node[mmCap, text=sNeu, anchor=north east] at (9.50,2.02) {盒 $B$};
+
+  % 路径：源点 → 锚点
+  \draw[draw=sPri, line width=0.7pt] (1.90,2.30) -- (12.20,5.20);
+  \node[mmEqB, fill=white] at (4.55,2.88) {式(27)};
+
+  % η 刻度点（4 个实心）
+  \foreach \x/\y in {3.754/2.822, 5.402/3.286, 7.050/3.750, 8.698/4.214}{
+    \draw[draw=sPri, line width=0.45pt] (\x-0.035,\y-0.08) -- (\x+0.035,\y+0.08);
+    \fill[fPri, draw=sPri, line width=0.45pt] (\x,\y) circle (0.055);
+  }
+  % 越界点（空心）→ Π_B 回投影
+  \node[circle, draw=sPri, line width=0.5pt, fill=white, minimum size=0.14cm, inner sep=0pt]
+    (outp) at (10.655,4.765) {};
+  \fill[sPri] (9.60,4.765) circle (0.055);
+  \draw[mmArrowD, draw=sPri] (10.60,4.765) -- (9.64,4.765);
+  \node[mmCap, text=sPri, anchor=south] at (10.12,4.80) {$\Pi_B$};
+
+  % 源点（盒内）与锚点
+  \fill[sNeu] (1.90,2.30) circle (0.085);
+  \node[mmCap, text=sNeu, anchor=north] at (1.90,2.15) {$u_0$};
+  \node[regular polygon, regular polygon sides=3, fill=fQthree, draw=sQthree,
+        line width=0.6pt, minimum size=0.22cm, inner sep=0pt] at (12.20,5.20) {};
+  \node[mmCap, text=sQthree, anchor=west] at (12.32,5.20) {$a$};
+
+  % 最优解 u*（最小改动）
+  \draw[sPri, line width=0.9pt] (7.05,3.75) circle (0.22);
+  \fill[sPri] (7.05,3.75) circle (0.062);
+  \node[mmCap, text=sPri, anchor=north] at (7.05,3.50) {$\arg\min\Delta$};
+  \node[mmEqB, anchor=west] at (7.35,3.64) {式(28)};
+  \node[mmEq, text=sPri] at (8.05,3.94) {$\eta$};
+
+  % 候选数刻度条：1620–1640（盒 B 下方，只标数字）
+  \draw[draw=sPri!45, line width=0.5pt] (2.20,1.56) -- (11.20,1.56);
+  \foreach \k in {0,...,24}{
+    \draw[draw=sPri!45, line width=0.45pt] ({2.20+\k*0.375},1.44) -- ({2.20+\k*0.375},1.68);
+  }
+  \node[mmCap, text=sPri, anchor=west] at (11.32,1.56) {$1620$–$1640$};
+
+  % ================= 右侧核查竖条（橄榄 = 验证）=================
+  \node[font=\scriptsize\bfseries, text=sVal] at (14.78,9.58) {核查};
+  \draw[draw=sVal, line width=0.4pt] (14.05,9.38) -- (15.50,9.38);
+  \node[mmPillVal, minimum width=1.40cm] at (14.78,8.72) {物理域};
+  \node[mmPillVal, minimum width=1.40cm] at (14.78,7.30) {支持度};
+  \node[mmEqB, text=sVal] at (14.78,6.92) {式(26)};
+  \node[mmPillVal, minimum width=1.40cm] at (14.78,5.70) {缺陷};
+  \node[mmEqB, text=sCon] at (14.78,5.32) {式(23) 式(24)};
+
+  % 两泳道汇入核查竖条
+  \draw[mmFlowVal] (13.60,8.50) -- (13.83,8.50);
+  \draw[mmFlowVal] (13.60,4.60) -- (13.83,4.60);
+
+  % ================= 落点：大号数字 =================
+  \node[anchor=west] at (0.85,0.68) {\Large\bfseries\textcolor{sQthree}{2153}};
+  \node[mmLegendTxt, anchor=west] at (2.35,0.66) {\scriptsize 主生成谱};
+  \node[anchor=west] at (6.60,0.68) {\Large\bfseries\textcolor{sPri}{9/9}};
+  \node[mmLegendTxt, anchor=west] at (7.60,0.66) {\scriptsize 源酒通过};
+  \node[anchor=west] at (10.55,0.68) {\Large\bfseries\textcolor{sCon}{$\Delta=0.5229$}};
+  \node[mmLegendTxt, anchor=west] at (14.35,0.66) {\scriptsize 最小改动};
+\end{tikzpicture}
+\end{document}

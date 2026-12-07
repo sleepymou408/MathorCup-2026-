@@ -1,0 +1,37 @@
+% =====================================================================
+%  A4  算法块（algorithm2e + 中文关键字）
+%  方案A 的伪代码口径：一行只做一件事；术语用论文口径；保留公式；
+%                      \tcp* 全块 ≤2 条且只写"不做会出错"的提醒；
+%                      \tcp* 必须写在语句分号之前。
+%  成品 15.74 × ≈8 cm，按原宽插入 Word，不缩放。
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../style/mmstyle.tex}
+\input{../style/mmalgo.tex}
+\setcounter{algocf}{0}          % 让图片自带「算法 1」；第 n 块填 n-1
+\begin{document}
+\begin{minipage}{15.6cm}
+\begin{algorithm}[H]
+\caption{多档客流预测与分组因素筛选}
+\KwIn{训练样本集 $\mathcal{T}$；档位集合 $\mathcal{H}=\{15,30,45,60\}$ min；折数 $K=5$；置换次数 $R=30$}
+\KwOut{各档预测 $\{\hat y_h\}_{h\in\mathcal{H}}$；Top-3 关键因素组 $S$}
+将 $\mathcal{T}$ 按站点分组划为 $K$ 折，使同一站点的样本不跨折\;
+\For{每个档位 $h\in\mathcal{H}$}{
+  以滞后窗 $L=8$ 构造设计阵 $\mathbf{X}_h$，$\mathbf{X}_h\in\mathbb{R}^{n\times128}$\;
+  \For{每折 $k=1,\dots,K$}{
+    在 $\mathcal{T}\setminus\mathcal{T}_k$ 上训练梯度提升树 $\hat f_h^{(k)}$\;
+    记折外预测 $\hat y_{h,i}=\hat f_h^{(k)}(\mathbf{x}_i)$，$i\in\mathcal{T}_k$\tcp*{测试折不参与任何预处理}
+  }
+  按验证样本数加权 MAE 择优，得 $\hat f_h$\;
+}
+按 $\hat y_h=0.35\hat y_h^{R}+0.30\hat y_h^{F}+0.35\hat y_h^{G}$ 融合三路分量，权重折内锁定\;
+\For{每个分组 $G\in\mathcal{G}$}{
+  $\mathrm{PFI}(G)=\dfrac{1}{R}\sum_{r=1}^{R}\Big[L\big(\hat f(\mathbf{X}^{\pi_r(G)})\big)-L\big(\hat f(\mathbf{X})\big)\Big]$\;
+}
+% 注意：\SetKwComment{tcp}{// }{} 的"结束符"为空，此时 \tcp* 自己就会在行尾补一个 ;，
+%      所以写成「…组\tcp*{注释}」，前后都不要再写分号，否则出现「； ；」双分号。
+按 $\mathrm{PFI}$ 降序取前 3 组\tcp*{正的不足 3 组时仍按序输出并附证据标记}
+\KwRet{$\{\hat y_h\}_{h\in\mathcal{H}}$ 与 $S$}
+\end{algorithm}
+\end{minipage}
+\end{document}

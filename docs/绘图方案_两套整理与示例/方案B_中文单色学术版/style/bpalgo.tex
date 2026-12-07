@@ -1,0 +1,53 @@
+% =====================================================================
+%  bpalgo.tex —— 方案B 伪代码版式：algpseudocode + 中文关键字（不依赖浮动体）
+%  来源：整理自「drawing_pseudocode_pack/pseudocode/algorithm_preamble.tex」，
+%        原文用 algorithm + algpseudocode + 英文 Input/Output，此处改为中文关键字。
+%
+%  与方案A（algorithm2e）的分工：
+%    · 方案A 用 algorithm2e 的 vlined（竖线 + 折角）表达嵌套；
+%    · 方案B 用 algpseudocode 的纯缩进 + 显式「结束 对于 / 结束 当 / 否则」，
+%      层级靠关键字重复表达，黑白打印缩到 8 pt 也不糊。
+%
+%  【重要坑】standalone 类与 float 包的 \@endfloatbox 冲突：
+%    \begin{algorithm}[H]（algorithm 包 = float 包）在 article 类下正常，
+%    但编译成独立插图时会报「Extra }, or forgotten \endgroup」，
+%    根因是 standalone 的 \@endfloatbox 与 float 的不兼容（TeX Live 2026 实测）。
+%    所以本文件**不加载 algorithm 包**，改用下面的 bpalgo 环境：
+%    无浮动、无编号冲突，尺寸确定，适合"编译成图片再插进 Word"的用法。
+%    若你的论文是像 article 那样带浮动体的完整文档，也可以直接
+%      \usepackage{algorithm}  然后  \begin{algorithm}[H] ... \end{algorithm}
+% =====================================================================
+\usepackage{algpseudocode}      % 自动载入 algorithmicx，不载入 float
+
+% ---- 结构化关键字汉化（不汉化则打印英文 for / end for）----
+\algrenewcommand\algorithmicend{\textbf{结束}}
+\algrenewcommand\algorithmicdo{\textbf{执行}}
+\algrenewcommand\algorithmicwhile{\textbf{当}}
+\algrenewcommand\algorithmicfor{\textbf{对于}}
+\algrenewcommand\algorithmicforall{\textbf{对每个}}
+\algrenewcommand\algorithmicif{\textbf{若}}
+\algrenewcommand\algorithmicthen{\textbf{则}}
+\algrenewcommand\algorithmicelse{\textbf{否则}}
+\algrenewcommand\algorithmicrepeat{\textbf{重复}}
+\algrenewcommand\algorithmicuntil{\textbf{直到}}
+\algrenewcommand\algorithmicprocedure{\textbf{过程}}
+\algrenewcommand\algorithmicfunction{\textbf{函数}}
+\algrenewcommand\algorithmicrequire{\textbf{输入：}}
+\algrenewcommand\algorithmicensure{\textbf{输出：}}
+\algrenewcommand\algorithmicreturn{\textbf{返回}}
+
+% 注释用 ▷（与算法类文献惯例一致，比 // 更不容易与数学符号混淆）
+\algrenewcommand\algorithmiccomment[1]{\hfill$\triangleright$ #1}
+
+% ---- 无浮动的算法块：算法 N　标题 + 上下细线 ----
+\newcounter{bpalgonum}
+\newenvironment{bpalgo}[1]{%
+  \par\vspace{1pt}%
+  \noindent\refstepcounter{bpalgonum}%
+  {\normalsize\bfseries 算法~\thebpalgonum}\hspace{0.85em}{\normalsize #1}\par
+  \vspace{3pt}\hrule height 0.6pt\vspace{4pt}%
+  \begin{algorithmic}[1]%
+}{%
+  \end{algorithmic}%
+  \vspace{2pt}\hrule height 0.6pt\vspace{1pt}%
+}
