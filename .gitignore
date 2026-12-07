@@ -15,3 +15,6 @@ Thumbs.db
 ~$*
 *.tmp
 *.log
+
+# Isolated Q2 screening outputs and transient source copies
+/outputs/q2/_overnight/
