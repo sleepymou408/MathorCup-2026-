@@ -40,3 +40,4 @@
 |[R2-20 fault_exp09](round2_evidence/R2-20_fault_exp09.zip)|REVERT|auc，0.6926/0.6707/0.6937/0.6657|把 Exp-09 的直接头与已增强的稀疏五风险融合，未得到稳定额外收益。|
 |[R2-21 light](round2_evidence/R2-21_light.zip)|REVERT|auc，0.6339/0.6370/0.6445/0.6308|减小化学与粗类项的影响，仍未修复直接头的完整谱排序下降。|
 |[R2-22 raps0](round2_evidence/R2-22_raps0.zip)|REVERT|mean_set_size，4.5400/4.5400|相同 66/134 划分与中点分数的零惩罚对照；50% 缺失覆盖低于 .90。|
+|[R2-23 raps_mid](round2_evidence/R2-23_raps_mid.zip)|REVERT|mean_set_size，4.8800/4.7013|折内搜索 k 和惩罚、中点分数。集合缩小，但 50% 档覆盖 .892；将在强风格模型上独立复核。|
