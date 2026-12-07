@@ -1,0 +1,17 @@
+# Virtual environments & Python caches
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Raw official attachments (read-only, excluded from git & submission ZIP)
+2026年MathorCup大数据挑战赛-赛道A复赛/
+
+# OS / Editor / Office temp files
+.DS_Store
+Thumbs.db
+~$*
+*.tmp
+*.log
