@@ -39,3 +39,4 @@
 |[R2-19 fault_fusion](round2_evidence/R2-19_fault_fusion.zip)|REVERT|auc，0.6869/0.6754/0.6896/0.6627|在稀疏五风险的 Noisy-OR 上加入轻权化学、七粗类和五连续值直接头，组外拟合融合权重，四端弱于单用稀疏五风险。|
 |[R2-20 fault_exp09](round2_evidence/R2-20_fault_exp09.zip)|REVERT|auc，0.6926/0.6707/0.6937/0.6657|把 Exp-09 的直接头与已增强的稀疏五风险融合，未得到稳定额外收益。|
 |[R2-21 light](round2_evidence/R2-21_light.zip)|REVERT|auc，0.6339/0.6370/0.6445/0.6308|减小化学与粗类项的影响，仍未修复直接头的完整谱排序下降。|
+|[R2-22 raps0](round2_evidence/R2-22_raps0.zip)|REVERT|mean_set_size，4.5400/4.5400|相同 66/134 划分与中点分数的零惩罚对照；50% 缺失覆盖低于 .90。|
