@@ -1,0 +1,232 @@
+﻿field_name_R,chemical_name,cn_name,block,origin_paper,functional_group,unit,threshold_mean,threshold_median,aging,is_summary,is_internal_std,na_count,lod_count,lod_rate,lod_value_log10
+acetaldehyde,Acetaldehyde,乙醛,I_cal_log10,Yeast,Aldehydes,mg/L,50.0,50.0,increase,0,0,0,1,0.004,-1.902829488
+CS2,Carbon disulfide,二硫化碳 (CS2),I_cal_log10,Yeast,Sulfur compounds,ug/L,50.0,50.0,,0,0,0,209,0.836,-2.146291652
+DES,Diethyl sulfide,二乙基硫 (DES),I_cal_log10,Yeast,Sulfur compounds,ug/L,1.2,1.2,,0,0,0,29,0.116,-1.905266906
+DMS,Dimethyl sulfide,二甲基硫 (DMS),I_cal_log10,Malt,Sulfur compounds,ug/L,17.25,19.0,increase,0,0,0,1,0.004,0.0462112
+ethyl_2.methyl_butyrate,Ethyl 2-methylbutyrate,2-甲基丁酸乙酯,I_cal_log10,Others,Esters,mg/L,0.027,0.027,increase,0,0,0,85,0.34,-3.195519811
+ethyl_acetate,Ethyl acetate,乙酸乙酯,I_cal_log10,Yeast,Esters,mg/L,24.0,23.0,decrease,0,0,0,0,0.0,
+ethyl_decanoate,Ethyl decanoate,癸酸乙酯,I_cal_log10,Yeast,Esters,mg/L,1.035,1.035,decrease,0,0,0,1,0.004,-2.975719624
+ethyl_hexanoate,Ethyl hexanoate,己酸乙酯,I_cal_log10,Yeast,Esters,mg/L,0.23,0.225,decrease,0,0,0,1,0.004,-2.476904162
+ethyl_isovalerate,Ethyl 3-methylbutyrate,异戊酸乙酯,I_cal_log10,Others,Esters,mg/L,0.1,0.1,increase,0,0,0,83,0.332,-4.487004489
+ethyl_octanoate,Ethyl octanoate,辛酸乙酯,I_cal_log10,Yeast,Esters,mg/L,0.7,0.75,decrease,0,0,0,0,0.0,
+ethyl_propionate,Ethyl propionate,丙酸乙酯,I_cal_log10,Yeast,Esters,mg/L,10.0,10.0,,0,0,0,10,0.04,-2.44279366
+H2S,Hydrogen sulfide,硫化氢 (H2S),I_cal_log10,Yeast,Sulfur compounds,ug/L,3.5,3.5,,0,0,0,10,0.04,-1.586071886
+isoamyl_alcohol,Isoamyl alcohol,异戊醇,I_cal_log10,Yeast,Higher alcohols & Polyols,mg/L,40.015,45.0,,0,0,0,2,0.008,-0.730837435
+isobutanol,Isobutanol,异丁醇,I_cal_log10,Yeast,Higher alcohols & Polyols,mg/L,80.0,100.0,increase,0,0,0,5,0.02,-1.321117585
+isobutyl_acetate,Isobutyl acetate,乙酸异丁酯,I_cal_log10,Yeast,Esters,mg/L,1.0,1.0,,0,0,0,8,0.032,-3.265600257
+isopentyl_acetate,Isoamyl acetate,乙酸异戊酯,I_cal_log10,Yeast,Esters,mg/L,0.603333333,0.6,decrease,0,0,0,1,0.004,-1.189498652
+MeSH,Methanethiol,甲硫醇 (MeSH),I_cal_log10,Yeast,Sulfur compounds,ug/L,,,,0,0,0,0,0.0,
+octyl_acetate,Octyl acetate,乙酸辛酯,I_cal_log10,Yeast,Esters,mg/L,0.5,0.5,,0,0,0,110,0.44,-3.45500232
+phenethyl_acetate,Phenethyl acetate,乙酸苯乙酯,I_cal_log10,Yeast,Esters,mg/L,1.763333333,1.29,,0,0,0,1,0.004,-2.221667831
+phenethyl_alcohol,Phenethyl alcohol,苯乙醇,I_cal_log10,Yeast,Higher alcohols & Polyols,mg/L,35.01,32.5,,0,0,0,0,0.0,
+X4VG,4-vinylguaiacol,4-乙烯基愈创木酚 (4VG),I_cal_log10,Yeast,Phenols,mg/L,0.206333333,0.2,,0,0,0,168,0.672,-2.013157381
+SO2.mg.L.,Sulfur dioxide,二氧化硫 (SO2),I_cal_log10,Yeast,Sulfur compounds,mg/L,15.33333333,11.0,,0,0,0,1,0.004,-1.0
+acetic_acid.g.L.,Acetic acid,乙酸,I_cal_log10,Wild flora,Organic acids,g/L,0.14025,0.145,,0,0,0,2,0.008,-1.756961951
+ammonia.mg.L.,Ammonia,氨氮,I_cal_log10,Malt,Physicochemical & Matrix,mg/L,2.6,2.6,,0,0,0,6,0.024,-0.853871964
+color.EBC.,Color,色度 (EBC),I_cal_log10,Malt,Physicochemical & Matrix,EBC,,,,0,0,0,0,0.0,
+betaglucan.mg.L.,Betaglucan,β-葡聚糖,I_cal_log10,Malt,Physicochemical & Matrix,mg/L,,,,0,0,0,12,0.048,0.096910013
+lactic_acid.mg.L.,Lactic acid,乳酸,I_cal_log10,Wild flora,Organic acids,mg/L,416.6666667,400.0,,0,0,0,0,0.0,
+glycerol,Glycerol,甘油,I_cal_log10,Yeast,Higher alcohols & Polyols,g/L,4.433333333,2.0,,0,0,0,0,0.0,
+iron,Iron,铁离子,I_cal_log10,Others,Physicochemical & Matrix,mg/L,0.1,0.1,,0,0,0,3,0.012,-2.698970004
+pH,pH,pH 值,I_cal_log10,Others,Physicochemical & Matrix,pH,,,,0,0,0,0,0.0,
+protein.g.L.,Protein,蛋白质,I_cal_log10,Others,Physicochemical & Matrix,g/L,1.023933,0.846,,0,0,0,0,0.0,
+bitterness,Iso-alpha acids,苦度 (IBU),I_cal_log10,Hops,Physicochemical & Matrix,IBU,5.0,5.0,,0,0,0,2,0.008,-1.144178095
+GFS,Sugars,单双糖残糖 (GFS),I_cal_log10,Malt,Physicochemical & Matrix,g/L,2.9,2.9,,0,0,0,6,0.024,-2.602059991
+ethanol..v.v.,Ethanol,乙醇 (ABV),I_cal_log10,Yeast,Physicochemical & Matrix,v/v,1.757256,1.737199,,0,0,0,1,0.004,-1.455931956
+CO2.PSI.,Carbon dioxide,二氧化碳 (CO2),I_cal_log10,Others,Physicochemical & Matrix,PSI,,,,0,0,0,39,0.156,-0.230992129
+unfermentables,Unfermentables,不可发酵糊精,I_cal_log10,Malt,Physicochemical & Matrix,,,,,0,0,0,1,0.004,0.070960916
+kcalperc,Caloric value,热量值 (kcal%),I_sum_log10,Others,Summary,kcal%,,,,1,0,0,0,0.0,
+X1.propanol,1-propanol,正丙醇,III_gcms_log10,Yeast,Higher alcohols & Polyols,,,,,0,0,0,7,0.028,-1.81781854
+X2.3.butanedione,Diacetyl,双乙酰 (丁二酮),II_cal_linear_to_log10,Yeast,Ketones & Lactones,mg/L,0.29925,0.09,increase,0,0,9,0,0.0,-7.530177984021837
+X3.methylbutanal,3-methylbutanal,3-甲基丁醛,II_cal_linear_to_log10,Malt,Aldehydes,A.U.,,,increase,0,0,7,0,0.0,-8.560667306169737
+propylene.glycol,Propylene glycol,Propylene glycol,III_gcms_log10,Others,Other (Others),,,,,0,0,0,72,0.288,-1.81781854
+propyl.acetate,N-propyl acetate,N-propyl acetate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,16,0.064,-1.81781854
+n.pentanol,N-pentanol,N-pentanol,III_gcms_log10,Yeast,Higher alcohols & Polyols,,,,,0,0,0,0,0.0,
+X2.methyl.1.butanol,2-methyl-1-butanol,2-methyl-1-butanol,III_gcms_log10,Yeast,Higher alcohols & Polyols,,,,,0,0,0,0,0.0,
+isopentyl.formate,Isopentyl formate,Isopentyl formate,III_gcms_log10,Yeast,Other (Yeast),,,,,0,0,0,0,0.0,
+ethyl.isobutyrate,Ethyl isobutyrate,异丁酸乙酯,II_cal_linear_to_log10,Yeast,Esters,mg/L,2.6,2.6,,0,0,1,0,0.0,-9.602059991327963
+X3.methyl.2.butenal,3-methyl-2-butenal,3-methyl-2-butenal,III_gcms_log10,Internal standard solution,Other (Internal standard solution),,,,,0,1,0,0,0.0,
+X2.methyltetrahydrofuran.3.one,2-methyltetrahydrofuran-3-one,2-methyltetrahydrofuran-3-one,II_cal_linear_to_log10,Malt,Ketones & Lactones,mg/L,,,,0,0,0,0,0.0,-3.827629163130752
+ethyl.butyrate,Ethyl butyrate,丁酸乙酯,II_cal_linear_to_log10,Yeast,Esters,mg/L,0.45,0.45,,0,0,0,0,0.0,-3.9879625287338194
+butyl.acetate,Butyl acetate,Butyl acetate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,18,0.072,-1.81781854
+methylpyrazine,Methylpyrazine,Methylpyrazine,II_cal_linear_to_log10,Malt,Maillard heterocycles,mg/L,1.0,1.0,,0,0,12,0,0.0,-7.920818753952375
+furfural,Furfural,糠醛,II_cal_linear_to_log10,Malt,Aldehydes,mg/L,60.0,37.5,increase,0,0,1,0,0.0,-7.491470281028714
+ethyl.lactate,Ethyl lactate,乳酸乙酯,III_gcms_log10,Others,Esters,,,,increase,0,0,0,195,0.78,-1.81781854
+X3Z.hexenol,Cis-3-hexenol,Cis-3-hexenol,II_cal_linear_to_log10,Hops,Higher alcohols & Polyols,mg/L,,,,0,0,0,0,0.0,-3.1806512118015324
+n.hexanol,N-hexanol,N-hexanol,II_cal_linear_to_log10,Yeast,Higher alcohols & Polyols,mg/L,,,,0,0,0,0,0.0,-2.53744972621817
+styrene,Styrene,Styrene,II_cal_linear_to_log10,Yeast,Other (Yeast),mg/L,,,,0,0,0,0,0.0,-3.9226048385953005
+X2.furanmethanol,Furfuryl alcohol,Furfuryl alcohol,III_gcms_log10,Others,Higher alcohols & Polyols,,,,increase,0,0,0,3,0.012,-1.81781854
+X3.methyl.2.hexanol,3-methyl-2-hexanol,3-methyl-2-hexanol,III_gcms_log10,Yeast,Higher alcohols & Polyols,,,,,0,0,0,0,0.0,
+X3.furanmethanol,3-furanmethanol,3-furanmethanol,III_gcms_log10,Malt,Maillard heterocycles,,,,,0,0,0,0,0.0,
+X2.acetylfuran,2-acetylfuran,2-acetylfuran,III_gcms_log10,Malt,Maillard heterocycles,,,,,0,0,0,3,0.012,-1.81781854
+X2.6.dimethyl.pyrazine,"2,6-dimethylpyrazine","2,6-dimethylpyrazine",III_gcms_log10,Malt,Maillard heterocycles,A.U.,,,,0,0,0,94,0.376,-1.81781854
+amyl.acetate,Amyl acetate,乙酸戊酯,II_cal_linear_to_log10,Yeast,Esters,mg/L,,,,0,0,27,0,0.0,-9.301029995663981
+ethyl.tiglate,Ethyl tiglate,Ethyl tiglate,III_gcms_log10,Yeast,Other (Yeast),,,,,0,0,0,13,0.052,-1.81781854
+benzaldehyde,Benzaldehyde,苯甲醛,II_cal_linear_to_log10,Yeast,Aldehydes,mg/L,,,increase,0,0,0,0,0.0,-3.8432494965858814
+X5.methylfurfural,5-methylfurfural,5-甲基糠醛,II_cal_linear_to_log10,Malt,Aldehydes,mg/L,,,,0,0,0,0,0.0,-5.259637310505756
+n.heptanol,N-heptanol,N-heptanol,III_gcms_log10,Yeast,Higher alcohols & Polyols,,,,,0,0,0,0,0.0,
+X1.octen.3.ol,1-octen-3-ol,1-octen-3-ol,III_gcms_log10,Yeast,Other (Yeast),,,,,0,0,0,4,0.016,-1.81781854
+X3.methylthio.propanol,Methionol,Methionol,III_gcms_log10,Others,Sulfur compounds,,,,increase,0,0,0,26,0.104,-1.81781854
+isomaltol,Isomaltol,Isomaltol,III_gcms_log10,Malt,Other (Malt),,,,,0,0,0,29,0.116,-1.81781854
+X6.methyl.5.hepten.2.one,Methyl heptenone,Methyl heptenone,III_gcms_log10,Yeast,Ketones & Lactones,,,,,0,0,0,212,0.848,-1.81781854
+X2.pentyl.furan,2-pentyl furan,2-pentyl furan,III_gcms_log10,Malt,Maillard heterocycles,,,,,0,0,0,47,0.188,-1.81781854
+ethyl.hex..3E..enoate,Ethyl 3-hexanoate,Ethyl 3-hexanoate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,0,0.0,
+alpha.phellandrene,α-phellandrene,α-phellandrene,III_gcms_log10,Hops,Other (Hops),A.U.,,,,0,0,0,138,0.552,-1.81781854
+dehydroxy.cis.linalool.oxide,Dehydroxy-cis-linalool oxide,Dehydroxy-cis-linalool oxide,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,106,0.424,-1.81781854
+hexyl.acetate,Hexyl acetate,乙酸己酯,II_cal_linear_to_log10,Yeast,Esters,mg/L,,,,0,0,0,0,0.0,-4.0721217171432675
+isopentyl.butanoate,Isopentyl butanoate,Isopentyl butanoate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,72,0.288,-1.81781854
+X2.ethyl.1.hexanol,2-ethyl-1-hexanol,2-ethyl-1-hexanol,III_gcms_log10,Yeast,Higher alcohols & Polyols,,,,,0,0,0,71,0.284,-1.81781854
+beta.phellandrene,Beta-phellandrene,Beta-phellandrene,III_gcms_log10,Hops,Other (Hops),,,,,0,0,0,108,0.432,-1.81781854
+limonene,Limonene,Limonene,III_gcms_log10,Hops,Ketones & Lactones,,,,,0,0,0,212,0.848,-1.81781854
+eucalyptol,Eucalyptol,Eucalyptol,III_gcms_log10,Hops,Other (Hops),,,,,0,0,0,141,0.564,-1.81781854
+benzyl.alcohol,Benzyl alcohol,Benzyl alcohol,II_cal_linear_to_log10,Hops,Higher alcohols & Polyols,mg/L,,,,0,0,0,0,0.0,-7.846185135655471
+ethyl.hex..2E..enoate,Ethyl 2-hexenoate,Ethyl 2-hexenoate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,57,0.228,-1.81781854
+phenylacetaldehyde,Phenylacetaldehyde,苯乙醛,II_cal_linear_to_log10,Others,Aldehydes,mg/L,,,increase,0,0,1,0,0.0,-6.915423722065669
+X.E..beta.ocimene,E-β-ocimene,E-β-ocimene,II_cal_linear_to_log10,Hops,Hop terpenoids,mg/L,,,,0,0,0,0,0.0,-3.98704473070314
+prenyl.isobutyrate,Prenyl isobutyrate,Prenyl isobutyrate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,3,0.012,-1.81781854
+ethyl.furoate,Ethyl furoate,Ethyl furoate,III_gcms_log10,Malt,Esters,,,,,0,0,0,52,0.208,-1.81781854
+ortho.cresol,O-cresol,O-cresol,III_gcms_log10,Yeast,Other (Yeast),,,,,0,0,0,2,0.008,-1.81781854
+ethyl.5.methylhexanoate,Ethyl 5-methylhexanoate,Ethyl 5-methylhexanoate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,2,0.008,-1.81781854
+X2.acetylpyrrole,2-acetylpyrrole,2-acetylpyrrole,III_gcms_log10,Malt,Maillard heterocycles,A.U.,,,,0,0,0,3,0.012,-1.81781854
+isoamyl.lactate,Isoamyl lactate,Isoamyl lactate,III_gcms_log10,Wild flora,Esters,,,,,0,0,0,19,0.076,-1.81781854
+n.octanol,N-octanol,N-octanol,III_gcms_log10,Yeast,Higher alcohols & Polyols,,,,,0,0,0,0,0.0,
+cis.linalool.oxide,Cis-linalool oxide,Cis-linalool oxide,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,120,0.48,-1.81781854
+meta.cymenene,Meta-cymenene,Meta-cymenene,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,194,0.776,-1.81781854
+terpinolene,Terpinolene,Terpinolene,III_gcms_log10,Spices,Hop terpenoids,,,,,0,0,0,0,0.0,
+linalool,Linalool,芳樟醇,II_cal_linear_to_log10,Hops,Hop terpenoids,mg/L,0.027285,0.0045,decrease,0,0,0,0,0.0,-2.1811424628660796
+nonan.2.ol,2-nonanol,2-nonanol,III_gcms_log10,Hops,Higher alcohols & Polyols,,,,,0,0,0,0,0.0,
+n.nonanal,N-nonanal,N-nonanal,III_gcms_log10,Yeast,Aldehydes,,,,,0,0,0,100,0.4,-1.81781854
+X2.methyl.benzofuran,2-methyl-benzofuran,2-methyl-benzofuran,III_gcms_log10,Malt,Maillard heterocycles,,,,,0,0,0,25,0.1,-1.81781854
+heptyl.acetate,Heptyl acetate,Heptyl acetate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,52,0.208,-1.81781854
+X4.methyl.1.pentanol,4-methyl-1-pentanol,4-methyl-1-pentanol,III_gcms_log10,Yeast,Higher alcohols & Polyols,,,,,0,0,0,4,0.016,-1.81781854
+neo.allo.ocimene,Neo-allo-ocimene,Neo-allo-ocimene,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,63,0.252,-1.81781854
+x.methyl.1.octanol,X-methyl-1-octanol,X-methyl-1-octanol,III_gcms_log10,Yeast,Higher alcohols & Polyols,,,,,0,0,0,21,0.084,-1.81781854
+trans.dihydro.beta.terpineol,Trans-dihydro-β-terpineol,Trans-dihydro-β-terpineol,III_gcms_log10,Spices,Hop terpenoids,,,,,0,0,0,84,0.336,-1.81781854
+cis.beta.terpineol,Cis-β-terpineol,Cis-β-terpineol,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,160,0.64,-1.81781854
+y.methyl.1.octanol,Y-methyl-1-octanol,Y-methyl-1-octanol,III_gcms_log10,Yeast,Higher alcohols & Polyols,,,,,0,0,0,152,0.608,-1.81781854
+camphor,Camphor,Camphor,III_gcms_log10,Spices,Other (Spices),,,,,0,0,0,44,0.176,-1.81781854
+isobutyl.hexanoate,Isobutyl hexanoate,Isobutyl hexanoate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,6,0.024,-1.81781854
+nerol.oxide,Nerol oxide,Nerol oxide,III_gcms_log10,Hops,Other (Hops),,,,,0,0,0,11,0.044,-1.81781854
+X.E..2.nonenal,E-2-nonenal,反式-2-壬烯醛,II_cal_linear_to_log10,Others,Aldehydes,mg/L,,,increase,0,0,0,0,0.0,-4.512861624522814
+cis.dihydro.beta.terpineol,Cis-dihydro-β-terpineol,Cis-dihydro-β-terpineol,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,203,0.812,-1.81781854
+X4.ethyl.phenol,4-ethyl-phenol,4-ethyl-phenol,III_gcms_log10,Wild flora,Phenols,A.U.,,,,0,0,0,10,0.04,-1.81781854
+isoborneol,Isoborneol,Isoborneol,III_gcms_log10,Others,Hop terpenoids,,,,,0,0,0,0,0.0,
+ethyl.benzoate,Ethyl benzoate,Ethyl benzoate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,0,0.0,
+n.nonanol,N-nonanol,N-nonanol,III_gcms_log10,Yeast,Higher alcohols & Polyols,,,,,0,0,0,7,0.028,-1.81781854
+terpinen.4.ol,Terpinen-4-ol,Terpinen-4-ol,III_gcms_log10,Spices,Hop terpenoids,,,,,0,0,0,4,0.016,-1.81781854
+diethyl.succinate,Diethyl succinate,丁二酸二乙酯,II_cal_linear_to_log10,Yeast,Esters,mg/L,,,,0,0,0,0,0.0,-3.16777027508444
+vinyl.caprylate,Vinyl caprylate,Vinyl caprylate,III_gcms_log10,Yeast,Other (Yeast),,,,,0,0,0,6,0.024,-1.81781854
+X1.alpha.terpineol,Alpha-terpineol,α-松油醇,II_cal_linear_to_log10,Hops,Hop terpenoids,mg/L,1.5,1.5,,0,0,0,0,0.0,-2.022089254115354
+ethyl..E..linalool,Ethyl linalool,Ethyl linalool,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,1,0.004,-1.81781854
+ethyl.nicotinate,Ethyl nicotinate,烟酸乙酯,II_cal_linear_to_log10,Others,Esters,mg/L,6.0,6.0,increase,0,0,2,0,0.0,-6.920818753952375
+citronellol,Citronellol,香茅醇,II_cal_linear_to_log10,Hops,Ketones & Lactones,mg/L,0.0245,0.0245,,0,0,0,0,0.0,-2.48229736888492
+nerol,Nerol,Nerol,III_gcms_log10,Hops,Other (Hops),,,,,0,0,0,6,0.024,-1.81781854
+hydroxy.methyl.furfural,5-hydroxymethylfurfural,5-hydroxymethylfurfural,III_gcms_log10,Malt,Aldehydes,,,,,0,0,0,1,0.004,-1.81781854
+E.ocimenone,Ocimenone,Ocimenone,III_gcms_log10,Hops,Ketones & Lactones,,,,,0,0,0,2,0.008,-1.81781854
+cumin.aldehyde,Cumin aldehyde,Cumin aldehyde,III_gcms_log10,Spices,Aldehydes,,,,,0,0,0,5,0.02,-1.81781854
+ethyl.phenylacetate,Ethyl phenylacetate,苯乙酸乙酯,III_gcms_log10,Yeast,Esters,,,,,0,0,0,1,0.004,-1.81781854
+isopentyl.hexanoate,Isopentyl hexanoate,Isopentyl hexanoate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,31,0.124,-1.81781854
+geraniol,Geraniol,香叶醇,II_cal_linear_to_log10,Hops,Hop terpenoids,mg/L,0.0315,0.023,decrease,0,0,0,0,0.0,-5.501689446210399
+beta.cyclohomocitral,β-cyclohomocitral,β-cyclohomocitral,III_gcms_log10,Hops,Other (Hops),,,,,0,0,0,5,0.02,-1.81781854
+E.cinnamaldehyde,Cinnamaldehyde,Cinnamaldehyde,III_gcms_log10,Spices,Aldehydes,,,,,0,0,0,45,0.18,-1.81781854
+n.decanol,N-decanol,N-decanol,III_gcms_log10,Yeast,Higher alcohols & Polyols,,,,,0,0,0,6,0.024,-1.81781854
+neryl.formate,Neryl formate,Neryl formate,III_gcms_log10,Hops,Other (Hops),,,,,0,0,0,49,0.196,-1.81781854
+X4.ethyl.guaiacol,4-ethyl-guaiacol,4-ethyl-guaiacol,III_gcms_log10,Wild flora,Phenols,A.U.,,,,0,0,0,3,0.012,-1.81781854
+X2.undecanone,2-undecanone,2-undecanone,III_gcms_log10,Hops,Ketones & Lactones,A.U.,,,,0,0,0,60,0.24,-1.81781854
+trans.dihydro.alpha.terpinyl.acetate,Trans-dihydro-α-terpinyl acetate,Trans-dihydro-α-terpinyl acetate,III_gcms_log10,Hops,Esters,,,,,0,0,0,0,0.0,
+terpinen.4.ol.acetate,Terpinen-4-ol acetate,Terpinen-4-ol acetate,III_gcms_log10,Hops,Esters,,,,,0,0,0,25,0.1,-1.81781854
+X2.undecanol,2-undecanol,2-undecanol,III_gcms_log10,Hops,Higher alcohols & Polyols,,,,,0,0,0,21,0.084,-1.81781854
+delta.terpinyl.acetate,Terpiryl acetate,Terpiryl acetate,III_gcms_log10,Hops,Esters,,,,,0,0,0,6,0.024,-1.81781854
+X.E.E..2.4.decadienal,"E,E-2,4-decadienal","E,E-2,4-decadienal",II_cal_linear_to_log10,Others,Aldehydes,mg/L,,,,0,0,0,0,0.0,-7.698970004336019
+methyl.geranate,Methyl geranate,Methyl geranate,III_gcms_log10,Hops,Other (Hops),,,,,0,0,0,9,0.036,-1.81781854
+car.3.en.2.one,Car-3-en-2-one,Car-3-en-2-one,III_gcms_log10,Hops,Ketones & Lactones,,,,,0,0,0,9,0.036,-1.81781854
+dimethoxy..E..citral,Dimethoxy-E-citral,Dimethoxy-E-citral,III_gcms_log10,Hops,Other (Hops),,,,,0,0,0,65,0.26,-1.81781854
+X2.butyloctanoate,2-butyl octanoate,2-butyl octanoate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,35,0.14,-1.81781854
+X4.methoxysalicylaldehyde,4-methoxysalicylaldehyde,4-methoxysalicylaldehyde,III_gcms_log10,Spices,Aldehydes,,,,,0,0,0,11,0.044,-1.81781854
+ethyl.hydrocinnamate,Ethyl hydrocinnamate,Ethyl hydrocinnamate,III_gcms_log10,Spices,Other (Spices),,,,,0,0,0,3,0.012,-1.81781854
+eugenol,Eugenol,丁香酚,II_cal_linear_to_log10,Spices,Phenols,mg/L,,,,0,0,0,0,0.0,-4.714442690992226
+gamma.nonalactone,Gamma-nonalactone,γ-壬内酯,II_cal_linear_to_log10,Yeast,Ketones & Lactones,mg/L,,,increase,0,0,0,0,0.0,-3.939908707047298
+methyl.para.anisate,Methyl para-anisate,Methyl para-anisate,III_gcms_log10,Spices,Other (Spices),,,,,0,0,0,22,0.088,-1.81781854
+X.E..beta.damascenone,E-β-damascenone,β-大马士酮,II_cal_linear_to_log10,Hops,Ketones & Lactones,mg/L,,,increase,0,0,0,0,0.0,-2.661222784820237
+ethyl..9..decenoate,Ethyl 9-decenoate,Ethyl 9-decenoate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,5,0.02,-1.81781854
+vanillin,Vanillin,Vanillin,III_gcms_log10,Others,Other (Others),,,,,0,0,0,22,0.088,-1.81781854
+geosmin,Geosmin,Geosmin,III_gcms_log10,Wild flora,Other (Wild flora),,,,,0,0,0,137,0.548,-1.81781854
+dodecanal,Dodecanal,Dodecanal,III_gcms_log10,Spices,Other (Spices),,,,,0,0,0,17,0.068,-1.81781854
+X4.8.alpha.epoxy.caryophyllane,"4,8-α-epoxy-caryophyllane","4,8-α-epoxy-caryophyllane",III_gcms_log10,Hops,Other (Hops),,,,,0,0,0,68,0.272,-1.81781854
+E.caryophyllene,Caryophyllene,反式石竹烯,II_cal_linear_to_log10,Hops,Hop terpenoids,mg/L,0.28,0.23,,0,0,0,0,0.0,-5.086186147616283
+X.E..alpha.ionone,E-α-ionone,E-α-ionone,III_gcms_log10,Hops,Ketones & Lactones,,,,,0,0,0,6,0.024,-1.81781854
+perillyl.acetate,Perillyl acetate,Perillyl acetate,III_gcms_log10,Spices,Esters,,,,,0,0,0,1,0.004,-1.81781854
+beta.humulene,β-humulene,β-humulene,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,178,0.712,-1.81781854
+X2.phenyl.ethyl.butyrate,2-phenyl ethyl butyrate,2-phenyl ethyl butyrate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,7,0.028,-1.81781854
+X.Z..beta.farnesene,Z-β-farnesene,Z-β-farnesene,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,16,0.064,-1.81781854
+pentyl.octanoate,Pentyl octanoate,Pentyl octanoate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,25,0.1,-1.81781854
+X.E..beta.farnesene,E-β-farnesene,E-β-farnesene,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,78,0.312,-1.81781854
+X2.methylbutyl.octanoate,2-methylbutyl octanoate,2-methylbutyl octanoate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,14,0.056,-1.81781854
+alpha.humulene,Alpha-humulene,α-葎草烯,II_cal_linear_to_log10,Hops,Hop terpenoids,mg/L,0.625,0.625,,0,0,0,0,0.0,-3.3566815807399504
+neryl.propanoate,Neryl propanoate,Neryl propanoate,III_gcms_log10,Hops,Esters,,,,,0,0,0,6,0.024,-1.81781854
+X9.epi..E..caryophyllene,9-epi-E-caryophyllene,9-epi-E-caryophyllene,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,10,0.04,-1.81781854
+ethyl..E..cinnamate,Ethyl cinnamate,Ethyl cinnamate,III_gcms_log10,Others,Other (Others),,,,,0,0,0,6,0.024,-1.81781854
+linalool.isovalerate,Linalool isovalerate,Linalool isovalerate,III_gcms_log10,Hops,Esters,,,,,0,0,0,35,0.14,-1.81781854
+alpha.terpinyl.isobutanoate,α-terpinyl isobutanoate,α-terpinyl isobutanoate,III_gcms_log10,Hops,Esters,,,,,0,0,0,8,0.032,-1.81781854
+n.dodecanol,N-dodecanol,N-dodecanol,III_gcms_log10,Yeast,Higher alcohols & Polyols,,,,,0,0,0,7,0.028,-1.81781854
+germacrene.D,Germacrene D,Germacrene D,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,20,0.08,-1.81781854
+X.E..beta.ionone,E-β-ionone,E-β-ionone,III_gcms_log10,Hops,Ketones & Lactones,,,,,0,0,0,0,0.0,
+valencene,Valencene,Valencene,III_gcms_log10,Spices,Other (Spices),,,,,0,0,0,170,0.68,-1.81781854
+neryl.isobutanoate,Neryl isobutanoate,Neryl isobutanoate,III_gcms_log10,Hops,Esters,,,,,0,0,0,20,0.08,-1.81781854
+E.methyl.isoeugenol,Methyl isoeugenol,Methyl isoeugenol,III_gcms_log10,Spices,Phenols,,,,,0,0,0,96,0.384,-1.81781854
+X.Z..dihydro.apofarnesal,Z-dihydro-apofarnesal,Z-dihydro-apofarnesal,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,60,0.24,-1.81781854
+butylated.hydroxytoluene,Butylated hydroxytoluene,Butylated hydroxytoluene,III_gcms_log10,Others,Other (Others),,,,,0,0,0,91,0.364,-1.81781854
+X.E..dihydro.apofarnesal,E-dihydro-apofarnesal,E-dihydro-apofarnesal,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,100,0.4,-1.81781854
+Z.nerolidol,Z-nerolidol,顺式橙花叔醇,II_cal_linear_to_log10,Hops,Hop terpenoids,mg/L,25.0,25.0,,0,0,0,0,0.0,-3.950396324494458
+X.E..ortho.methoxy.cinnamaldehyde,E-ortho-methoxy cinnamaldehyde,E-ortho-methoxy cinnamaldehyde,III_gcms_log10,Spices,Aldehydes,,,,,0,0,0,69,0.276,-1.81781854
+alpha.calacorene,α-calacorene,α-calacorene,III_gcms_log10,Hops,Other (Hops),,,,,0,0,0,2,0.008,-1.81781854
+E.nerolidol,E-nerolidol,E-nerolidol,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,8,0.032,-1.81781854
+dihydroisocaryophyllene.epoxide,Tobacarol,Tobacarol,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,6,0.024,-1.81781854
+caryophyllene.alcohol,Caryophyllene alcohol,Caryophyllene alcohol,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,4,0.016,-1.81781854
+neryl.isovalerate,Neryl isovalerate,Neryl isovalerate,III_gcms_log10,Hops,Esters,,,,,0,0,0,17,0.068,-1.81781854
+spathulenol,Spathulenol,Spathulenol,III_gcms_log10,Spices,Other (Spices),,,,,0,0,0,75,0.3,-1.81781854
+caryophyllene.oxide,Caryophyllene oxide,Caryophyllene oxide,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,52,0.208,-1.81781854
+humulene.epoxide.II,Humulene epoxide II,Humulene epoxide II,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,18,0.072,-1.81781854
+alloaromadendrene.epoxide,Allo-aromadendrene epoxide,Allo-aromadendrene epoxide,III_gcms_log10,Hops,Other (Hops),,,,,0,0,0,18,0.072,-1.81781854
+X1.10.di.epi.cubenol,Epicubenol,Epicubenol,III_gcms_log10,Hops,Other (Hops),,,,,0,0,0,11,0.044,-1.81781854
+isopropyl.laurate,Isopropyl laurate,Isopropyl laurate,III_gcms_log10,Yeast,Other (Yeast),,,,,0,0,0,2,0.008,-1.81781854
+caryophylla.4.12..8.13..dien.5.alpha.ol,"Caryophylla-4,8-dien-5-ol","Caryophylla-4,8-dien-5-ol",III_gcms_log10,Hops,Other (Hops),,,,,0,0,0,62,0.248,-1.81781854
+gamma.eudesmol,Gamma-eudesmol,Gamma-eudesmol,III_gcms_log10,Spices,Sulfur compounds,,,,,0,0,0,128,0.512,-1.81781854
+alpha.muurolol,α-muurolol,α-muurolol,III_gcms_log10,Hops,Other (Hops),A.U.,,,,0,0,0,43,0.172,-1.81781854
+X1.2.dihydro.8.hydroxy..2E..linalool,"1,2-dihydro-8-hydroxy-2E-linalool","1,2-dihydro-8-hydroxy-2E-linalool",III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,72,0.288,-1.81781854
+tau.cadinol,Tau-cadinol,Tau-cadinol,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,21,0.084,-1.81781854
+selin.11.en.4.alpha.ol,Kongol,Kongol,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,123,0.492,-1.81781854
+alpha.eudesmol,α-eudesmol,α-eudesmol,III_gcms_log10,Spices,Sulfur compounds,,,,,0,0,0,86,0.344,-1.81781854
+X14.hydroxy.9.epi..E..caryophyllene,14-hydroxy-9-epi-(E)-caryophyllene,14-hydroxy-9-epi-(E)-caryophyllene,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,26,0.104,-1.81781854
+tau.muurolol,Tau-muurolol,Tau-muurolol,III_gcms_log10,Hops,Other (Hops),,,,,0,0,0,54,0.216,-1.81781854
+n.tetradecanol,N-tetradecanol,N-tetradecanol,III_gcms_log10,Yeast,Higher alcohols & Polyols,,,,,0,0,0,37,0.148,-1.81781854
+foeniculin,Eoeniculin,Eoeniculin,III_gcms_log10,Spices,Other (Spices),,,,,0,0,0,152,0.608,-1.81781854
+cadalene,Cadalene,Cadalene,III_gcms_log10,Hops,Other (Hops),,,,,0,0,0,6,0.024,-1.81781854
+X2.3.dihydro.farnesol,"2,3-dihydro-farnesol","2,3-dihydro-farnesol",III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,13,0.052,-1.81781854
+X2E.6Z.farnesal,"E,Z-farnesal","E,Z-farnesal",III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,81,0.324,-1.81781854
+caryophyllene.acetate,Caryophyllene acetate,Caryophyllene acetate,III_gcms_log10,Hops,Esters,,,,,0,0,0,110,0.44,-1.81781854
+X14.hydroxy.alpha.humulene,14-hydroxy-α-humulene,14-hydroxy-α-humulene,III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,79,0.316,-1.81781854
+X2Z.6E.farnesal,"Z,E-farnesal","Z,E-farnesal",III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,98,0.392,-1.81781854
+X2Z.6Z.farnesol,"Z,Z-farnesol","Z,Z-farnesol",III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,88,0.352,-1.81781854
+X2Z.6E.farnesol,"Z,E-farnesol","Z,E-farnesol",III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,36,0.144,-1.81781854
+ambroxide,Ambroxide,Ambroxide,III_gcms_log10,Spices,Other (Spices),,,,,0,0,0,16,0.064,-1.81781854
+benzyl.benzoate,Benzyl benzoate,Benzyl benzoate,III_gcms_log10,Others,Esters,,,,,0,0,0,14,0.056,-1.81781854
+X2E.6E.methyl.farnesoate,"2E,6E-methyl farnesoate","2E,6E-methyl farnesoate",III_gcms_log10,Hops,Esters,,,,,0,0,0,79,0.316,-1.81781854
+ethyl.tetradecanoate,Ethyl tetradecanoate,Ethyl tetradecanoate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,15,0.06,-1.81781854
+X2.ethylhexylsalicylate,2-ethylhexyl acrylate,2-ethylhexyl acrylate,III_gcms_log10,Others,Other (Others),,,,,0,0,0,79,0.316,-1.81781854
+isopropyl.tetradecanoate,Isopropyl tetradecanoate,Isopropyl tetradecanoate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,26,0.104,-1.81781854
+ethyl.pentadecanoate,Ethyl pentadecanoate,Ethyl pentadecanoate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,38,0.152,-1.81781854
+methyl.hexadecanoate,Methyl hexadecanoate,Methyl hexadecanoate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,24,0.096,-1.81781854
+Z.Z.geranyl.linalool,"Z,Z-geranyl linalool","Z,Z-geranyl linalool",III_gcms_log10,Hops,Hop terpenoids,,,,,0,0,0,30,0.12,-1.81781854
+ethyl.hexadecanoate,Ethyl hexadecanoate,Ethyl hexadecanoate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,54,0.216,-1.81781854
+manool.oxide,Manool oxide,Manool oxide,III_gcms_log10,Spices,Other (Spices),,,,,0,0,0,6,0.024,-1.81781854
+X13.epi.manool.oxide,13-epi manool oxide,13-epi manool oxide,III_gcms_log10,Spices,Other (Spices),,,,,0,0,0,39,0.156,-1.81781854
+isopropyl.hexadecanoate,Isopropyl hexadecanoate,Isopropyl hexadecanoate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,142,0.568,-1.81781854
+manool,Manool,Manool,III_gcms_log10,Spices,Other (Spices),,,,,0,0,0,11,0.044,-1.81781854
+ethyl.octadecanoate,Ethyl octadecanoate,Ethyl octadecanoate,III_gcms_log10,Yeast,Esters,,,,,0,0,0,22,0.088,-1.81781854
+ethyl.pentanoate,Ethyl pentanoate,戊酸乙酯,II_cal_linear_to_log10,Yeast,Esters,,,,,0,0,0,0,0.0,-2.6655007106346993
+X2.ethyl.3.methylpyrazine,2-ethyl-3-methylpyrazine,2-ethyl-3-methylpyrazine,II_cal_linear_to_log10,Malt,Maillard heterocycles,A.U.,,,,0,0,0,0,0.0,-4.657577319177793
+esters_sum,Total ester compounds,总酯 OAV (汇总),I_sum_log10,Summary,Summary,,,,,1,0,0,0,0.0,
+aroma_hops_sum,Total hop aroma compounds,酒花香气 OAV (汇总),I_sum_log10,Summary,Summary,,,,,1,0,13,0,0.0,
+acids_sum,Total acids,总酸 OAV (汇总),I_sum_log10,Summary,Summary,,,,,1,0,0,0,0.0,
+sulfur_sum,Total sulfur compounds,硫化物 OAV (汇总),I_sum_log10,Summary,Summary,,,,,1,0,0,0,0.0,

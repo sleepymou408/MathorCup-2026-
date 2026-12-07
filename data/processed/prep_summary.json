@@ -1,0 +1,350 @@
+{
+  "n_samples": 250,
+  "n_low_no": 8,
+  "n_chem_total": 231,
+  "n_internal_std_flagged": 1,
+  "n_block2_log10_aligned": 33,
+  "n_oav_compounds": 43,
+  "n_panel_sensory": 50,
+  "n_forum_sensory_valid": 183,
+  "forum_dropped_all_na": [
+    "palate_acetaldehyde",
+    "palate_acetate",
+    "palate_dentist"
+  ],
+  "remaining_na_in_chem": 73,
+  "block2_skew_median_before": 6.577348577230717,
+  "block2_skew_median_after": -0.07415539425158421,
+  "block2_transform_details": {
+    "X2.3.butanedione": {
+      "orig_min": 5.9e-08,
+      "orig_max": 121.7310182,
+      "orig_skew": 6.577348577230717,
+      "log10_min": -7.229147988357856,
+      "log10_max": 2.0854012546202068,
+      "log10_skew": -1.8640547491617123,
+      "zero_count": 0,
+      "na_count": 9
+    },
+    "X3.methylbutanal": {
+      "orig_min": 5.5e-09,
+      "orig_max": 127.059107,
+      "orig_skew": 11.67336510158811,
+      "log10_min": -8.259637310505756,
+      "log10_max": 2.1040057986906078,
+      "log10_skew": -2.1812581007185456,
+      "zero_count": 0,
+      "na_count": 7
+    },
+    "ethyl.isobutyrate": {
+      "orig_min": 5e-10,
+      "orig_max": 0.885719554,
+      "orig_skew": 2.5112793499803727,
+      "log10_min": -9.301029995663981,
+      "log10_max": -0.05270376731208811,
+      "log10_skew": -2.5471727980090195,
+      "zero_count": 0,
+      "na_count": 1
+    },
+    "X2.methyltetrahydrofuran.3.one": {
+      "orig_min": 0.000297441,
+      "orig_max": 12596.43287,
+      "orig_skew": 15.81009753607837,
+      "log10_min": -3.526599167466771,
+      "log10_max": 4.100247576529623,
+      "log10_skew": 2.1953890700458447,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "ethyl.butyrate": {
+      "orig_min": 0.000205621,
+      "orig_max": 1.883683746,
+      "orig_skew": 5.857535884461063,
+      "log10_min": -3.686932533069838,
+      "log10_max": 0.27500799033788587,
+      "log10_skew": -1.2339948565755607,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "methylpyrazine": {
+      "orig_min": 2.4e-08,
+      "orig_max": 0.896099334,
+      "orig_skew": 9.74055415850595,
+      "log10_min": -7.619788758288394,
+      "log10_max": -0.047643845452944505,
+      "log10_skew": -0.35918483235118503,
+      "zero_count": 0,
+      "na_count": 12
+    },
+    "furfural": {
+      "orig_min": 6.45e-08,
+      "orig_max": 1.818860513,
+      "orig_skew": 8.652053527445936,
+      "log10_min": -7.1904402853647325,
+      "log10_max": 0.2597993946340199,
+      "log10_skew": -1.53468470098498,
+      "zero_count": 0,
+      "na_count": 1
+    },
+    "X3Z.hexenol": {
+      "orig_min": 0.001319407,
+      "orig_max": 3.423350433,
+      "orig_skew": 7.707893979873763,
+      "log10_min": -2.879621216137551,
+      "log10_max": 0.5344513581879357,
+      "log10_skew": 1.2332370827405446,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "n.hexanol": {
+      "orig_min": 0.005802034,
+      "orig_max": 7.804921899,
+      "orig_skew": 6.279081014334115,
+      "log10_min": -2.236419730554189,
+      "log10_max": 0.8923685615940754,
+      "log10_skew": -0.47873826170998257,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "styrene": {
+      "orig_min": 0.000239015,
+      "orig_max": 2.931368836,
+      "orig_skew": 7.068140960232578,
+      "log10_min": -3.6215748429313193,
+      "log10_max": 0.46707046646356654,
+      "log10_skew": -0.7371949202374106,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "amyl.acetate": {
+      "orig_min": 1e-09,
+      "orig_max": 0.074072754,
+      "orig_skew": 2.282197882720882,
+      "log10_min": -9.0,
+      "log10_max": -1.1303415081259323,
+      "log10_skew": -1.4623702867381478,
+      "zero_count": 0,
+      "na_count": 27
+    },
+    "benzaldehyde": {
+      "orig_min": 0.000286933,
+      "orig_max": 0.487929493,
+      "orig_skew": 5.797199251458229,
+      "log10_min": -3.5422195009219,
+      "log10_max": -0.3116429300737631,
+      "log10_skew": 0.6738299464990539,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "X5.methylfurfural": {
+      "orig_min": 1.1e-05,
+      "orig_max": 0.039860957,
+      "orig_skew": 8.905930151295587,
+      "log10_min": -4.958607314841775,
+      "log10_max": -1.3994522787707557,
+      "log10_skew": 0.164944203869952,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "hexyl.acetate": {
+      "orig_min": 0.000169398,
+      "orig_max": 10.80822273,
+      "orig_skew": 11.217745138691189,
+      "log10_min": -3.7710917214792863,
+      "log10_max": 1.0337542858116484,
+      "log10_skew": -0.08723183049504846,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "benzyl.alcohol": {
+      "orig_min": 2.85e-08,
+      "orig_max": 0.335620269,
+      "orig_skew": 5.01829854063995,
+      "log10_min": -7.54515513999149,
+      "log10_max": -0.47415181885335317,
+      "log10_skew": -1.1404832011011778,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "phenylacetaldehyde": {
+      "orig_min": 2.43e-07,
+      "orig_max": 0.36299261,
+      "orig_skew": 5.579500530390619,
+      "log10_min": -6.614393726401688,
+      "log10_max": -0.44010221647598324,
+      "log10_skew": -2.473878619466798,
+      "zero_count": 0,
+      "na_count": 1
+    },
+    "X.E..beta.ocimene": {
+      "orig_min": 0.000206056,
+      "orig_max": 1.518681466,
+      "orig_skew": 8.699673813205822,
+      "log10_min": -3.6860147350391586,
+      "log10_max": 0.18146669284553424,
+      "log10_skew": 0.34855278692452835,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "linalool": {
+      "orig_min": 0.013179154,
+      "orig_max": 32.48474769,
+      "orig_skew": 3.739486717232003,
+      "log10_min": -1.8801124672020986,
+      "log10_max": 1.511679497936349,
+      "log10_skew": 0.5500720792279779,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "X.E..2.nonenal": {
+      "orig_min": 6.14e-05,
+      "orig_max": 14.9100917,
+      "orig_skew": 9.840962157897378,
+      "log10_min": -4.211831628858833,
+      "log10_max": 1.1734803144577917,
+      "log10_skew": 0.6171522071841202,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "diethyl.succinate": {
+      "orig_min": 0.001359126,
+      "orig_max": 1.279587673,
+      "orig_skew": 1.9517994451718113,
+      "log10_min": -2.866740279420459,
+      "log10_max": 0.10707004762505377,
+      "log10_skew": -0.2934512633727636,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "X1.alpha.terpineol": {
+      "orig_min": 0.019008189,
+      "orig_max": 10.78934238,
+      "orig_skew": 5.0687438062582695,
+      "log10_min": -1.7210592584513729,
+      "log10_max": 1.0329949748552163,
+      "log10_skew": -0.03315910386919146,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "ethyl.nicotinate": {
+      "orig_min": 2.4e-07,
+      "orig_max": 0.305614725,
+      "orig_skew": 2.6574106068815655,
+      "log10_min": -6.619788758288394,
+      "log10_max": -0.5148257245983657,
+      "log10_skew": -1.5509644544579813,
+      "zero_count": 0,
+      "na_count": 2
+    },
+    "citronellol": {
+      "orig_min": 0.006587682,
+      "orig_max": 11.74178698,
+      "orig_skew": 5.669365979154428,
+      "log10_min": -2.181267373220939,
+      "log10_max": 1.0697341971241077,
+      "log10_skew": -0.07415539425158421,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "geraniol": {
+      "orig_min": 6.3e-06,
+      "orig_max": 2.225405554,
+      "orig_skew": 2.3296548615290944,
+      "log10_min": -5.200659450546418,
+      "log10_max": 0.3474091675931482,
+      "log10_skew": -1.6424380185386613,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "X.E.E..2.4.decadienal": {
+      "orig_min": 4e-08,
+      "orig_max": 0.164755801,
+      "orig_skew": 6.293429354484571,
+      "log10_min": -7.3979400086720375,
+      "log10_max": -0.783159285092457,
+      "log10_skew": -0.6647264094259842,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "eugenol": {
+      "orig_min": 3.86e-05,
+      "orig_max": 3.567575906,
+      "orig_skew": 8.57366148873554,
+      "log10_min": -4.413412695328245,
+      "log10_max": 0.552373222208897,
+      "log10_skew": 1.8726570818246642,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "gamma.nonalactone": {
+      "orig_min": 0.000229679,
+      "orig_max": 7256.135876,
+      "orig_skew": 10.289410221532748,
+      "log10_min": -3.6388787113833168,
+      "log10_max": 3.860705406582981,
+      "log10_skew": 1.3862487649624078,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "X.E..beta.damascenone": {
+      "orig_min": 0.004363221,
+      "orig_max": 5991.012523,
+      "orig_skew": 15.792964965554061,
+      "log10_min": -2.3601927891562564,
+      "log10_max": 3.7775002273960925,
+      "log10_skew": 1.2577034272651229,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "E.caryophyllene": {
+      "orig_min": 1.64e-05,
+      "orig_max": 40.92665991,
+      "orig_skew": 13.325005236982095,
+      "log10_min": -4.785156151952302,
+      "log10_max": 1.6120063026260505,
+      "log10_skew": 1.8609912531607882,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "alpha.humulene": {
+      "orig_min": 0.000879728,
+      "orig_max": 6.0622472,
+      "orig_skew": 9.29501969895284,
+      "log10_min": -3.055651585075969,
+      "log10_max": 0.7826336416005639,
+      "log10_skew": 1.2310615248723338,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "Z.nerolidol": {
+      "orig_min": 0.000224199,
+      "orig_max": 2.743348644,
+      "orig_skew": 6.503123824558944,
+      "log10_min": -3.6493663288304767,
+      "log10_max": 0.43828100430287203,
+      "log10_skew": 1.174528438524422,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "ethyl.pentanoate": {
+      "orig_min": 0.004320453,
+      "orig_max": 1.678874433,
+      "orig_skew": 9.236253906741295,
+      "log10_min": -2.364470714970718,
+      "log10_max": 0.22501821543853326,
+      "log10_skew": 1.2079795207396795,
+      "zero_count": 0,
+      "na_count": 0
+    },
+    "X2.ethyl.3.methylpyrazine": {
+      "orig_min": 4.4e-05,
+      "orig_max": 1.138483735,
+      "orig_skew": 6.039655508573456,
+      "log10_min": -4.356547323513813,
+      "log10_max": 0.056326830427484376,
+      "log10_skew": 0.5844698394412855,
+      "zero_count": 0,
+      "na_count": 0
+    }
+  }
+}

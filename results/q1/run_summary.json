@@ -1,0 +1,75 @@
+{
+  "run_id": "q1_v1_run001",
+  "seeds": [
+    42,
+    101,
+    202,
+    303,
+    404
+  ],
+  "n_perm": 10000,
+  "matched_style_weights": {
+    "Amber": 1,
+    "Blond": 2,
+    "Pils/Lager": 3,
+    "Wheat": 2
+  },
+  "n_sig_fdr05_fc2": 70,
+  "stage1_sensitivity": {
+    "pure_chem_matching": {
+      "spearman_rho_delta": 0.903,
+      "top20_overlap": 16,
+      "n_fdr05": 70
+    },
+    "pale_all_to_Blond": {
+      "spearman_rho_delta": 0.9541,
+      "top20_overlap": 16,
+      "n_fdr05": 80
+    },
+    "pale_all_to_PilsLager": {
+      "spearman_rho_delta": 0.9787,
+      "top20_overlap": 17,
+      "n_fdr05": 83
+    },
+    "direct_Blond_31": {
+      "spearman_rho_delta": 0.8845,
+      "top20_overlap": 14,
+      "n_fdr05": 76
+    },
+    "direct_PilsLager_11": {
+      "spearman_rho_delta": 0.846,
+      "top20_overlap": 13,
+      "n_fdr05": 63
+    },
+    "direct_AllFull_242": {
+      "spearman_rho_delta": 0.9046,
+      "top20_overlap": 16,
+      "n_fdr05": 83
+    },
+    "drop_2_low_alc_6no_only": {
+      "spearman_rho_delta": 0.9296,
+      "top20_overlap": 16,
+      "n_fdr05": 65
+    },
+    "alt_LOD_minus_0.5": {
+      "spearman_rho_delta": 0.9996,
+      "top20_overlap": 20,
+      "n_fdr05": 71
+    }
+  },
+  "external_official_shap_spearman_rho": 0.34755296949470044,
+  "stage3_opt_meta": {
+    "lambda_cost": 0.004,
+    "utility_convex_RidgePLS": 0.15141882402325055,
+    "utility_independent_LGBM": 0.06769334471009716,
+    "utility_independent_XGB": 0.08347632646560672,
+    "mahalanobis_ctrl_before": 72.59116672074546,
+    "mahalanobis_ctrl_after": 69.26561933240546,
+    "mahalanobis_all_after": 15.068992019305934,
+    "mahalanobis_all_limit": 19.67513757268249,
+    "l1_intervention_sd": 11.000337691405939,
+    "l2_intervention_sd": 4.05242451782195,
+    "multi_start_obj_spread": 4.440455086962558e-10,
+    "max_constraint_violation": 0.0
+  }
+}

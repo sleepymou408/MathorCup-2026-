@@ -1,0 +1,11 @@
+{
+  "entries": [
+    {
+      "path": ".",
+      "include_only": [
+        "mathmodel-modeling-skill",
+        "math-modeling-paper-writing-skill"
+      ]
+    }
+  ]
+}

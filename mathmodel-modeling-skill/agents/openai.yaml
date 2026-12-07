@@ -1,0 +1,4 @@
+interface:
+  display_name: "数学建模与求解"
+  short_description: "按M0–M5逐阶段建模、求解与检验，交接成果并根据用户验收反馈修改"
+  default_prompt: "使用 $mathmodel-modeling-skill，根据题目和附件开展建模，从M0开始，每阶段提交成果后等待我的验收，根据反馈修改，通过后再进入下一阶段。"

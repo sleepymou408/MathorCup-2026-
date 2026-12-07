@@ -1,0 +1,362 @@
+{
+  "body": [
+    {
+      "feat1": "protein.g.L.",
+      "cn1": "蛋白质",
+      "feat2": "ethanol..v.v.",
+      "cn2": "乙醇 (ABV)",
+      "mean_abs_interaction": 0.006604478210210801
+    },
+    {
+      "feat1": "ethanol..v.v.",
+      "cn1": "乙醇 (ABV)",
+      "feat2": "propylene.glycol",
+      "cn2": "Propylene glycol",
+      "mean_abs_interaction": 0.005300554171204567
+    },
+    {
+      "feat1": "color.EBC.",
+      "cn1": "色度 (EBC)",
+      "feat2": "linalool",
+      "cn2": "芳樟醇",
+      "mean_abs_interaction": 0.004989228829741478
+    },
+    {
+      "feat1": "MeSH",
+      "cn1": "甲硫醇 (MeSH)",
+      "feat2": "kcalperc",
+      "cn2": "热量值 (kcal%)",
+      "mean_abs_interaction": 0.0048440336287021634
+    },
+    {
+      "feat1": "ethanol..v.v.",
+      "cn1": "乙醇 (ABV)",
+      "feat2": "kcalperc",
+      "cn2": "热量值 (kcal%)",
+      "mean_abs_interaction": 0.004581330478191376
+    },
+    {
+      "feat1": "DMS",
+      "cn1": "二甲基硫 (DMS)",
+      "feat2": "ethanol..v.v.",
+      "cn2": "乙醇 (ABV)",
+      "mean_abs_interaction": 0.004305717140436173
+    },
+    {
+      "feat1": "isobutanol",
+      "cn1": "异丁醇",
+      "feat2": "ethanol..v.v.",
+      "cn2": "乙醇 (ABV)",
+      "mean_abs_interaction": 0.003993108451366425
+    },
+    {
+      "feat1": "ethanol..v.v.",
+      "cn1": "乙醇 (ABV)",
+      "feat2": "esters_sum",
+      "cn2": "总酯 OAV (汇总)",
+      "mean_abs_interaction": 0.003943940982222557
+    },
+    {
+      "feat1": "color.EBC.",
+      "cn1": "色度 (EBC)",
+      "feat2": "ethanol..v.v.",
+      "cn2": "乙醇 (ABV)",
+      "mean_abs_interaction": 0.0036358987390995028
+    },
+    {
+      "feat1": "phenethyl_alcohol",
+      "cn1": "苯乙醇",
+      "feat2": "ethanol..v.v.",
+      "cn2": "乙醇 (ABV)",
+      "mean_abs_interaction": 0.003471118301153183
+    }
+  ],
+  "aftertaste": [
+    {
+      "feat1": "ethyl_isovalerate",
+      "cn1": "异戊酸乙酯",
+      "feat2": "bitterness",
+      "cn2": "苦度 (IBU)",
+      "mean_abs_interaction": 0.006733238279819489
+    },
+    {
+      "feat1": "ethyl_isovalerate",
+      "cn1": "异戊酸乙酯",
+      "feat2": "ethyl_octanoate",
+      "cn2": "辛酸乙酯",
+      "mean_abs_interaction": 0.006057014882564544
+    },
+    {
+      "feat1": "bitterness",
+      "cn1": "苦度 (IBU)",
+      "feat2": "eugenol",
+      "cn2": "丁香酚",
+      "mean_abs_interaction": 0.005512721359729767
+    },
+    {
+      "feat1": "glycerol",
+      "cn1": "甘油",
+      "feat2": "styrene",
+      "cn2": "Styrene",
+      "mean_abs_interaction": 0.005062415033578873
+    },
+    {
+      "feat1": "ethyl_decanoate",
+      "cn1": "癸酸乙酯",
+      "feat2": "color.EBC.",
+      "cn2": "色度 (EBC)",
+      "mean_abs_interaction": 0.004978460192680359
+    },
+    {
+      "feat1": "ethyl_isovalerate",
+      "cn1": "异戊酸乙酯",
+      "feat2": "ethanol..v.v.",
+      "cn2": "乙醇 (ABV)",
+      "mean_abs_interaction": 0.004699199855327606
+    },
+    {
+      "feat1": "ethyl_decanoate",
+      "cn1": "癸酸乙酯",
+      "feat2": "ethyl_isovalerate",
+      "cn2": "异戊酸乙酯",
+      "mean_abs_interaction": 0.004463028907775879
+    },
+    {
+      "feat1": "ethyl_isovalerate",
+      "cn1": "异戊酸乙酯",
+      "feat2": "glycerol",
+      "cn2": "甘油",
+      "mean_abs_interaction": 0.004280628472566605
+    },
+    {
+      "feat1": "ethyl_acetate",
+      "cn1": "乙酸乙酯",
+      "feat2": "bitterness",
+      "cn2": "苦度 (IBU)",
+      "mean_abs_interaction": 0.0038717647790908814
+    },
+    {
+      "feat1": "bitterness",
+      "cn1": "苦度 (IBU)",
+      "feat2": "isopentyl.butanoate",
+      "cn2": "Isopentyl butanoate",
+      "mean_abs_interaction": 0.003781072199344635
+    }
+  ],
+  "overall": [
+    {
+      "feat1": "pH",
+      "cn1": "pH 值",
+      "feat2": "X.E..2.nonenal",
+      "cn2": "反式-2-壬烯醛",
+      "mean_abs_interaction": 0.00410692772269249
+    },
+    {
+      "feat1": "ethyl_acetate",
+      "cn1": "乙酸乙酯",
+      "feat2": "unfermentables",
+      "cn2": "不可发酵糊精",
+      "mean_abs_interaction": 0.003668846696615219
+    },
+    {
+      "feat1": "ethyl_octanoate",
+      "cn1": "辛酸乙酯",
+      "feat2": "ethyl.isobutyrate",
+      "cn2": "异丁酸乙酯",
+      "mean_abs_interaction": 0.0031059728860855103
+    },
+    {
+      "feat1": "SO2.mg.L.",
+      "cn1": "二氧化硫 (SO2)",
+      "feat2": "X2E.6E.methyl.farnesoate",
+      "cn2": "2E,6E-methyl farnesoate",
+      "mean_abs_interaction": 0.0029139331951737405
+    },
+    {
+      "feat1": "ethyl_acetate",
+      "cn1": "乙酸乙酯",
+      "feat2": "ethyl.isobutyrate",
+      "cn2": "异丁酸乙酯",
+      "mean_abs_interaction": 0.002792547821998596
+    },
+    {
+      "feat1": "dehydroxy.cis.linalool.oxide",
+      "cn1": "Dehydroxy-cis-linalool oxide",
+      "feat2": "geraniol",
+      "cn2": "香叶醇",
+      "mean_abs_interaction": 0.0025885072350502014
+    },
+    {
+      "feat1": "unfermentables",
+      "cn1": "不可发酵糊精",
+      "feat2": "nonan.2.ol",
+      "cn2": "2-nonanol",
+      "mean_abs_interaction": 0.0022136201858520507
+    },
+    {
+      "feat1": "isoborneol",
+      "cn1": "Isoborneol",
+      "feat2": "geraniol",
+      "cn2": "香叶醇",
+      "mean_abs_interaction": 0.0021905505061149597
+    },
+    {
+      "feat1": "cis.linalool.oxide",
+      "cn1": "Cis-linalool oxide",
+      "feat2": "methyl.para.anisate",
+      "cn2": "Methyl para-anisate",
+      "mean_abs_interaction": 0.0021889722943305968
+    },
+    {
+      "feat1": "acetaldehyde",
+      "cn1": "乙醛",
+      "feat2": "n.heptanol",
+      "cn2": "N-heptanol",
+      "mean_abs_interaction": 0.001958631902933121
+    }
+  ],
+  "taste_apple": [
+    {
+      "feat1": "color.EBC.",
+      "cn1": "色度 (EBC)",
+      "feat2": "butyl.acetate",
+      "cn2": "Butyl acetate",
+      "mean_abs_interaction": 0.006288928635418415
+    },
+    {
+      "feat1": "prenyl.isobutyrate",
+      "cn1": "Prenyl isobutyrate",
+      "feat2": "terpinolene",
+      "cn2": "Terpinolene",
+      "mean_abs_interaction": 0.006224383115768433
+    },
+    {
+      "feat1": "color.EBC.",
+      "cn1": "色度 (EBC)",
+      "feat2": "lactic_acid.mg.L.",
+      "cn2": "乳酸",
+      "mean_abs_interaction": 0.003591217301785946
+    },
+    {
+      "feat1": "H2S",
+      "cn1": "硫化氢 (H2S)",
+      "feat2": "pH",
+      "cn2": "pH 值",
+      "mean_abs_interaction": 0.00277222016453743
+    },
+    {
+      "feat1": "ethyl.nicotinate",
+      "cn1": "烟酸乙酯",
+      "feat2": "ethyl.phenylacetate",
+      "cn2": "苯乙酸乙酯",
+      "mean_abs_interaction": 0.0026625890731811525
+    },
+    {
+      "feat1": "neryl.formate",
+      "cn1": "Neryl formate",
+      "feat2": "X4.8.alpha.epoxy.caryophyllane",
+      "cn2": "4,8-α-epoxy-caryophyllane",
+      "mean_abs_interaction": 0.0024888027906417847
+    },
+    {
+      "feat1": "pH",
+      "cn1": "pH 值",
+      "feat2": "ethyl.furoate",
+      "cn2": "Ethyl furoate",
+      "mean_abs_interaction": 0.002441204324364662
+    },
+    {
+      "feat1": "color.EBC.",
+      "cn1": "色度 (EBC)",
+      "feat2": "pH",
+      "cn2": "pH 值",
+      "mean_abs_interaction": 0.0023365415930747986
+    },
+    {
+      "feat1": "pH",
+      "cn1": "pH 值",
+      "feat2": "isoborneol",
+      "cn2": "Isoborneol",
+      "mean_abs_interaction": 0.00206587815284729
+    },
+    {
+      "feat1": "butyl.acetate",
+      "cn1": "Butyl acetate",
+      "feat2": "eugenol",
+      "cn2": "丁香酚",
+      "mean_abs_interaction": 0.0018563221693038941
+    }
+  ],
+  "aroma_apple": [
+    {
+      "feat1": "prenyl.isobutyrate",
+      "cn1": "Prenyl isobutyrate",
+      "feat2": "terpinolene",
+      "cn2": "Terpinolene",
+      "mean_abs_interaction": 0.005066288948059082
+    },
+    {
+      "feat1": "color.EBC.",
+      "cn1": "色度 (EBC)",
+      "feat2": "acids_sum",
+      "cn2": "总酸 OAV (汇总)",
+      "mean_abs_interaction": 0.0049912787079811095
+    },
+    {
+      "feat1": "color.EBC.",
+      "cn1": "色度 (EBC)",
+      "feat2": "lactic_acid.mg.L.",
+      "cn2": "乳酸",
+      "mean_abs_interaction": 0.004899894177913666
+    },
+    {
+      "feat1": "color.EBC.",
+      "cn1": "色度 (EBC)",
+      "feat2": "ethyl.furoate",
+      "cn2": "Ethyl furoate",
+      "mean_abs_interaction": 0.004357031941413879
+    },
+    {
+      "feat1": "color.EBC.",
+      "cn1": "色度 (EBC)",
+      "feat2": "pH",
+      "cn2": "pH 值",
+      "mean_abs_interaction": 0.004105697352439165
+    },
+    {
+      "feat1": "color.EBC.",
+      "cn1": "色度 (EBC)",
+      "feat2": "butyl.acetate",
+      "cn2": "Butyl acetate",
+      "mean_abs_interaction": 0.00405935200303793
+    },
+    {
+      "feat1": "X.E..beta.ocimene",
+      "cn1": "E-β-ocimene",
+      "feat2": "acids_sum",
+      "cn2": "总酸 OAV (汇总)",
+      "mean_abs_interaction": 0.003880163252353668
+    },
+    {
+      "feat1": "pH",
+      "cn1": "pH 值",
+      "feat2": "sulfur_sum",
+      "cn2": "硫化物 OAV (汇总)",
+      "mean_abs_interaction": 0.003202042520046234
+    },
+    {
+      "feat1": "color.EBC.",
+      "cn1": "色度 (EBC)",
+      "feat2": "prenyl.isobutyrate",
+      "cn2": "Prenyl isobutyrate",
+      "mean_abs_interaction": 0.0027723408192396166
+    },
+    {
+      "feat1": "X2.methyl.1.butanol",
+      "cn1": "2-methyl-1-butanol",
+      "feat2": "ethyl.phenylacetate",
+      "cn2": "苯乙酸乙酯",
+      "mean_abs_interaction": 0.0025381240844726564
+    }
+  ]
+}
