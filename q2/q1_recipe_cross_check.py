@@ -106,10 +106,14 @@ def evaluate_counterfactual_profiles(
             }
             for r in MISSING_RATES
         }
+        triage_or = GeneralizedNoisyOR(l2=0.05).fit(
+            np.vstack([bundle.inner_oof_by_rate[r]["p_def5_base"] for r in (0.0, 0.5)]),
+            y_oof_u,
+        )
         oof_tri = {
             r: {
                 "y_true": ds.y_defect_union[tr],
-                "p_oof": noisy_or.predict_proba(bundle.inner_oof_by_rate[r]["p_def5"]),
+                "p_oof": triage_or.predict_proba(bundle.inner_oof_by_rate[r]["p_def5_base"]),
             }
             for r in MISSING_RATES
         }
@@ -124,7 +128,7 @@ def evaluate_counterfactual_profiles(
         itv = cp_reg.predict_intervals(out["y_sens"], out["var_imp"], 0.0)
         s_def = np.maximum(itv["scale"][:, DEF5_IDX], 0.15)
         eb_out = eb_model.predict_exceedance(out["p_fine"], out["y_sens"][:, DEF5_IDX], s_def)
-        tri = triage.predict_triage(p_u, 0.0)
+        tri = triage.predict_triage(triage_or.predict_proba(out["p_def5_base"]), 0.0)
 
         key_dims = ["A_esters_all", "F_esters_all", "body", "aftertaste", "overall"]
         delta_sens = {

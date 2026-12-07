@@ -739,7 +739,7 @@ def fit_fold_pipeline(
                 ).fit(X_in_aug, y_fine_tr[itr][src_in])
                 sens_in_a = SensoryMultiOutputEngine(
                     use_rank_experts=build_inner_oof and use_copula_prior,
-                rank_width=rank_width, n_chem=len(chem_cols),
+                    rank_width=rank_width, n_chem=len(chem_cols),
                     random_state=seed + 100 + infold_i,
                     fixed_ridge_alpha=sens_in_c.best_alpha_ * n_copies * 1.25,
                     krr_alpha=1.2 * n_copies,
@@ -803,6 +803,7 @@ def fit_fold_pipeline(
             for r, b in inner_oof_by_rate.items():
                 updates[r][iv] = model.transform(b["p_def5"][iv], b["y_sens_pred_raw"][iv][:, def5_idx])
         for r, b in inner_oof_by_rate.items():
+            b["p_def5_base"] = b["p_def5"]
             b["p_def5"] = updates[r]
 
     # 3. Fit Modality 3 Rubric Corrector strictly on unique 200-sample inner OOF (0% view -> zero duplicate GCV bias)
@@ -836,7 +837,7 @@ def fit_fold_pipeline(
 
     sensory_clean = SensoryMultiOutputEngine(
         use_rank_experts=build_inner_oof and use_copula_prior,
-                rank_width=rank_width, n_chem=len(chem_cols), random_state=seed
+        rank_width=rank_width, n_chem=len(chem_cols), random_state=seed
     ).fit(X_clean_tr, Y_sens_tr)
 
     style_aug = None
@@ -855,7 +856,7 @@ def fit_fold_pipeline(
 
         sensory_aug = SensoryMultiOutputEngine(
             use_rank_experts=build_inner_oof and use_copula_prior,
-                rank_width=rank_width, n_chem=len(chem_cols),
+            rank_width=rank_width, n_chem=len(chem_cols),
             random_state=seed + 200,
             fixed_ridge_alpha=sensory_clean.best_alpha_ * n_copies * 1.25,
             krr_alpha=1.2 * n_copies,
@@ -932,6 +933,7 @@ def predict_fold_bundle(
 
     def5_idx = [SENS_50.index(c) for c in DEFECT_5_SENSORY]
     p_def5 = bundle.defect_models.predict_proba(X_feat, Y_sens_def_hat=y_sens[:, def5_idx])
+    p_def5_base = p_def5
     if bundle.risk_calibration is not None:
         p_def5 = bundle.risk_calibration.transform(p_def5, y_sens_raw[:, def5_idx])
     return {
@@ -940,6 +942,7 @@ def predict_fold_bundle(
         "y_sens_raw": y_sens_raw,
         "y_sens": y_sens,
         "p_def5": p_def5,
+        "p_def5_base": p_def5_base,
         "var_imp": var_imp,
         "miss_rate": miss_rate,
     }

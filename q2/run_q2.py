@@ -364,6 +364,12 @@ def run_experiments(
 
                 # 3. Mask-Conditional Locally Weighted OOF-Conformal + APS + Mondrian Triage (Full only)
                 if mode == "Full":
+                    # Keep the validated operational triage score separate from the
+                    # recalibrated probability reported for ranking and attribution.
+                    triage_or = GeneralizedNoisyOR(l2=0.05).fit(
+                        np.vstack([bundle.inner_oof_by_rate[r]["p_def5_base"] for r in (0.0, 0.5)]),
+                        y_oof_union,
+                    )
                     n_tr = len(tr)
                     sample_ids = np.arange(n_tr, dtype=int)
                     oof_reg = {}
@@ -383,7 +389,7 @@ def run_experiments(
                         }
                         oof_triage[r] = {
                             "y_true": ds.y_defect_union[tr],
-                            "p_oof": noisy_or.predict_proba(b["p_def5"]),
+                            "p_oof": triage_or.predict_proba(b["p_def5_base"]),
                         }
                     cp_reg = MaskConditionalConformalRegressor(mode="local", use_intensity=True, seed=fold_seed).fit(
                         oof_reg, bundle.W_sens, alpha=CONFORMAL_ALPHA, core_idx=CORE_40_IDX
@@ -430,7 +436,8 @@ def run_experiments(
                     if mode == "Full" and cp_reg is not None and aps_cls is not None and triage_cls is not None and eb_model is not None:
                         cp_eval = cp_reg.evaluate(Y_sens_all[te], out["y_sens"], out["var_imp"], r, CORE_40_IDX)
                         aps_eval = aps_cls.evaluate(y_fine_idx_all[te], out["p_fine"], r)
-                        tri_eval = triage_cls.evaluate(ds.y_defect_union[te], p_union, r)
+                        p_triage = triage_or.predict_proba(out["p_def5_base"])
+                        tri_eval = triage_cls.evaluate(ds.y_defect_union[te], p_triage, r)
                         conformal_records.append(
                             {
                                 "split_id": split_id,
@@ -511,7 +518,7 @@ def run_experiments(
                         # Capture strictly out-of-sample Demo Cases in Rep-0 at missing_rate = 0.5, mrep = 0
                         if int(sp["repeat"]) == 0 and abs(r - 0.5) < 1e-9 and mrep == 0:
                             aps_sets = aps_cls.predict_sets(out["p_fine"], r, randomized=False)
-                            tri_pred = triage_cls.predict_triage(p_union, r)
+                            tri_pred = triage_cls.predict_triage(p_triage, r)
                             attr = noisy_or.attribute_contributions(out["p_def5"])
                             te_beers = ds.beer_ids[te]
                             for row_i, bid in enumerate(te_beers):
