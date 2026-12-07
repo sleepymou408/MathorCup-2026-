@@ -30,3 +30,4 @@
 |[R2-10 exp09](round2_evidence/R2-10_exp09.zip)|REVERT|auc，0.6595/0.6504/0.6662/0.6468|按第一轮直接头的原始特征和 0.5 固定权重复跑。Full 完整谱 AUC 略降，70% 增益有限，分流不采用。|
 |[R2-11 compact](round2_evidence/R2-11_compact.zip)|REVERT|auc，0.6262/0.6369/0.6372/0.6369|仅使用五项概率、连续值及排序特征的 OOF 融合虽提高部分 PR-AUC，四端 ROC-AUC 均弱于基准。|
 |[R2-12 markers](round2_evidence/R2-12_markers.zip)|REVERT|auc，0.6374/0.6313/0.6358/0.6163|加入物理标记和粗类后，两种模型的端点排序回落，融合分流漏检增加。|
+|[R2-13 chem](round2_evidence/R2-13_chem.zip)|REVERT|auc，0.6266/0.6221/0.6270/0.6055|增加 231 维降权谱的微小样本直接头在两端均未超过五缺陷组合。|
