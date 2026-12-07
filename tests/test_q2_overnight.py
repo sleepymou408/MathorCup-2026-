@@ -43,6 +43,12 @@ class Q2OvernightTests(unittest.TestCase):
         np.testing.assert_allclose(weights.sum(1), 1, atol=1e-8)
         self.assertTrue((weights >= 0).all())
         self.assertEqual(weights.argmax(1).tolist(), [0, 3])
+        six = np.concatenate([preds, y[:, :, None] + rng.normal(size=(100, 2, 2))], axis=2)
+        six[:, 1, 5] = y[:, 1]
+        wide = _fit_sensory_weights(six, y)
+        self.assertEqual(wide.shape, (2, 6))
+        np.testing.assert_allclose(wide.sum(1), 1, atol=1e-8)
+        self.assertTrue((wide >= 0).all())
 
     def test_new_scale_preserves_legacy_interface_and_noncore_scale(self):
         rng = np.random.default_rng(10)

@@ -241,7 +241,7 @@ def architecture(demo):
     arrow((5.80,ys[0]-.45),(5.80,ys[1]+.56))
     arrow((5.80,ys[1]-.56),(5.80,ys[2]+.45))
     outs = ["①  APS 风格预测集","②  感官强度校准边际区间\n     Core-40 联合预测带",
-            "③  统一 / 分风格缺陷风险\n     与 OAV 溯源","④  Mondrian 绿 / 黄 / 红三色分流\n     黄灯 Top-3 补测推荐"]
+            "③  再校准并集 / EB 风险\n     五缺陷归因与 OAV 溯源","④  基础风险 Mondrian 三色分流\n     黄灯 Top-3 补测推荐"]
     yo = [3.52,2.56,1.60,.64]
     # Collect the multitask heads and sensory correction before branching.
     for y in ys[1:]:

@@ -61,3 +61,14 @@ Mathorcup26_2/
 # 4. （合稿联动）问题一交付 outputs/q1/q1_counterfactual_recipes.csv 后一键跨模型校验
 .\.venv\Scripts\python.exe -m q2.q1_recipe_cross_check
 ```
+
+
+## 夜间优化分支的复现与验收
+
+本地分支 `q2/overnight-opt` 的完整消融与结果在 [晨间实验日志](outputs/q2/overnight_experiment_log.md)。[四档全量对照](outputs/q2/overnight_full_comparison.csv) 分开列出原版、仅修正协议和最终模型。[快筛证据包](outputs/q2/overnight_ablation_evidence.zip) 包含逐折记录、候选源代码补丁和 SHA-256 清单。论文正文保留旧版数值。
+
+- 外折评测先生成整表 MCAR 掩码，再选取测试行。LOD 地板只按当前拟合折识别，遮挡的输入不产生可见地板标记。
+- Full 和 A3 的感官模型对 Core-40 采用折内交叉拟合的逐目标凸权重。评分卡仍在凸融合之后工作。A1 保留原有无内层 OOF 的消融含义，B0 保持单模态。
+- 风险报告和三色分流分别校准。`p_union_noisy_or` 使用再校准的五项概率，字段 `per_defect_attribution` 为该并集的归因。三色标签使用原基础风险头的分数，经独立的 Mondrian 阈值判定。单凭展示的并集概率不能还原三色标签。
+- Core-40 边际区间同时使用插补不确定度和预测强度估计尺度。联合带单独校准，并覆盖各自的边际区间。OOF 经验覆盖不构成对未来批次的理论保证。
+- `python -m q2.inspect_beer57` 复算 Rep-0 中该酒的真实留出预测、4VG 残差尺度、风格阈值与尾概率。运行时使用上文项目虚拟环境。

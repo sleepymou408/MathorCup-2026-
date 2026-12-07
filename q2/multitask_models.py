@@ -1,18 +1,11 @@
-"""
-Multi-Task Low-Variance Engine & Modality-3 Rubric Structural Gating for TriModal-BrewGuard Lite.
+"""Fold-trained multitask models for TriModal-BrewGuard Lite.
 
-Key engineering designs:
-1. Missingness-Routed Clean + Augmented Dual-Regime Training:
-   - Clean backbone trained strictly on the 200 unique outer training beers (zero duplicate-row GCV bias,
-     preserving sharp 0% missingness accuracy).
-   - Missingness-augmented backbone trained on multi-rate Copula-imputed views (30%/60%) with
-     sample-count-scaled L2 regularization for extreme stability at 50%-70% missingness.
-   - Smooth sample-wise routing by observed missing fraction m_i so Full dominates at ALL rates 0%-70%.
-2. Task 1: Hierarchical Style Classifier (7 coarse -> 22 fine + temperature scaling).
-3. Task 2: Low-Variance 50-dim Sensory Ensemble (RidgeCV + RBF-KRR + low-subsampling ExtraTrees + 5D PCA Latent)
-   + Modality 3: 3.xlsx 6->24 Parent-Child Gating & 6-Semantic-Block Closed-Form OOF Ridge Correction.
-4. Task 3: High-SNR 5-Defect Single-Risk Estimators using fold-internal continuous-target feature screening
-   + ElasticNet/L2 Logistic + ExtraTrees + multi-task continuous sensory score calibration.
+Both the clean and masked-view ensembles are trained on the outer training beers.
+The style head can use standardized chemistry and imputed normal scores. For
+Core-40, held-out training predictions select a convex mixture of ridge, RBF,
+tree, latent, dual-space ridge and cosine-kernel predictions. The other sensory
+targets retain the original four-member mixture. The rubric operates on these
+predictions, and five separately recalibrated probabilities feed Noisy-OR.
 """
 from __future__ import annotations
 
