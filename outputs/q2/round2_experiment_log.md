@@ -22,3 +22,4 @@
 |[R2-02 block44](round2_evidence/R2-02_block44.zip)|KEEP|core40_r2_mean，0.2753/0.2588/0.2751/0.2408|六个评分块使用独立的树分裂。两种图先验的端点均改善，与 SVR 做联合对照。|
 |[R2-03 poly44](round2_evidence/R2-03_poly44.zip)|KEEP|core40_r2_mean，0.2731/0.2557/0.2727/0.2366|二次核岭的独立改进可重复于 A3，继续验证它与 SVR、分组树是否互补。|
 |[R2-04 all50](round2_evidence/R2-04_all50.zip)|KEEP|core40_r2_mean，0.2586/0.2447/0.2582/0.2296|Core-40 保持不变，Full-50 R² 四端均增加。组合单独保护原运行分流的六项 faults 输入。|
+|[R2-05 ratios](round2_evidence/R2-05_ratios.zip)|REVERT|core40_r2_mean，0.2603/0.2465/0.2619/0.2305|全头加入八项折内理化耦合后感官略好，但 A3 的 70% Top-1 回落，收益低于 44 项专家。|
