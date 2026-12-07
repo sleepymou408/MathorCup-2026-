@@ -35,3 +35,4 @@
 |[R2-15 fault_svc](round2_evidence/R2-15_fault_svc.zip)|REVERT|auc，0.6848/0.6605/0.6820/0.6488|每个啤酒只抽一份增强视图供 SVC 内部概率校准。排序改进弱于稀疏缺陷专家。|
 |[R2-16 fault_svr](round2_evidence/R2-16_fault_svr.zip)|REVERT|auc，0.6680/0.6469/0.6659/0.6433|连续 SVR 的超阈概率仅由另一组训练啤酒的残差估计，排序与精度整体弱于稀疏头。|
 |[R2-17 fault_en75](round2_evidence/R2-17_fault_en75.zip)|KEEP|auc，0.7059/0.6857/0.6992/0.6726|提高稀疏专家占比后 Full 两端继续改善，A3 两端仍明显高于基准，进入完整组合复核。|
+|[R2-18 fault_en100](round2_evidence/R2-18_fault_en100.zip)|REVERT|auc，0.6973/0.6871/0.6964/0.6722|完全去除原始五概率后高缺失有局部增益，但 Full 完整谱低于 75% 方案。|
