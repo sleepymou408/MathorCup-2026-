@@ -265,6 +265,7 @@ class SensoryMultiOutputEngine:
         n_chem: int = 231,
         random_state: int = GLOBAL_SEED,
         rank_width: int = 0,
+        use_rank_experts: bool = False,
         fixed_ridge_alpha: Optional[float] = None,
         krr_alpha: float = 1.2,
         n_estimators: int = 160,
@@ -272,6 +273,7 @@ class SensoryMultiOutputEngine:
         self.n_chem = int(n_chem)
         self.random_state = int(random_state)
         self.rank_width = rank_width
+        self.use_rank_experts = use_rank_experts
         self.fixed_ridge_alpha = fixed_ridge_alpha
         self.krr_alpha = float(krr_alpha)
         self.n_estimators = int(n_estimators)
@@ -286,6 +288,11 @@ class SensoryMultiOutputEngine:
 
     def fit(self, X: np.ndarray, Y: np.ndarray) -> "SensoryMultiOutputEngine":
         self.base_width_ = X.shape[1] - self.rank_width
+        if self.use_rank_experts:
+            rank = X[:, -self.rank_width:]
+            self.rank_mean_ = Y.mean(axis=0)
+            self.rank_kernel_ = KernelRidge(kernel="cosine", alpha=self.krr_alpha).fit(rank, Y - self.rank_mean_)
+            self.dual_ridge_ = Ridge(alpha=2 * len(X)).fit(X, Y)
         X = X[:, :self.base_width_]
         if self.fixed_ridge_alpha is None:
             self.ridge_ = RidgeCV(alphas=np.logspace(1.0, 4.0, 16)).fit(X, Y)
@@ -324,19 +331,23 @@ class SensoryMultiOutputEngine:
         return self
 
     def predict_members(self, X: np.ndarray) -> np.ndarray:
-        """Sample x sensory target x member, in ridge/kernel/tree/latent order."""
+        """Return ridge, RBF, tree and latent predictions, then optional dual/rank predictions."""
+        extra = ()
+        if self.use_rank_experts:
+            extra = (self.dual_ridge_.predict(X),
+                     self.rank_mean_ + self.rank_kernel_.predict(X[:, -self.rank_width:]))
         X = X[:, :self.base_width_]
         return np.stack((
             self.ridge_.predict(X), self.krr_.predict(X[:, :self.n_chem]),
             self.et_.predict(X), self.pca_.inverse_transform(self.latent_ridge_.predict(X))
-        ), axis=-1)
+        ) + extra, axis=-1)
 
     def predict(self, X: np.ndarray, miss_rate_per_sample=None) -> np.ndarray:
         return self.combine_members(self.predict_members(X), miss_rate_per_sample)
 
     @staticmethod
     def combine_members(members: np.ndarray, miss_rate_per_sample=None) -> np.ndarray:
-        p_ridge, p_krr, p_et, p_lat = members.transpose(2, 0, 1)
+        p_ridge, p_krr, p_et, p_lat = members[:, :, :4].transpose(2, 0, 1)
         if miss_rate_per_sample is None:
             return 0.35 * p_ridge + 0.25 * p_krr + 0.25 * p_et + 0.15 * p_lat
 
@@ -351,6 +362,8 @@ class SensoryMultiOutputEngine:
 def _fit_sensory_weights(members: np.ndarray, targets: np.ndarray) -> np.ndarray:
     """Minimize OOF MSE on the simplex with shrinkage toward the original blend."""
     prior = np.array([0.35, 0.25, 0.25, 0.15])
+    if members.shape[-1] == 6:
+        prior = np.r_[0.85 * prior, 0.10, 0.05]
     weights = []
     for j in range(targets.shape[1]):
         errors = members[:, j] - targets[:, j, None]
@@ -359,7 +372,7 @@ def _fit_sensory_weights(members: np.ndarray, targets: np.ndarray) -> np.ndarray
         res = minimize(
             lambda w: w @ gram @ w + penalty * np.sum((w - prior) ** 2), prior,
             jac=lambda w: 2 * (gram @ w + penalty * (w - prior)),
-            method="SLSQP", bounds=[(0, 1)] * 4,
+            method="SLSQP", bounds=[(0, 1)] * len(prior),
             constraints=[dict(type="eq", fun=lambda w: w.sum() - 1)],
             options={"ftol": 1e-9},
         )
@@ -662,7 +675,7 @@ def fit_fold_pipeline(
                 "y_sens_pred_raw": np.zeros_like(Y_sens_tr),
                 "y_sens_pred": np.zeros_like(Y_sens_tr),
                 "y_fine_true": y_fine_tr.copy(),
-                "members": np.zeros((n_tr, Y_sens_tr.shape[1], 4)),
+                "members": np.zeros((n_tr, Y_sens_tr.shape[1], 6 if rank_width else 4)),
                 "p_fine_raw": np.zeros((n_tr, len(fine_classes)), dtype=np.float64),
                 "p_fine": np.zeros((n_tr, len(fine_classes)), dtype=np.float64),
                 "y_def5_true": Y_def5_tr.copy(),
@@ -707,6 +720,7 @@ def fit_fold_pipeline(
                 hierarchical=use_hier, reg_c=0.25, n_estimators=80
             ).fit(X_in_clean, y_fine_tr[itr])
             sens_in_c = SensoryMultiOutputEngine(
+                use_rank_experts=build_inner_oof and use_copula_prior,
                 rank_width=rank_width, n_chem=len(chem_cols), random_state=seed + infold_i, n_estimators=80
             ).fit(X_in_clean, Y_sens_tr[itr])
 
@@ -724,7 +738,8 @@ def fit_fold_pipeline(
                     hierarchical=use_hier, augmented=True, reg_c=0.25 / n_copies, n_estimators=80
                 ).fit(X_in_aug, y_fine_tr[itr][src_in])
                 sens_in_a = SensoryMultiOutputEngine(
-                    rank_width=rank_width, n_chem=len(chem_cols),
+                    use_rank_experts=build_inner_oof and use_copula_prior,
+                rank_width=rank_width, n_chem=len(chem_cols),
                     random_state=seed + 100 + infold_i,
                     fixed_ridge_alpha=sens_in_c.best_alpha_ * n_copies * 1.25,
                     krr_alpha=1.2 * n_copies,
@@ -820,7 +835,8 @@ def fit_fold_pipeline(
     style_clean.temperature_ = temp_cal
 
     sensory_clean = SensoryMultiOutputEngine(
-        rank_width=rank_width, n_chem=len(chem_cols), random_state=seed
+        use_rank_experts=build_inner_oof and use_copula_prior,
+                rank_width=rank_width, n_chem=len(chem_cols), random_state=seed
     ).fit(X_clean_tr, Y_sens_tr)
 
     style_aug = None
@@ -838,7 +854,8 @@ def fit_fold_pipeline(
         style_aug.temperature_ = temp_cal
 
         sensory_aug = SensoryMultiOutputEngine(
-            rank_width=rank_width, n_chem=len(chem_cols),
+            use_rank_experts=build_inner_oof and use_copula_prior,
+                rank_width=rank_width, n_chem=len(chem_cols),
             random_state=seed + 200,
             fixed_ridge_alpha=sensory_clean.best_alpha_ * n_copies * 1.25,
             krr_alpha=1.2 * n_copies,
