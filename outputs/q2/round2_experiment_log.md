@@ -44,3 +44,4 @@
 |[R2-24 raps_det](round2_evidence/R2-24_raps_det.zip)|REVERT|mean_set_size，5.3560/5.1027|确定性全质量分数满足四档覆盖，端点集合没有稳定缩小。|
 |[R2-25 raps_rand](round2_evidence/R2-25_raps_rand.zip)|REVERT|mean_set_size，5.4800/5.5400|随机校准与确定性保留交叉类的 RAPS 在基线骨干上集合变大。|
 |[R2-26 sd0](round2_evidence/R2-26_sd0.zip)|REVERT|width_error_spearman_core40，0.2715/0.2757|不惩罚分歧系数时宽度与误差的相关性下降，边际带加宽。|
+|[R2-27 sd2](round2_evidence/R2-27_sd2.zip)|REVERT|width_error_spearman_core40，0.2746/0.2773|正则化分歧斜率缓和了恶化，独立加入仍不如双尺度。|
