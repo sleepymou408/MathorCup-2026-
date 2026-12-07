@@ -40,12 +40,12 @@
 ## 复现入口
 
 ```powershell
-# 问题一
-python -X utf8 q1/01_chemical_shifts.py        # -> outputs/q1/q1_chemical_shifts.csv
+# 问题一（融合升级版，严格遵循 Semifinal-Contract-v1.0）
 python -X utf8 q1/02_style_matching.py         # -> outputs/q1/q1_style_matching.csv
-python -X utf8 q1/03_shap_mediation.py         # -> outputs/q1/q1_shap_mediation.csv
-python -X utf8 q1/04_counterfactual_recipes.py # -> outputs/q1/q1_counterfactual_recipes.csv
-python -X utf8 q1/04_kaggle_validation.py      # -> outputs/q1/q1_kaggle_external_validation.csv (待建)
+python -X utf8 q1/01_chemical_shifts.py        # -> outputs/q1/q1_chemical_shifts.csv
+python -X utf8 q1/03_shap_mediation.py         # -> outputs/q1/q1_shap_mediation.csv + q1_cv_model_comparison.csv + q1_external_validation.csv
+python -X utf8 q1/04_counterfactual_recipes.py # -> outputs/q1/q1_counterfactual_recipes.csv + q1_counterfactual_vectors_231.csv + q1_counterfactual_consensus.csv
+python -X utf8 q1/05_generate_figures.py       # -> outputs/q1/fig2~fig4 (.png + .pdf)
 
 
 # 问题二
@@ -54,16 +54,16 @@ python -X utf8 q2/...                          # (待建)
 
 ## 交付件状态
 
-### 问题一（协议 §4 队友 A）
+### 问题一（协议 §4 队友 A · `semifinal-q1-fused` 融合版全部完成）
 
 | # | 文件 | 状态 |
 |---|---|---|
-| 1 | `outputs/q1/q1_style_matching.csv` | ✅ 完成 |
-| 2 | `outputs/q1/q1_chemical_shifts.csv` | ✅ 完成 |
-| 3 | `outputs/q1/q1_shap_mediation.csv` | ✅ 完成（含 model_agreement 标志） |
-| 4 | `outputs/q1/q1_kaggle_external_validation.csv` | ⏩ 团队决定跳过 Kaggle |
-| 5 | `outputs/q1/q1_counterfactual_recipes.csv` | ✅ 完成（3 款配方 + 五大工序 + L1/L2/L3） |
-| 6 | `fig2_q1_matching_volcano` / `fig3_q1_shap_mediation_kaggle` / `fig4_q1_counterfactual_radar` | ⬜ 待出 |
+| 1 | `outputs/q1/q1_style_matching.csv` | ✅ 完成（配方骨架精准归位 `C1:5/C2:2/C3:1` + 全特征对照） |
+| 2 | `outputs/q1/q1_chemical_shifts.csv` | ✅ 完成（10,000 次分层置换 + 修复量纲 Bug + OAV 跨阈值 + 9 社区） |
+| 3 | `outputs/q1/q1_shap_mediation.csv` (+ `q1_cv_model_comparison.csv`) | ✅ 完成（复用 `splits_3x5` 5 模型 CV + 去乙醇双归因 + 修复量纲后 3 路径中介） |
+| 4 | `outputs/q1/q1_external_validation.csv` | ✅ 完成（`8.xlsx` 官方 GBM SHAP 一致性 $\rho=0.334$ + `7.csv` 去掩蔽缺陷扫描） |
+| 5 | `outputs/q1/q1_counterfactual_recipes.csv` (+ `q1_counterfactual_vectors_231.csv`) | ✅ 完成（3 款四道防线凸规划配方・零 DMS 添加・4 族模型 100% 共识 + 供 Q2 联动 231 维向量） |
+| 6 | `fig2_q1_matching_volcano` / `fig3_q1_shap_mediation_kaggle` / `fig4_q1_counterfactual_radar` | ✅ 完成（协议四色板 300 DPI PNG + 矢量 PDF） |
 
 ### 问题二（协议 §4 队友 B）
 
