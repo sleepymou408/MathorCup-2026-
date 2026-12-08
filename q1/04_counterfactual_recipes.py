@@ -1,16 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Q1 交付件 5/5（融合升级版）：outputs/q1/q1_counterfactual_recipes.csv
-同步产出：
-  - outputs/q1/q1_counterfactual_vectors_231.csv（3 款缺陷酒优化前后 231 维化学向量，供 Q2 预警模型直接跨问联动校验！）
-  - outputs/q1/q1_counterfactual_consensus.csv（Ridge / PLS / LightGBM / XGBoost 四族异构模型折外共识验算表）
-
-融合核心改进（彻底修复原版 04_counterfactual_recipes.py 三大硬伤）：
-  1. 彻底移除缺陷物 DMS 作为正向添加剂！DMS/双乙酰/4VG/反式-2-壬烯醛/乙醛均锁定为“只压不升 + 安全上限硬护栏”；
-  2. 解除愉悦果香酯/酒花单萜醇的错误 OAV≤1 封顶（仅对乙酸乙酯设 ≤23 mg/L 防溶剂味硬上限），改用同基底全醇 [P10, P90] 与
-     Ledoit-Wolf 马氏距离流形单调收缩 + 全库 95% 置信椭球约束防逆向 OOD 过拟合；
-  3. 纳入“原料(β-葡聚糖) + 糖化(不可发酵糊精/抑残糖) + 发酵(中长链酯/甘油) + 后处理(酒花苦度/香叶醇干投)”全流程抓手，
-     每次调控联动已验证（R²≥0.999985）的 5 项物理汇总公式，经两阶段 SLSQP 凸规划求稀疏 Top-8 全局最优解，并由独立
-     LightGBM & XGBoost 裁判模型交叉验证 100% 同向正增益！
+"""Safety-constrained recipe optimization and four model-family checks.
+All fitted designs and reference distributions exclude the eight low/no-alcohol beers.
+The historical source is preserved in fa9e6f8. No causal efficacy is inferred.
 """
 import os
 os.environ["LOKY_MAX_CPU_COUNT"] = "4"
@@ -140,7 +131,18 @@ def update_physical_summaries(x_vec, idx_map, eps_map):
     return x
 
 
-def main():
+def main(policy=None, out_dir=None):
+    global OUT
+    if policy is None:
+        with open(os.path.join(ROOT,'outputs','q1','round3','lock.json'),encoding='utf8') as h:
+            policy=json.load(h)['recipe']
+    OUT=str(out_dir or os.path.join(ROOT,'outputs','q1'))
+    os.makedirs(OUT,exist_ok=True)
+    from q1.round3_cv import Transform
+    # The comparison uses the frozen historical recipe as a *query*, never as training data.
+    baseline_vectors=pd.read_csv(os.path.join(ROOT,'outputs','q1','round3','legacy','q1_counterfactual_vectors_231.csv'))
+    diagnostics=[]
+
     raw = dl.load_raw()
     t1, t4 = raw["t1"], raw["t4"]
     is_lna, ctl_c1 = dl.cohort(t1, "C1")
@@ -183,7 +185,7 @@ def main():
                 ev_map[r["field"]] = (lvl, str(r.get("source_ids", "")))
 
     # 读取配方骨架粗类匹配（每款酒使用其自身匹配的真实粗类作为参照流形！）
-    match_path = os.path.join(OUT, "q1_style_matching.csv")
+    match_path = os.path.join(ROOT,"outputs","q1","q1_style_matching.csv")
     if os.path.exists(match_path):
         mdf = pd.read_csv(match_path)
         msub = mdf[mdf["variant"] == "recipe_backbone_non_alc"]
@@ -197,19 +199,31 @@ def main():
 
     EVAL_TARGETS = ["body", "aftertaste", "overall", "A_esters_all", "bitternes", "sweetness"]
     OPT_WEIGHTS = {"body": 0.40, "aftertaste": 0.40, "overall": 0.20}
-    fitted = {t: {"Ridge": [], "PLS": [], "LGBM": [], "XGB": []} for t in EVAL_TARGETS}
+    if policy in ('balanced','fault_aware'):
+        OPT_WEIGHTS={'body':.26,'aftertaste':.24,'overall':.20,'A_esters_all':.20,'sweetness':.10}
+    TRAIN_TARGETS=list(EVAL_TARGETS)
+    if policy=='fault_aware':
+        TRAIN_TARGETS+=['X4vg','stale_hops','t2n','dms','diacetyl']
+        OPT_WEIGHTS.update({t:-.12 for t in TRAIN_TARGETS[6:]})
+    transforms=[]
+    for sp in rep1_splits:
+        ids=np.asarray(sp['train'])-1
+        ids=ids[~is_lna[ids]]
+        assert not np.isin(t1.beer.to_numpy()[ids],LOW_NO_ALL_8).any()
+        transforms.append((ids,Transform().fit(t1[fields].to_numpy()[ids],fields)))
+    fitted = {t: {"Ridge": [], "PLS": [], "LGBM": [], "XGB": []} for t in TRAIN_TARGETS}
 
     print("=== [1/3] 复用 splits_3x5.json 训练 4 族异构折外集成评估器（Ridge / PLS / LGBM / XGB） ===")
-    for t in EVAL_TARGETS:
+    for t in TRAIN_TARGETS:
         y = t4[t].to_numpy(float)
-        for s in rep1_splits:
-            tr = np.array(s["train"], dtype=int) - 1
-            Xtr = X_clean[tr]
+        for tr,tf in transforms:
+            Xtr=tf.apply(t1[fields].to_numpy()[tr])[0]
             mu_f = Xtr.mean(0)
             sd_f = np.where(Xtr.std(0) > 1e-12, Xtr.std(0), 1.0)
             Ztr = (Xtr - mu_f) / sd_f
 
-            mr = RidgeCV(alphas=np.logspace(-1, 4, 25)).fit(Ztr, y[tr])
+            from sklearn.linear_model import Ridge
+            mr = Ridge(alpha=300.).fit(Ztr, y[tr])
             mp = PLSRegression(n_components=3).fit(Ztr, y[tr])
             ml = lgb.LGBMRegressor(
                 n_estimators=120, learning_rate=0.05, max_depth=3, num_leaves=6,
@@ -228,7 +242,7 @@ def main():
 
     # 预提取折外集成 Ridge + PLS 的精确等价原尺度权重向量（使凸规划极速精确收敛）
     eff_w_by_t = {}
-    for t in EVAL_TARGETS:
+    for t in TRAIN_TARGETS:
         wt_vec = np.zeros(len(fields), dtype=float)
         for mt in ("Ridge", "PLS"):
             for mu_f, sd_f, est in fitted[t][mt]:
@@ -239,7 +253,14 @@ def main():
     def predict_folds(x_vec, mt, target):
         x2d = x_vec.reshape(1, -1)
         out_p = []
-        for obj in fitted[target][mt]:
+        for k,obj in enumerate(fitted[target][mt]):
+            tf=transforms[k][1]
+            x2d=x_vec.reshape(1,-1).copy()
+            for j,ep in tf.eps.items():
+                raw=max(0.,10.**x2d[0,j]-eps_map[fields[j]])
+                x2d[0,j]=np.log10(raw+ep)
+            missing=~np.isfinite(t1[fields].iloc[i].to_numpy(float))
+            x2d[0,missing]=tf.med[missing]
             if mt in {"Ridge", "PLS"}:
                 mu_f, sd_f, est = obj
                 out_p.append(float(est.predict((x2d - mu_f) / sd_f).ravel()[0]))
@@ -250,7 +271,7 @@ def main():
     # 全库 250 款真实啤酒在 LEVERS 子空间上的 95% 马氏流形置信椭球
     lev_idx = [idx_map[f] for f in LEVERS]
     K = len(LEVERS)
-    X_all_S = X_clean[:, lev_idx]
+    X_all_S = X_clean[~is_lna][:, lev_idx]
     mu_all_S = X_all_S.mean(0)
     cov_all = 0.80 * np.cov(X_all_S, rowvar=False) + 0.20 * np.diag(np.var(X_all_S, axis=0, ddof=1))
     cov_all_inv = np.linalg.inv(cov_all)
@@ -319,6 +340,17 @@ def main():
             diff = (x0_S + d_s) - mu_all_S
             return float(diff @ cov_all_inv @ diff)
 
+        if policy=='consensus':
+            base_eval=eval_u_fast
+            def eval_u_fast(d_s):
+                xn=x0.copy();xn[lev_idx]=x0_S+d_s
+                delta=update_physical_summaries(xn,idx_map,eps_map)-x0
+                penalty=0.
+                for target in ('A_esters_all','sweetness'):
+                    for fam in ('PLS','Ridge'):
+                        co=np.mean([e.coef_.ravel()/sd for _,sd,e in fitted[target][fam]],axis=0)
+                        penalty+=max(0.,.045-float(co@delta))**2
+                return base_eval(d_s)-2.5*penalty
         lam_pen = 0.004
         cons = [
             {"type": "ineq", "fun": lambda d: dm_ctl_0 - dm_ctl(d)},         # 全醇流形单调收缩
@@ -336,7 +368,7 @@ def main():
         top_idx = [int(k_i) for k_i in np.argsort(-step_sd)[:KMAX] if step_sd[k_i] > 0.03]
         sparse_bounds = [bounds[k_i] if k_i in top_idx else (0.0, 0.0) for k_i in range(K)]
 
-        best_r, init_vals = None, []
+        best_r, init_vals,init_vecs = None, [],[]
         rng_opt = np.random.default_rng(GLOBAL_SEED + beer)
         for trial in range(5):
             if trial == 0:
@@ -346,11 +378,13 @@ def main():
             d0 = np.clip(d0, [b[0] for b in sparse_bounds], [b[1] for b in sparse_bounds])
             rt = minimize(obj_fn, d0, method="SLSQP", bounds=sparse_bounds, constraints=cons, options={"ftol": 1e-9, "maxiter": 400})
             viol = max(0.0, dm_ctl(rt.x) - dm_ctl_0, dm_all(rt.x) - chi2_all_lim)
-            if viol < 1e-4:
-                init_vals.append(float(-rt.fun))
+            if rt.success and viol < 1e-6 and np.sum((rt.x/sd_ctl_S)**2)<=20.00001:
+                init_vals.append(float(-rt.fun)); init_vecs.append(rt.x/sd_ctl_S)
                 if best_r is None or rt.fun < best_r.fun:
                     best_r = rt
 
+        if best_r is None or len(init_vals)!=5 or np.ptp(init_vals)>1e-5 or np.ptp(init_vecs,axis=0).max()>.02:
+            raise RuntimeError(f"Unstable starts: {beer}, {init_vals}")
         d_opt = best_r.x
         x_opt = x0.copy()
         x_opt[lev_idx] = x0_S + d_opt
@@ -371,6 +405,15 @@ def main():
                 vr[f_name] = float(vec[f_i])
             vec_rows.append(vr)
 
+        ref=baseline_vectors.query("beer==@beer and vector_state=='after_optimized'")[fields].to_numpy()[0]
+        for t in EVAL_TARGETS:
+            for mt in ["Ridge","PLS","LGBM","XGB"]:
+                before=predict_folds(x0,mt,t)
+                for group,vec in [('frozen',ref),('candidate',x_opt)]:
+                    gain=predict_folds(vec,mt,t)-before
+                    diagnostics.append(dict(beer=beer,target=t,model=mt,policy=policy,recipe=group,
+                        gain=gain.mean(),sd=gain.std(),converged=len(init_vals),spread=np.ptp(init_vals),step_range_sd=np.ptp(init_vecs,axis=0).max(),
+                        movement=np.linalg.norm(d_opt/sd_ctl_S),manifold_slack=dm_ctl_0-dm_ctl_after))
         # 1) compound_targets 记录
         for k_i in active_k:
             f = LEVERS[k_i]
@@ -473,6 +516,9 @@ def main():
                 note=f"{len(fs)} 项量化杠杆；{default_note}",
             ))
 
+    pd.DataFrame(diagnostics).to_csv(os.path.join(OUT,'recipe_paired.csv'),index=False)
+    for row in guard_rows:
+        if '✓通过' not in row['note']:raise RuntimeError(f"Guard failed {row}")
     out_df = pd.DataFrame(rows + sensory_rows + guard_rows + bench_rows + plan_rows)
     out_df.to_csv(os.path.join(OUT, "q1_counterfactual_recipes.csv"), index=False, encoding="utf-8-sig")
     pd.DataFrame(vec_rows).to_csv(os.path.join(OUT, "q1_counterfactual_vectors_231.csv"), index=False, encoding="utf-8-sig")
@@ -486,4 +532,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--policy',choices=['control','balanced','fault_aware','consensus'])
+    ap.add_argument('--out-dir')
+    args=ap.parse_args()
+    main(args.policy,args.out_dir)

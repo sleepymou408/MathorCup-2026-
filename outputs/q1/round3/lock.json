@@ -1,0 +1,30 @@
+{
+  "selected": {
+    "taste_cabbage": "focused",
+    "overall": "tree_boost",
+    "taste_apple": "tree_kernel",
+    "A_esters_all": "tree_boost",
+    "aroma_cardboard": "panel",
+    "sweetness": "LGBM",
+    "aftertaste": "focused",
+    "body": "adaptive",
+    "bitternes": "panel"
+  },
+  "anchor": {
+    "taste_cabbage": "Ridge",
+    "overall": "XGB",
+    "taste_apple": "Ridge",
+    "A_esters_all": "LGBM",
+    "aroma_cardboard": "XGB",
+    "sweetness": "LGBM",
+    "aftertaste": "LGBM",
+    "body": "ElasticNet",
+    "bitternes": "XGB"
+  },
+  "recipe": "consensus",
+  "interval_scale": 0.35,
+  "interval_factor": 1.05,
+  "development": "First repeat only, before opening confirmation scores.",
+  "selection": "Require gain over fixed released family > .008 R2, MAE rise < .015 and >=3 folds with lower MSE. Select strongest eligible R2. Source exclusions apply to all recipe policies.",
+  "reject_entire_q1_if": "Withhold the new Q1 package on any physical, ethanol, scale, five-start, ID or reproducibility failure, mean selected-minus-matched-anchor R2 <= 0 in either confirmation repeat, or pooled nine-endpoint coverage < .90 across 15 folds. No endpoint reselection on confirmation results."
+}
