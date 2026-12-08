@@ -54,3 +54,4 @@
 |[R2-34 proto_diag](round2_evidence/R2-34_proto_diag.zip)|REVERT|style_top1_mean，0.5360/0.5333/0.5320/0.4880|只增强对角收缩仍让 A3 的 70% Top-1 降至 .488，观测子矩阵能更好处理这一问题。|
 |[R2-35 svrblock](round2_evidence/R2-35_svrblock.zip)|KEEP|core40_r2_mean，0.2822/0.2641/0.2821/0.2440|核与分组树合用比单用任一组的 Core-40 两端更好。|
 |[R2-36 dual_obs](round2_evidence/R2-36_dual_obs.zip)|KEEP|style_top1_mean，0.5400/0.5347/0.5480/0.5133|双空间与实测子矩阵原型组合让 A3 高缺失和两个完整谱都受益，继续与小面板原型比较。|
+|[R2-37 hybrid](round2_evidence/R2-37_hybrid.zip)|KEEP|style_top1_mean，0.5600/0.5347/0.5480/0.5040|完整谱偏重 44 项面板，高缺失加权实测子矩阵，修复单面板原型在 A3 70% 的回落。|
