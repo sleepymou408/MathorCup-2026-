@@ -18,7 +18,7 @@ import pandas as pd
 from matplotlib import font_manager as fm
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
-from matplotlib.ticker import MaxNLocator, PercentFormatter
+from matplotlib.ticker import MaxNLocator, MultipleLocator, PercentFormatter
 
 from shared.contract_config import CORE_40, OUTPUT_Q2_DIR
 
@@ -231,13 +231,16 @@ def architecture(demo):
               "模态 2  ·  附件 2\n231×231 Spearman 图 + 9 社区",
               "模态 3  ·  附件 3\n6→24 父子评分卡拓扑"]
     blocks = ["非参数高斯 Copula 补全\n与解析方差 $\\sigma^2_{\\mathrm{imp}}$",
-              "双空间风格与收缩原型\n逐维 SVR、六块树与 Full-50 组合\n五项稀疏缺陷概率 + Noisy-OR",
+              "双空间风格与收缩原型\n逐维 SVR、六组树模型与 Full-50 组合\n五项稀疏缺陷概率 + Noisy-OR",
               "附件 3  ·  6 语义块\n父子门控 OOF 岭校正"]
     for i,y in enumerate(ys):
         box(.02,y-.44,3.25,.88,GRAY,inputs[i])
         h = 1.10 if i==1 else .88
         box(3.78,y-h/2,4.04,h,TEAL,blocks[i])
         arrow((3.28,y),(3.76,y))
+    # The attachment-2 graph also informs the fold-fitted Copula prior.
+    ax.plot([3.48,3.48],[ys[1],ys[0]-.20],color=GRAY,lw=1.05)
+    arrow((3.48,ys[0]-.20),(3.76,ys[0]-.20))
     arrow((5.80,ys[0]-.45),(5.80,ys[1]+.56))
     arrow((5.80,ys[1]-.56),(5.80,ys[2]+.45))
     outs = ["①  RAPS 风格预测集","②  感官强度校准边际区间\n     Core-40 联合预测带",
@@ -330,6 +333,7 @@ def dashboard(cal, eb, batch, demo):
         ax.plot(RATES,d[key],label=label,color=c,marker=mark,ls=ls,lw=1.7,ms=5,mfc=BG)
     ax.axhline(.90,label="90% 名义目标",color=RED,ls="--",lw=1)
     ax.set_ylabel("覆盖率")
+    ax.yaxis.set_major_locator(MultipleLocator(.01))
     ax.yaxis.set_major_formatter(PercentFormatter(1,decimals=0))
     ax.legend(loc="lower center",bbox_to_anchor=(.5,1.01),ncol=3,columnspacing=1.,fontsize=8.6)
     ax = chart(fig,[.583,.548,.365,.181],True)
