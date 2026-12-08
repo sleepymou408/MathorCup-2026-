@@ -52,3 +52,4 @@
 |[R2-32 block_all](round2_evidence/R2-32_block_all.zip)|REVERT|core40_r2_mean，0.2675/0.2510/0.2666/0.2349|全谱六组树在四个端点均弱于相同树设置的 44 列组树。|
 |[R2-33 svc_rank](round2_evidence/R2-33_svc_rank.zip)|REVERT|style_top1_mean，0.5240/0.5080/0.5280/0.4853|全谱秩 SVC 的 Full 和 A3 高缺失端均低于起点。|
 |[R2-34 proto_diag](round2_evidence/R2-34_proto_diag.zip)|REVERT|style_top1_mean，0.5360/0.5333/0.5320/0.4880|只增强对角收缩仍让 A3 的 70% Top-1 降至 .488，观测子矩阵能更好处理这一问题。|
+|[R2-35 svrblock](round2_evidence/R2-35_svrblock.zip)|KEEP|core40_r2_mean，0.2822/0.2641/0.2821/0.2440|核与分组树合用比单用任一组的 Core-40 两端更好。|
