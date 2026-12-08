@@ -65,3 +65,4 @@
 |[R2-45 sd8j20](round2_evidence/R2-45_sd8j20.zip)|REVERT|width_error_spearman_core40，0.2769/0.2810|同一折内散度模型仅混入 20% 时联合带在高缺失下较宽。|
 |[R2-46 joint20](round2_evidence/R2-46_joint20.zip)|REVERT|width_error_spearman_core40，0.2773/0.2830|不加分歧的 20% 联合尺度为归因对照，最终按四档同时覆盖与宽度选取。|
 |[R2-47 joint50](round2_evidence/R2-47_joint50.zip)|REVERT|width_error_spearman_core40，0.2773/0.2830|不加分歧的半权联合尺度未提供明确额外收益。|
+|[R2-48 rquarter](round2_evidence/R2-48_rquarter.zip)|REVERT|mean_set_size，4.3320/4.6760|在 66/134 分组上降低预测分数位置，强骨干的 0% 和 50% 仍低于 .90。|
