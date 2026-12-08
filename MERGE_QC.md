@@ -184,3 +184,23 @@ python -X utf8 q1/04_counterfactual_recipes.py
 | Q1 图件 fig2/3/4 | 仍未出；Q2 的 fig5/6/7 已有（300 DPI PNG+PDF） |
 | 两套社区标签并存的表述 | 论文中建议统一写 `C3`，首次出现时注明"即初赛 M4" |
 | 指纹重设 | 建议队友把 §2.1 路径容错回合并到 `q2/trimodal-brewguard`，避免各自 rebaseline |
+
+---
+
+## 9 `integration/q1-q2-fixed` 合流定稿修复记录
+
+在 `integration/q1-q2`（`60e801a`）基础上切出定稿修复分支 **`integration/q1-q2-fixed`**，零触碰 Q2 全部 37 个锁定发布文件与哈希快照，完成以下 4 项修复：
+
+1. **补合 `semifinal-q1-fused` 并统一契约社区与跨章对账**：
+   - 将 `q1/01..04` 与 `outputs/q1/` 切换为修复后的 `semifinal-q1-fused` 版本（适配 `shared/q1_data_loader.py`、`shared/splits_3x5.json` 0-based 富格式及契约 `C0–C8 + 15 isolated` 社区标签），彻底移除旧版往酒中添加 `19 μg/L DMS` 的缺陷配方与中介单位混加 Bug；
+   - 核验 `outputs/q1/q1_counterfactual_recipes.csv` 与 Q2 已锁定的 `outputs/q2/q2_q1_recipe_cross_check.json` 逐酒样、逐杠杆 **100% 精确一致**（`Beer #2: C1_Pale_Crisp / 8 levers`、`Beer #40: C2_Wheat_Spiced / 8 levers`、`Beer #86: C3_Amber_Dark / 8 levers`，零 DMS）。
+2. **PaperFig 全套数据图与架构图刷新（全部样式自检 6/6 通过 + 视觉零遮挡）**：
+   - 重绘 `fig2`（非酒精配方骨架 5/2/1 归位 + 纯化学对照）、`fig3`（分层置换 83 项显著偏移火山图，彻底消除图例与标注遮挡）、`fig4`（单口径闭式 Shapley + 物理校准 5 路径中介 + 3×5 折 4 模型 CV R²）、`fig5`（四族折外方向共识热力图 + 零 DMS 24 项合规杠杆工序构成，修复图例遮挡与负值标注）；
+   - 修正 `fig6` / `fig6b` Q2 架构图风格专家标签（`Softmax 后验（6 类）` → `7→22 层次后验`）。
+3. **四张伪代码块（`algo1–algo4`）对齐真实代码并经 XeLaTeX 重编译（600 DPI PDF/PNG/SVG）**：
+   - `algo1` 修正训练集数理错误（由 `73 款 C1` 改为全醇多粗类训练集）；
+   - `algo2` / `algo3` 同步双轨 SHAP、物理量纲一致中介与四道防线锁乙醇 SLSQP 凸规划；
+   - `algo4` 严格对齐 `q2/conformal_engine.py` 真实实现（`66/134` 尺度/分位划分、`MondrianRiskTriage` 双类分位数分诊、`w_j · v_ij` 补测排序）。
+4. **校验结果**：
+   - `python -X utf8 -m q2.verify_round2_release` → ✅ **PASS**（37 release files / 67 trials / 43 source snapshots / 72 source objects，零字节漂移）；
+   - `q1/01..04` 全量复算退出码 0；`fig2–fig5` 样式自检 6/6 全通过、`fig6/fig6b` 流程自检通过、全图视觉质检零瑕疵。

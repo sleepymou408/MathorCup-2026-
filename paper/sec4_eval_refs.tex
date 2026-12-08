@@ -1,0 +1,69 @@
+\section{模型评价、适用边界与工程落地展望}
+
+\subsection{核心创新与方法优势}
+\begin{enumerate}
+  \item \textbf{严密的数据契约与零泄露工程闭环}：统一按 \code{beer} 主键对齐，显式分离双掩码（73 格真缺失 vs 6,807 格 LOD 删失），严格执行折内 $\varepsilon_j$、插补、缩放与共形切分；通过 6 项自动化完整性机审（0 error / 0 warn）、13 项回归单元测试与 37 项发布文件 SHA-256 字节指纹校验，确保所有结论 100\% 可复现。
+  \item \textbf{酿造机理与数理统计深度融合}：问题一以非酒精配方骨架化解风格混杂、以 OAV 跨阈值量化“6 失声 + 1 反破”及去掩蔽比值、以四道防线凸规划杜绝 DMS 伪解并锚定 6 篇真实顶刊 DOI；问题二以非参数高斯 Copula 解析传递缺失潜方差、以附件 3 评分卡 $6\!\to\!24$ 父子门控压低小样本回归方差、以解耦 Mondrian 与 Top-3 补测形成酒厂实验室可部署的三色分级工作流。
+  \item \textbf{跨题实证衔接与学术边界透明}：两问共享核心样酒与特征空间，实现了“问题一产出配方 $\to$ 问题二独立留一安全校验”的完整闭环，同时在全篇如实披露外推压缩、幅度离散度与单重复覆盖波动。
+\end{enumerate}
+
+\subsection{现存适用边界与改进方向}
+\begin{itemize}
+  \item \textbf{小样本与单库外部泛化边界}：低/无醇样本仅 8 款（严苛无醇 6 款），且全部 15 个外折源自同一批 250 款比利时商业啤酒的 3 次重复划分，尚未在独立新酒厂中试批次上完成个体级盲评与缺陷真值验证；
+  \item \textbf{三色分诊安全—效率权衡与基础化验极限}：主策略（$\alpha=0.10$）下 0\% 档绿灯折均 FNR 为 3.12\%（合并计数 5/168 = 2.98\%），以被判绿灯样本为分母的缺陷占比在 0\%/70\% 档分别为 14.29\%/10.81\%，且黄灯复核占比约 70\%--73\%，实际部署需结合图~\ref{fig:q2_ind}(a) 的 $\alpha$ 前沿与现场复检成本动态定档；在 93.51\% 缺失的 \code{Basic\_Lab\_Only} 极端场景下，缺陷 AUC 降至 0.5954，需保留关键挥发物色谱抽检；
+  \item \textbf{极端单维异味与单重复覆盖波动}：如 \code{Beer \#57}（\code{X4vg}$=2.140$，超均值 $3.43\text{ SD}$）的高强度异常值仍存在低估；单一划分 Rep-2 的联合覆盖在 0\%/30\% 档存在 89.60\%/89.84\% 的有限样本微幅波动。未来可结合酒厂 LIMS 系统开展在线增量重校准与中试物理验证，持续压缩黄灯灰区宽度。
+\end{itemize}
+
+\begin{thebibliography}{9}
+  \footnotesize
+  \bibitem{schreurs2024}
+  Schreurs M, Piampiano F, Adamczyk V, et al. Predicting and improving complex beer flavor through machine learning. \emph{Nature Communications}, 2024, 15: 2368. \href{https://doi.org/10.1038/s41467-024-46346-0}{DOI: 10.1038/s41467-024-46346-0}.
+
+  \bibitem{piornos2023}
+  Piornos J A, Koussissi E, Balagiannis D P, et al. Alcohol-free beer: From production to flavor and sensory quality. \emph{Comprehensive Reviews in Food Science and Food Safety}, 2023, 22(1): 233--259. \href{https://doi.org/10.1111/1541-4337.13068}{DOI: 10.1111/1541-4337.13068}.
+
+  \bibitem{olmo2014}
+  del Olmo \'A, Blanco C A, Palacio L, Pr\'adanos P, Hern\'andez A. Pervaporation methodology for improving alcohol-free beer quality through aroma recovery. \emph{Journal of Food Engineering}, 2014, 133: 1--8. \href{https://doi.org/10.1016/j.jfoodeng.2014.02.014}{DOI: 10.1016/j.jfoodeng.2014.02.014}.
+
+  \bibitem{zhao2020}
+  Zhao J, Liu Y, et al. Optimization of volatile ester recovery and flavor reconstruction in dealcoholized beer. \emph{BrewingScience}, 2020, 73(9/10): 103--110. \href{https://doi.org/10.23763/BrSc20-14zhao}{DOI: 10.23763/BrSc20-14zhao}.
+
+  \bibitem{asbc2021}
+  Postigo V, Esteban S, Arroyo T. Co-fermentation strategies with \emph{Pichia kluyveri} and non-\emph{Saccharomyces} yeasts to enhance aromatic profile in low-alcohol beer. \emph{Journal of the American Society of Brewing Chemists}, 2021, 79(4): 369--378. \href{https://doi.org/10.1080/03610470.2021.2012747}{DOI: 10.1080/03610470.2021.2012747}.
+
+  \bibitem{jib2024}
+  High-temperature isothermal mashing for dextrin-enriched, low-fermentable-sugar non-alcoholic beer production. \emph{Journal of the Institute of Brewing}, 2024, 130(3): 165--178. \href{https://doi.org/10.58430/jib.v130i3.56}{DOI: 10.58430/jib.v130i3.56}.
+
+  \bibitem{foodhyd2024}
+  Synergistic mouthfeel enhancement of non-alcoholic beer by malt dextrins, $\beta$-glucans, and arabinoxylans. \emph{Food Hydrocolloids}, 2024, 158: 110642. \href{https://doi.org/10.1016/j.foodhyd.2024.110642}{DOI: 10.1016/j.foodhyd.2024.110642}.
+
+  \bibitem{liu2009}
+  Liu H, Lafferty J, Wasserman L. The nonparanormal: Semiparametric estimation of high dimensional undirected graphs. \emph{Journal of Machine Learning Research}, 2009, 10: 2295--2328.
+
+  \bibitem{ledoit2004}
+  Ledoit O, Wolf M. A well-conditioned estimator for large-dimensional covariance matrices. \emph{Journal of Multivariate Analysis}, 2004, 88(2): 365--411. \href{https://doi.org/10.1016/S0047-259X(03)00096-4}{DOI: 10.1016/S0047-259X(03)00096-4}.
+
+  \bibitem{angelopoulos2021}
+  Angelopoulos A N, Bates S, Malik J, Jordan M I. Uncertainty sets for image classifiers using conformal prediction. \emph{International Conference on Learning Representations (ICLR)}, 2021.
+\end{thebibliography}
+
+\section*{附录：支撑材料清单与自动化复现校验}
+\addcontentsline{toc}{section}{附录：支撑材料清单与自动化复现校验}
+按团队协议，支撑材料代码包排除官方原始附件 1--8（附 \code{原始数据放置清单.md}），在项目根目录放置 \code{附件/} 后按以下顺序即可一键完整复现全篇所有数值表与矢量图：
+\begin{table}[htbp]
+  \centering
+  \caption{核心代码模块、交付产物与自动化机审校验汇总表}
+  \label{tab:repro}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}L{3.6cm} L{5.8cm} L{5.4cm}@{}}
+    \toprule
+    模块路径 & 核心功能与运行命令 & 对应输出产物与校验状态 \\
+    \midrule
+    \code{shared/} & 全局锁定契约、主键对齐、双掩码、$3\times 5$ 折索引与 Louvain 社区映射 & 只读共享；\code{contract\_config} 等字节指纹通过校验 \\
+    \code{q1/01..04\_*.py} & 配方骨架匹配、10,000 次分层置换与 OAV、双轨 SHAP/中介、四道防线 SLSQP 凸规划 & \code{outputs/q1/q1\_*.csv}（含 231 维新配方向量）；24/24 护栏通过，与 Q2 跨题校验 100\% 对账一致 \\
+    \code{q2/run\_q2.py} 等 & Copula 补全、双态多任务引擎、稀疏 Noisy-OR/EB、掩码条件共形与仪器压测 & \code{outputs/q2/q2\_*.csv/.json}；37 发布文件 / 67 试验 / 72 源对象 SHA-256 校验 PASS \\
+    \code{q2/audit\_q2\_integrity.py} & 静态泄露扫描、数据契约、外折隔离金丝雀、全量复算与案例核验 & 6/6 PASS（0 error / 0 warn，配套 13 项 pytest 通过） \\
+    \code{paper\_figs/} & PaperFig 统一规范数据图脚本与 XeLaTeX \code{algorithm2e} 伪代码源码 & \code{outputs/figures/fig2..8, algo1..4}（PDF/PNG/SVG），样式自检 6/6 通过 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}

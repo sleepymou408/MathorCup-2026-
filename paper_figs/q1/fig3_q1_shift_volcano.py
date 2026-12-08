@@ -1,18 +1,14 @@
 # -*- coding: utf-8 -*-
-"""图 3｜Q1 化学偏移：一场"抽空"，不是"换风格"
+"""图 3｜Q1 分层粗类内化学偏移：一场集中在 C3 社区的系统性抽空
 
 一图一结论
-    低/无醇相对 C1 全醇对照的 **81 项**显著偏移里，**74 项为下调**，且幅度最大的一整块
-    集中在 **C3（酯/硫社区，即初赛 M4；社区 g 中位 −2.57）**；上调项几乎全是"掩蔽比值"
-    （醇/酯比、残糖/乙醇）与少数醇类。
+    在重构后的 C1/C2/C3 基底粗类内执行 10,000 次分层置换检验，235 项（剔除内标）中
+    83 项显著偏移（下调 76 / 上调 7），C3 酯/硫社区中位 g = −2.65 居首；
+    右侧上调由残糖 GFS 与修复物理量纲后的「残糖/乙醇」「醇/酯比」主导。
 
 面板
-    a  火山图：x = Hedges' g，y = −log10(BH q)；四类标记区分 C3 / 其他社区 / 掩蔽比值 / 不显著
-    b  社区层汇总：各社区 g 中位数（棒棒糖）＋ 显著项数 / 社区项数
-
-口径
-    n = 8 款低/无醇 vs 73 款 C1_Pale_Crisp 全醇；置换检验 2000 次（seed 2026），
-    Benjamini–Hochberg 校正；显著 = |g| ≥ 0.8 且 q < 0.05。
+    a  火山图：x = 分层 Hedges' g，y = −log10(BH q)；顶部留白置图例，零遮挡标注关键化合物与比值
+    b  社区层汇总：各社区中位 Hedges' g（棒棒糖）＋ 显著项数 / 社区项数
 """
 
 import sys
@@ -29,9 +25,9 @@ style.setup()
 
 # ----------------------------------------------------------------- 数据
 d = load("q1/q1_chemical_shifts.csv")
-# 表尾 9 行是"社区层汇总"（community_C0…C8），只用于 b 图的社区中位数，不进火山图，
-# 也不参与社区内部的项数统计——否则中位数与 n 会把汇总行当成一项化合物。
-d = d[~d["field"].astype(str).str.startswith("community_")].reset_index(drop=True)
+d = d[~d["field"].astype(str).str.startswith("community_")].copy()
+d = d[~d["is_internal_std"].fillna(False).astype(bool)].reset_index(drop=True)
+
 G = d["hedges_g"].to_numpy(float)
 Q = d["bh_q"].to_numpy(float)
 COMM = d["community"].astype(str).to_numpy()
@@ -41,18 +37,14 @@ has_q = np.isfinite(Q) & (Q > 0)
 Y = np.full(len(d), np.nan)
 Y[has_q] = -np.log10(Q[has_q])
 
-SIG = (np.abs(G) >= 0.8) & (Q < 0.05)
+SIG = has_q & (np.abs(G) >= 0.8) & (Q < 0.05)
 IS_RATIO = np.array([f.startswith("ratio_") for f in FIELD])
 IS_C3 = COMM == "C3"
 
-N_SIG = int(np.nansum(SIG))
-N_DOWN = int(np.nansum(SIG & (G < 0)))
-N_UP = int(np.nansum(SIG & (G > 0)))
-
 # ----------------------------------------------------------------- 画布
-fig = style.figure(16.0, 8.8)
-gs = gspec(fig, 1, 2, left=1.80, right=1.35, top=0.75, bottom=1.75,
-           wspace=2.20, width_ratios=[2.05, 1.0])
+fig = style.figure(16.0, 8.9)
+gs = gspec(fig, 1, 2, left=1.75, right=1.35, top=0.75, bottom=1.75,
+           wspace=2.15, width_ratios=[2.05, 1.0])
 axa = fig.add_subplot(gs[0, 0])
 axb = fig.add_subplot(gs[0, 1])
 
@@ -74,50 +66,52 @@ axa.axvline(0, color=INK, lw=0.8, zorder=1)
 axa.axvline(-0.8, color=INK, lw=0.7, ls=(0, (3, 2)), zorder=1)
 axa.axvline(0.8, color=INK, lw=0.7, ls=(0, (3, 2)), zorder=1)
 axa.axhline(-np.log10(0.05), color=INK, lw=0.7, ls=(0, (3, 2)), zorder=1)
-axa.text(3.95, -np.log10(0.05) + 0.12, "q = 0.05", fontsize=7.0, color=INK,
+axa.text(4.10, -np.log10(0.05) + 0.10, "q = 0.05", fontsize=7.0, color=INK,
          ha="right", va="bottom")
-axa.text(0.86, 5.02, "|g| = 0.8", fontsize=7.0, color=INK, ha="left", va="bottom")
+axa.text(-0.92, 0.25, "|g| = 0.8", fontsize=7.0, color=INK, ha="right", va="bottom")
 
-axa.set_xlim(-6.05, 4.25)
-axa.set_ylim(-0.25, 6.05)
-axa.set_xticks([-5, -4, -3, -2, -1, 0, 1, 2, 3, 4])
-axa.set_xlabel("Hedges' g（低/无醇 − C1 全醇；负值 = 下调）")
+axa.set_xlim(-7.55, 4.30)
+axa.set_ylim(-0.22, 5.45)
+axa.set_xticks([-7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4])
+axa.set_yticks([0, 1, 2, 3, 4, 5])
+axa.set_xlabel("分层粗类内 Hedges' g（低/无醇 − 匹配基底全醇；负值 = 下调）")
 axa.set_ylabel("−log10（BH q）")
 charts.y_grid(axa)
 
-# 四个强下调项同处一条水平带，用竖直引线向上错开标注，避免互相压字
-ANN = [
-    ("ethanol..v.v.", "ethanol", 3.10),
-    ("ethyl_acetate", "ethyl_acetate", 3.62),
-    ("ethyl_octanoate", "ethyl_octanoate", 4.14),
-    ("isoamyl_alcohol", "isoamyl_alcohol", 4.66),
-]
+# 左侧四个强下调项用阶梯引线错开，位于图例下方（y <= 4.35），零遮挡
 idx = {f: i for i, f in enumerate(FIELD)}
-for name, disp, ty in ANN:
+ANN_LEFT = [
+    ("ethanol..v.v.", "ethanol", 3.60, "center"),
+    ("ethyl_acetate", "ethyl_acetate", 3.98, "center"),
+    ("ethyl_octanoate", "ethyl_octanoate", 4.34, "center"),
+    ("isoamyl_alcohol", "isoamyl_alcohol", 3.66, "center"),
+]
+for name, disp, ty, ha in ANN_LEFT:
     i = idx.get(name)
     if i is None or not np.isfinite(Y[i]):
         continue
-    axa.plot([G[i], G[i]], [Y[i] + 0.10, ty - 0.14], color=INK, lw=0.5, zorder=6)
-    axa.text(G[i], ty, disp, fontsize=7.0, color=INK, ha="center", va="bottom",
-             zorder=8)
+    axa.plot([G[i], G[i]], [Y[i] + 0.10, ty - 0.08], color=INK, lw=0.5, zorder=6)
+    axa.text(G[i], ty, disp, fontsize=7.0, color=INK, ha=ha, va="bottom", zorder=8)
 
-# 上调侧：掩蔽比值与残糖
-for name, disp, dxy, ha in [
-    ("ratio_fusel_to_ester", "醇/酯比", (12, 14), "left"),
-    ("ratio_residual_sugar_to_ethanol", "残糖/乙醇", (-4, -26), "right"),
-    ("GFS", "GFS（残糖）", (-4, -20), "right"),
-]:
+# 右侧上调项：GFS 往右下引出避开 |g|=0.8 虚线；两个比值向上错开且低于图例底边 (y <= 4.45)
+ANN_RIGHT = [
+    ("GFS", "GFS（残糖）", (1.85, 2.22), "left"),
+    ("ratio_fusel_to_ester", "醇/酯比", (2.00, 3.88), "center"),
+    ("ratio_residual_sugar_to_ethanol", "残糖/乙醇", (3.15, 4.25), "center"),
+]
+for name, disp, (tx, ty), ha in ANN_RIGHT:
     i = idx.get(name)
     if i is None or not np.isfinite(Y[i]):
         continue
-    axa.annotate(disp, xy=(G[i], Y[i]), xytext=dxy, textcoords="offset points",
+    axa.annotate(disp, xy=(G[i], Y[i]), xytext=(tx, ty),
                  ha=ha, va="center", fontsize=7.0, color=INK, zorder=8,
-                 arrowprops=dict(arrowstyle="-", color=INK, lw=0.6,
-                                 shrinkA=1, shrinkB=2))
+                 arrowprops=dict(arrowstyle="-", color=INK, lw=0.55,
+                                 shrinkA=1, shrinkB=3))
 
-axa.legend(loc="upper center", bbox_to_anchor=(0.47, 1.005), ncol=2, fontsize=7.2,
+# 图例固定在顶部纯净空白带 (y ∈ [4.55, 5.42])，绝不遮挡任何数据点
+axa.legend(loc="upper center", bbox_to_anchor=(0.50, 0.995), ncol=2, fontsize=7.0,
            frameon=True, facecolor="white", edgecolor="none", framealpha=0.95,
-           handletextpad=0.35, columnspacing=1.1, labelspacing=0.28)
+           handletextpad=0.30, columnspacing=1.0, labelspacing=0.24)
 charts.panel_tag(axa, "a", dx=-0.105, dy=1.030)
 
 # ----------------------------------------------------------------- (b) 社区汇总
@@ -141,7 +135,7 @@ for i in order:
 axb.axvline(0, color=INK, lw=0.8, zorder=1)
 axb.set_yticks(order, labs)
 axb.invert_yaxis()
-axb.set_xlim(-3.45, 2.25)
+axb.set_xlim(-3.55, 2.25)
 axb.set_xticks([-3, -2, -1, 0, 1, 2])
 axb.set_ylim(len(order) - 0.4, -1.15)
 axb.set_xlabel("社区内 Hedges' g 的中位数")
@@ -151,10 +145,10 @@ charts.y_grid(axb, axis="x")
 ytr = axb.get_yaxis_transform()
 for i in order:
     v = vals[i]
-    tx = v - 0.10 if v >= 0 else v + 0.10
+    tx = v - 0.12 if v >= 0 else v + 0.12
     axb.text(tx, i, f"{v:+.2f}", ha="right" if v >= 0 else "left", va="center",
              fontsize=7.0, color=INK, zorder=5,
-             bbox=dict(boxstyle="round,pad=0.10", fc="white", ec="none"))
+             bbox=dict(boxstyle="round,pad=0.08", fc="white", ec="none"))
     axb.text(1.035, i, cnt[i], transform=ytr,
              ha="left", va="center", fontsize=7.0, color=SLATE, clip_on=False)
 axb.text(1.035, -0.95, "显著/项数", transform=ytr, ha="left", va="center",
