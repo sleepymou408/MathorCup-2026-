@@ -48,3 +48,4 @@
 |[R2-28 sd1j](round2_evidence/R2-28_sd1j.zip)|REVERT|width_error_spearman_core40，0.2746/0.2773|将三元尺度混入联合尺度可缩窄联合带，但完整谱联合覆盖为 .896。|
 |[R2-29 sd5j](round2_evidence/R2-29_sd5j.zip)|KEEP|width_error_spearman_core40，0.2769/0.2800|较强分歧收缩和半权联合尺度使完整谱联合宽从 4.916 至 4.595，覆盖为 .900。仅纳入下一轮组合复核。|
 |[R2-30 sdjcontrol](round2_evidence/R2-30_sdjcontrol.zip)|REVERT|width_error_spearman_core40，0.2786/0.2814|只混入强度尺度也会压缩带宽，但完整谱联合覆盖降至 .892。|
+|[R2-31 svr_all](round2_evidence/R2-31_svr_all.zip)|REVERT|core40_r2_mean，0.2608/0.2486/0.2603/0.2333|231 项双空间 SVR 的四端 R² 低于 44 项面板，不为此增加模型维度。|
