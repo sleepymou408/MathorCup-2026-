@@ -59,3 +59,4 @@
 |[R2-39 majorcache](round2_evidence/R2-39_majorcache.zip)|KEEP|style_top1_mean，0.5440/0.5333/0.5440/0.5053|三专家、扩展凸组合和风格路由的组合基准。分流沿用旧 faults 头，四档的绿灯 FNR 与参照一致。|
 |[R2-40 shortcache](round2_evidence/R2-40_shortcache.zip)|KEEP|style_top1_mean，0.5600/0.5347/0.5480/0.5040|去掉二次核后，两专家骨干的 Full、A3 两端感官 R² 均高于三专家组合；风格另以双空间双原型为准。|
 |[R2-41 faultanchor](round2_evidence/R2-41_faultanchor.zip)|REVERT|core40_r2_mean，0.2805/0.2631/0.2800/0.2429|只在 SVR 成员的五项缺陷加入专用浓度样条。EB 风格参考和直接风险局部上涨，但统一参考 70% PR-AUC、Full-50 R² 均低于三专家对照。|
+|[R2-42 svr_soft](round2_evidence/R2-42_svr_soft.zip)|REVERT|core40_r2_mean，0.2711/0.2526/0.2710/0.2343|较平滑的 RBF 和较小 C 对四端的感官精度均无益。|
