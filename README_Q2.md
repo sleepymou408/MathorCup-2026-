@@ -13,10 +13,10 @@
 |风格|双空间层次分类结合 44 项面板原型及按实测通道计算的原型。RAPS 在 40 个训练啤酒上选取惩罚与温度，另 160 个训练啤酒产生分位数。[各折参数](outputs/q2/round2_fitted_parameters.csv)|
 |感官|原六成员加逐目标 RBF-SVR、六个评分块各自的树。50 个输出均使用分组 OOF 凸组合，Core-40 的损失兼顾平方误差与平滑绝对误差。|
 |缺陷|五项领域标记稀疏逻辑概率与原五风险按 45%/55% 混合，经广义 Noisy-OR 生成报告并保留逐项归因。直接并集融合单列验证，操作分流使用独立的基础风险。[策略对照](outputs/q2/round2_triage_policy_comparison.csv)|
-|区间|66 个训练啤酒拟合非负尺度，独立的 134 个训练啤酒校准分位数。Core-40 使用预测强度、Copula 方差及原六成员的分歧；联合带单独取分位数。OOF 结果只解释为本数据上的经验覆盖。|
+|区间|66 个训练啤酒拟合非负尺度，独立的 134 个训练啤酒校准分位数。Core-40 使用预测强度、Copula 方差及原六成员的分歧，联合带单独取分位数。OOF 结果只解释为本数据上的经验覆盖。|
 |生产附表|[仪器分块缺失](outputs/q2/q2_instrument_block_missing.csv) 和 [Mondrian 前沿](outputs/q2/q2_mondrian_alpha_frontier.csv) 均可追溯到每个留出折。基础化验只保留 15 列，严重程度超出 70% 的 MCAR 校准范围。|
 
-主表继续使用原列名，`aps_*` 在本分支指实际部署的 RAPS。`p_union_noisy_or` 为五项稀疏混合概率的广义 Noisy-OR，JSON 中的五项贡献对应这个分数。三色标签由独立的操作分数和类别条件分位数给出。以下“夜间优化分支”一节记录第一轮方法。
+各版本依赖见 [正式运行环境与仪器协议](outputs/q2/q2_instrument_protocol.json)。主表继续使用原列名，`aps_*` 在本分支指实际部署的 RAPS。`p_union_noisy_or` 为五项稀疏混合概率的广义 Noisy-OR，JSON 中的五项贡献对应这个分数。三色标签由独立的操作分数和类别条件分位数给出。以下“夜间优化分支”一节记录第一轮方法。
 
 ## 一、目录结构
 
@@ -64,12 +64,15 @@ Mathorcup26_2/
 .\.venv\Scripts\python.exe -m q2.run_q2 --modes B0,A1,Full,A3,Full_ResMAE,Tabular_MAE --mcar-repeats 5 --supplemental
 .\.venv\Scripts\python.exe -m q2.eval_instrument_block_missing
 .\.venv\Scripts\python.exe -m q2.compare_round2
+# 复算同一骨干的区间、风格集及风险头消融
+.\.venv\Scripts\python.exe -m q2.eval_round2_controls
 
 # （可选）快速 1 折冒烟验证，输出到独立预览目录
 .\.venv\Scripts\python.exe -m q2.run_q2 --modes B0,A1,Full,A3 --max-folds 1 --mcar-repeats 2 --out-dir outputs/q2/_round2/smoke
 
 # 2. 渲染正式版 300 DPI 三大图（PNG + 矢量 PDF）
 .\.venv\Scripts\python.exe -m q2.plot_q2_figures
+.\.venv\Scripts\python.exe -m q2.plot_round2_industrial
 
 # 3. 运行严格 15 折独立防泄露、数学一致性机审与回归测试
 .\.venv\Scripts\python.exe -m q2.audit_q2_integrity --require-full-15-folds
