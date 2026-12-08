@@ -231,7 +231,7 @@ def architecture(demo):
               "模态 2  ·  附件 2\n231×231 Spearman 图 + 9 社区",
               "模态 3  ·  附件 3\n6→24 父子评分卡拓扑"]
     blocks = ["非参数高斯 Copula 补全\n与解析方差 $\\sigma^2_{\\mathrm{imp}}$",
-              "双空间风格与缺失率路由\nCore-40 逐维折内凸组合\n5 缺陷再校准 + Noisy-OR",
+              "双空间风格与收缩原型\n逐维 SVR、六块树与 Full-50 组合\n五项稀疏缺陷概率 + Noisy-OR",
               "附件 3  ·  6 语义块\n父子门控 OOF 岭校正"]
     for i,y in enumerate(ys):
         box(.02,y-.44,3.25,.88,GRAY,inputs[i])
@@ -240,8 +240,8 @@ def architecture(demo):
         arrow((3.28,y),(3.76,y))
     arrow((5.80,ys[0]-.45),(5.80,ys[1]+.56))
     arrow((5.80,ys[1]-.56),(5.80,ys[2]+.45))
-    outs = ["①  APS 风格预测集","②  感官强度校准边际区间\n     Core-40 联合预测带",
-            "③  再校准并集 / EB 风险\n     五缺陷归因与 OAV 溯源","④  基础风险 Mondrian 三色分流\n     黄灯 Top-3 补测推荐"]
+    outs = ["①  RAPS 风格预测集","②  感官强度校准边际区间\n     Core-40 联合预测带",
+            "③  五缺陷并集 / EB 风险\n     五缺陷归因与 OAV 溯源","④  独立 Mondrian 三色分流\n     黄灯 Top-3 补测推荐"]
     yo = [3.52,2.56,1.60,.64]
     # Collect the multitask heads and sensory correction before branching.
     for y in ys[1:]:
@@ -326,7 +326,7 @@ def dashboard(cal, eb, batch, demo):
     ax = chart(fig,[.093,.548,.369,.202],True)
     for key,label,c,mark,ls in [
             ('marginal_coverage_core40',"Core-40 边际",TEAL,"o","-"),('joint_coverage_core40',"Core-40 联合",NAVY,"s","--"),
-            ('aps_coverage',"APS 风格集",AMBER,"^","-."),('plain_cp_coverage_core40',"普通 Split-CP 边际",GRAY,"D",":")]:
+            ('aps_coverage',"RAPS 风格集",AMBER,"^","-."),('plain_cp_coverage_core40',"普通 Split-CP 边际",GRAY,"D",":")]:
         ax.plot(RATES,d[key],label=label,color=c,marker=mark,ls=ls,lw=1.7,ms=5,mfc=BG)
     ax.axhline(.90,label="90% 名义目标",color=RED,ls="--",lw=1)
     ax.set_ylabel("覆盖率")
@@ -341,7 +341,7 @@ def dashboard(cal, eb, batch, demo):
     strip = fig.add_axes([.546,.767,.402,.055])
     strip.axis("off")
     for j,(key,title,fmt) in enumerate([(None,"缺失率",".0%"),('width_error_spearman_core40',"宽度–误差 Spearman ρ",".2f"),
-                                        ('aps_mean_set_size',"APS 平均集合大小",".2f")]):
+                                        ('aps_mean_set_size',"RAPS 平均集合大小",".2f")]):
         y=.86-j*.33
         strip.text(0,y,title,fontsize=8.7,va="center",color=GRAY)
         for k,r in enumerate(RATES):
