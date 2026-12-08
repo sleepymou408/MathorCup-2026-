@@ -57,3 +57,4 @@
 |[R2-37 hybrid](round2_evidence/R2-37_hybrid.zip)|KEEP|style_top1_mean，0.5600/0.5347/0.5480/0.5040|完整谱偏重 44 项面板，高缺失加权实测子矩阵，修复单面板原型在 A3 70% 的回落。|
 |[R2-38 dual_hybrid](round2_evidence/R2-38_dual_hybrid.zip)|KEEP|style_top1_mean，0.5600/0.5360/0.5600/0.5053|双空间层次分类与双原型共用，Full、A3 的 0% Top-1 均为 .560，Top-3 和 Macro-F1 同升。|
 |[R2-39 majorcache](round2_evidence/R2-39_majorcache.zip)|KEEP|style_top1_mean，0.5440/0.5333/0.5440/0.5053|三专家、扩展凸组合和风格路由的组合基准。分流沿用旧 faults 头，四档的绿灯 FNR 与参照一致。|
+|[R2-40 shortcache](round2_evidence/R2-40_shortcache.zip)|KEEP|style_top1_mean，0.5600/0.5347/0.5480/0.5040|去掉二次核后，两专家骨干的 Full、A3 两端感官 R² 均高于三专家组合；风格另以双空间双原型为准。|
