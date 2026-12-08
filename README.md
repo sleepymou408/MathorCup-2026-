@@ -15,17 +15,25 @@
 .
 ├── shared/                      # 全局锁定·只读共享（协议 §1）
 │   ├── contract_config.py       # 协议 §3 全部静态常量（逐字摘录）
-│   ├── data_loader.py           # 五条铁律：主键/对齐/清洗/防泄露/折内预处理
+│   ├── data_loader.py           # Q2 零泄露数据加载、划分与 MCAR 掩码
+│   ├── q1_data_loader.py        # Q1 适配层（读取共享 0-based 划分与契约社区）
 │   ├── splits_3x5.json          # 统一 3×5 折划分（RepeatedStratifiedKFold, seed=2026）
 │   ├── louvain_communities_231.json   # 9 大社区 + 15 孤立节点（复用初赛 Q2）
 │   └── reference/               # 初赛冻结的证据库（化学规则 102 条 + 文献 35 篇）
-├── q1/                          # 问题一：低/无醇瓶颈诊断
-├── q2/                          # 问题二：多源融合与共形预警
+├── q1/                          # 问题一：低/无醇瓶颈诊断与 Round 3/4 模型及配方
+├── q2/                          # 问题二：多源融合、共形预警与 Round 2/3/4 评估
+├── integration/                 # Round 4 合流核验框架、哈希锁与契约社区视图
+├── paper/                       # 22 页 XeLaTeX 竞赛论文源码与编译版矢量 PDF
+├── paperfig/                    # PaperFig 统一出版绘图样式包
+├── paper_figs/                  # 正式图表与 algorithm2e 伪代码构建工程
 ├── outputs/
-│   ├── shared/                  # 数据审计表与 fig1
-│   ├── q1/                      # 交付件 CSV + fig2/fig3/fig4
-│   └── q2/                      # 交付件 CSV + fig5/fig6/fig7
-└── docs/                        # 协议、准备文档、绘图参考资产
+│   ├── q1/                      # Q1 封板交付件与 Round 3/4 归档结果
+│   ├── q2/                      # Q2 封板交付件与 Round 2/3/4 归档结果
+│   └── figures/                 # PaperFig 成品矢量/栅格图件（fig2–fig8, algo1–algo4）
+├── tests/                       # Q1 / Q2 / 合流回归测试（pytest）
+├── docs/                        # 准备文档、绘图参考资产与历史归档（docs/archive/）
+├── reproduce_round4.py          # Round 4 跨平台一键核验入口
+└── reproduce_round4.ps1         # Round 4 Windows 一键核验启动器
 ```
 
 ## Round 4 一键复现
@@ -40,12 +48,25 @@
 
 | 交付 | 入口 |
 |---|---|
+| 竞赛论文（XeLaTeX + 22 页矢量 PDF） | [论文 PDF](paper/MathorCup2026_TrackA_Semifinal_Paper.pdf) · [LaTeX 源码](paper/main.tex) |
+| PaperFig 图表与伪代码块 | [成品图件](outputs/figures/) · [图注说明](paper_figs/图注与说明.md) · [绘图工程](paper_figs/) · [样式包](paperfig/) |
 | Q1 封板预测、配方和化学护栏 | [Q1 验收](outputs/q1/round4/acceptance.json) · [主表](outputs/q1/q1_cv_model_comparison.csv) |
 | Q1 社区 | [契约字段表](integration/communities/fields.csv) · [新旧成员对照](integration/communities/membership_counts.csv) |
 | Q2 六模型、校准及仪器掉线 | [Q2 验收](outputs/q2/round4/acceptance.json) · [主表](outputs/q2/q2_cv_metrics_by_missing_rate.csv) |
 | 两代配方与两代裁判的留一核验 | [跨题 2×2 配对表](outputs/q2/round4/cross/cross_2x2.csv) |
 | 合流验收 | [机审报告](integration/acceptance/q2_audit_report.json) · [测试日志](integration/acceptance/pytest.txt) |
-| 原有绘图工程 | [PaperFig](paperfig/) · [图件](paper_figs/) |
+
+> **口径提示**：`outputs/q1/` 与 `outputs/q2/` 为 Round 4 封板数据；`paper/` 与 `outputs/figures/` 合入自 `integration/q1-q2-fixed`（对应 Q1 fused + Q2 Round 2 口径），如需在论文中引用 Round 4 数值请以 `outputs/*/round4/` 与 `integration/communities/` 为准。
+
+## 归档文档
+
+非核心规划稿、历史说明与早期合流质检报告已统一整理至 [`docs/archive/`](docs/archive/)：
+
+- [`2026年MathorCup赛道A复赛_研究方案_队内审阅稿.pdf`](docs/archive/2026年MathorCup赛道A复赛_研究方案_队内审阅稿.pdf)
+- [`research_plan.md`](docs/archive/research_plan.md)
+- [`MERGE_QC.md`](docs/archive/MERGE_QC.md)（早期 Q1+Q2 合流质检与 `integration/q1-q2-fixed` 记录）
+- [`README_Q2.md`](docs/archive/README_Q2.md)
+- [`问题一_Kaggle外部验证使用说明.md`](docs/archive/问题一_Kaggle外部验证使用说明.md)
 
 ## 关键口径速查
 
