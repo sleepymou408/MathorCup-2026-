@@ -95,8 +95,38 @@ def repeat_comparison():
     return result
 
 
+def triage_denominators():
+    """Expose exact denominators while keeping the contract's fold means unchanged."""
+    import json
+    from shared.data_loader import load_raw_dataset
+    ds = load_raw_dataset()
+    splits = json.loads((PROJECT_ROOT/"shared/splits_3x5.json").read_text(encoding="utf-8"))["splits"]
+    totals = {s["split_id"]: len(s["test_idx"]) for s in splits}
+    positives = {s["split_id"]: int(ds.y_defect_union[s["test_idx"]].sum()) for s in splits}
+    d = pd.read_csv(OUTPUT_Q2_DIR/"q2_mondrian_frontier_fold_records.csv")
+    d["positive_presentations"] = d.split_id.map(positives)
+    d["presentations"] = d.split_id.map(totals)
+    for key, numerator in (("green_misses", d.green_fnr*d.positive_presentations),
+                           ("red_presentations", d.red_rate*d.presentations),
+                           ("true_reds", d.red_precision.fillna(0)*d.red_rate*d.presentations)):
+        if not np.allclose(numerator, np.rint(numerator)):
+            raise ValueError(f"Cannot recover exact {key} from fold-level records")
+        d[key] = np.rint(numerator).astype(int)
+    keys = ["policy", "missing_rate", "alpha_safe", "alpha_defect"]
+    counts = d.groupby(keys)[["presentations","positive_presentations","green_misses",
+                              "red_presentations","true_reds"]].sum()
+    counts["pooled_green_fnr"] = counts.green_misses/counts.positive_presentations
+    counts["fold_mean_green_fnr"] = d.groupby(keys).green_fnr.mean()
+    counts["pooled_red_precision"] = counts.true_reds/counts.red_presentations.replace(0,np.nan)
+    counts["fold_mean_red_precision"] = d.groupby(keys).red_precision.mean()
+    counts.to_csv(OUTPUT_Q2_DIR/"round2_triage_denominators.csv", encoding="utf-8-sig")
+    return counts
+
+
+
 if __name__ == "__main__":
     overall = aggregate_comparison()
     repeats = repeat_comparison()
+    triage_denominators()
     print(f"Wrote {len(overall)} three-generation rows and {len(repeats)} repeat-level rows.")
 
