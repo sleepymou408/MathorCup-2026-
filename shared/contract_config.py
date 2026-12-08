@@ -6,7 +6,12 @@ from pathlib import Path
 
 # ==================== 0. 路径配置 ====================
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = PROJECT_ROOT / "2026年MathorCup大数据挑战赛-赛道A复赛" / "附件"
+# 附件目录容错：本仓库把 附件/ 放在仓库根；部分本地环境放在同名子目录下。
+_DATA_CANDIDATES = (
+    PROJECT_ROOT / "附件",
+    PROJECT_ROOT / "2026年MathorCup大数据挑战赛-赛道A复赛" / "附件",
+)
+DATA_DIR = next((p for p in _DATA_CANDIDATES if p.is_dir()), _DATA_CANDIDATES[0])
 SHARED_DIR = PROJECT_ROOT / "shared"
 Q2_DIR = PROJECT_ROOT / "q2"
 OUTPUT_DIR = PROJECT_ROOT / "outputs"

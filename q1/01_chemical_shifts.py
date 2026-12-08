@@ -54,16 +54,55 @@ def bh(p):
 
 
 def communities():
-    """9 大社区 + 15 孤立节点（复用初赛 Q2 的 Louvain 结果），并落盘供团队共享。"""
+    """9 大社区 + 15 孤立节点的 field→label 扁平映射，落盘供团队共享。
+
+    合并 Q2 分支后，`shared/louvain_communities_231.json` 是 Q2 的富元数据格式
+    （含 node_to_comm、modularity 等），且初赛归档 A2600718/ 已移出工作区。
+    因此按以下优先级取映射：
+      1) 已有的扁平版 louvain_communities_q1_flat.json（直接复用）
+      2) 从 Q2 富结构 node_to_comm 派生（列序号 → 社区）
+      3) 初赛 network_nodes.csv（仅当该归档仍在工作区）
+    """
+    flat_path = os.path.join(SHARED, "louvain_communities_q1_flat.json")
+    if os.path.exists(flat_path):
+        m = json.load(open(flat_path, encoding="utf-8"))
+        print(f"  社区映射（复用扁平版）：{len(m)} 字段")
+        return m
+
+    rich_path = os.path.join(SHARED, "louvain_communities_231.json")
+    if os.path.exists(rich_path):
+        rich = json.load(open(rich_path, encoding="utf-8"))
+        if isinstance(rich, dict) and "node_to_comm" in rich:
+            fields = dl.chem_fields()
+            n2c = rich["node_to_comm"]
+            # node_to_comm 覆盖全部 231 项，孤立节点须按 isolated_indices 强制标注
+            iso = set(int(i) for i in rich.get("isolated_indices", []))
+            m = {f: ("isolated" if i in iso else f"C{n2c[str(i)]}")
+                 for i, f in enumerate(fields) if str(i) in n2c}
+            for i, f in enumerate(fields):
+                m.setdefault(f, "isolated")
+            with open(flat_path, "w", encoding="utf-8") as fh:
+                json.dump(m, fh, ensure_ascii=False, indent=1)
+            n_com = len({v for v in m.values() if v != "isolated"})
+            print(f"  社区映射（由 Q2 node_to_comm 派生，按 isolated_indices 剔除孤立）："
+                  f"{len(m)} 字段，{n_com} 个非孤立社区，"
+                  f"{sum(1 for v in m.values() if v=='isolated')} 个孤立节点")
+            return m
+
     p = os.path.join(ROOT, "A2600718", "A2600718附件", "复现工程", "outputs",
                      "q2_retrain_v2", "network_nodes.csv")
+    if not os.path.exists(p):
+        raise FileNotFoundError(
+            "找不到社区映射来源：既无 louvain_communities_q1_flat.json，"
+            "也无含 node_to_comm 的 louvain_communities_231.json，"
+            "且初赛归档 A2600718/ 不在工作区。")
     nodes = pd.read_csv(p)
     m = {r.field: (r.group if str(r.group).startswith("M") else "isolated")
          for r in nodes.itertuples()}
-    with open(os.path.join(SHARED, "louvain_communities_q1_flat.json"), "w", encoding="utf-8") as fh:
+    with open(flat_path, "w", encoding="utf-8") as fh:
         json.dump(m, fh, ensure_ascii=False, indent=1)
     n_com = len({v for v in m.values() if v != "isolated"})
-    print(f"  社区映射：{len(m)} 字段，{n_com} 个非孤立社区，"
+    print(f"  社区映射（初赛 network_nodes）：{len(m)} 字段，{n_com} 个非孤立社区，"
           f"{sum(1 for v in m.values() if v=='isolated')} 个孤立节点")
     return m
 

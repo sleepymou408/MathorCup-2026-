@@ -1,7 +1,7 @@
 {
   "status": "PASS",
-  "utc": "2026-12-08T01:14:46.346331+00:00",
-  "require_full_15_folds": true,
+  "utc": "2026-12-08T02:49:16.963396+00:00",
+  "require_full_15_folds": false,
   "n_folds_detected": 15,
   "checks": {
     "static_leakage_scan": {
@@ -63,7 +63,8 @@
           "q2/verify_round2_release.py",
           "shared/__init__.py",
           "shared/contract_config.py",
-          "shared/data_loader.py"
+          "shared/data_loader.py",
+          "shared/q1_data_loader.py"
         ],
         "seed_sites": [
           [
@@ -343,7 +344,7 @@
             "self.seed + k"
           ],
           [
-            "shared/contract_config.py:17",
+            "shared/contract_config.py:22",
             "2026"
           ],
           [
@@ -451,6 +452,50 @@
           [
             "shared/data_loader.py:103",
             "sort_values"
+          ],
+          [
+            "shared/q1_data_loader.py:21",
+            "join"
+          ],
+          [
+            "shared/q1_data_loader.py:43",
+            "map"
+          ],
+          [
+            "shared/q1_data_loader.py:32",
+            "join"
+          ],
+          [
+            "shared/q1_data_loader.py:33",
+            "join"
+          ],
+          [
+            "shared/q1_data_loader.py:34",
+            "join"
+          ],
+          [
+            "shared/q1_data_loader.py:39",
+            "sort_values"
+          ],
+          [
+            "shared/q1_data_loader.py:54",
+            "join"
+          ],
+          [
+            "shared/q1_data_loader.py:85",
+            "sort_values"
+          ],
+          [
+            "shared/q1_data_loader.py:100",
+            "sort_values"
+          ],
+          [
+            "shared/q1_data_loader.py:85",
+            "join"
+          ],
+          [
+            "shared/q1_data_loader.py:100",
+            "join"
           ]
         ],
         "contract_imports": {
@@ -572,6 +617,18 @@
             "SENS_50",
             "SHARED_DIR",
             "mcar_mask_seed"
+          ],
+          "shared/q1_data_loader.py": [
+            "LOG10_37",
+            "IDENTITY_33",
+            "DERIVED_5",
+            "LOD_GLOBAL_FLOOR",
+            "COARSE_MAP_Q2_22",
+            "LOW_NO_ALL_8",
+            "LOW_NO_STRICT_6",
+            "CORE_40",
+            "SENS_50",
+            "AF_30"
           ]
         },
         "mask_offsets": [
@@ -833,7 +890,7 @@
         "max_abs_errors": {
           "mean": 0.0,
           "pdr": 0.0,
-          "wilcoxon": 0.0
+          "wilcoxon": 2.168404344971009e-19
         },
         "comparisons": {
           "mean": 144,
@@ -1157,20 +1214,20 @@
     "outputs/q2/q2_conformal_calibration.csv": "01c44786bb2b96d88c9f698057af934424b7b4009a49b27847cd9d5eb2151df5",
     "outputs/q2/q2_style_eb_threshold_comparison.csv": "640c245fa0df6734f3a7fa8d1647dd0a6bc45346e7ab2b6ca77076f71640b851",
     "outputs/q2/q2_batch_demo_cases.json": "76f8a6714a818ab2059e7dd0289a0e2f07c8b79f5a1ace7efeebc319d5ca861a",
-    "q2/__init__.py": "07d4fa505b9cbb1369e5a33aacac4a46fcecb254f7f44026a664f10bec15dc26",
-    "q2/compare_round2.py": "1e8bcc20b899c90e27775d3ade7ed96cfde99a37d645edb8651cb809f0904a44",
+    "q2/__init__.py": "89a7becc89be9d29e7dd24972a1a420ac1366e20b5709ccaca94a8575d655ccc",
+    "q2/compare_round2.py": "ecf2e60d457b492aefbc49f5c86c0b7575dd8ff72bb7203ad14f38929d4b1a4e",
     "q2/conformal_engine.py": "e4b4da610932bfc17bead6fb6593ff6078c4448e0fb96ca5dc103e55d39ecd6b",
     "q2/copula_imputer.py": "f075c49ee069133de4039926037892cb28ff58d3526b6fa4be64443016bab4cc",
     "q2/eb_defect_risk.py": "3c0ffb2ab4d3dc97850483e7068618a5707cb2f1b69390e901560f26f8eba23f",
     "q2/eval_instrument_block_missing.py": "5533884db1732ec614ecb1b13b349e6d5c1622f5906b5a43c146a91e0751544a",
-    "q2/eval_round2_controls.py": "be220d597cd22be769cdd8e0d9787d94b6ef5ee5a14e70b853530261648f789d",
+    "q2/eval_round2_controls.py": "5eb450cb2ff625d9a720e0bbd21876775d75be9951061184e7e064f443833f0f",
     "q2/inspect_beer57.py": "4d8f4cc2abd88e0a6dfd9542238fb97a4f86c1497c99e01c4c943b2f20e4b9e3",
     "q2/metrics_utils.py": "ce18d931ef7ec716a38d0d4180aa958f30c0bbd632052916fee212c63e947ec1",
     "q2/multitask_models.py": "c0c7f76ab553bda699ee9fd51bb2c62bbf52e4e76cb76cc3365b995c3672864f",
     "q2/optional_residual_mae.py": "4ebe3a12ab264dceeb144eb0f87e810b0e8782725a47ed438f5368e14e1712c3",
     "q2/panel.py": "95da79c302090b34d798ab7e94e14dedfed80746986f73baf3bd4cf2601387ef",
     "q2/plot_q2_figures.py": "d8027fe28166d4a2d4618133e61f2c2b262fa543c0ab8ff5d6993eb8ef4de5d5",
-    "q2/plot_round2_industrial.py": "a065c764a27fb90da1808b452790f07d741f2391f873b10a40834599617b250b",
+    "q2/plot_round2_industrial.py": "dedce7cb43f170c8083735eac50b21d86f37eddae09af22257dac5ee044dce41",
     "q2/q1_recipe_cross_check.py": "374fd9d2147fb1a6389917f78118ccaa21d5f2f68e70127bb44ed601b8b95ee4",
     "q2/round2_settings.py": "99c3dedf45441550764cdabf521e8d4e40a374e078096465b4290d6956fd4df0",
     "q2/run_q2.py": "f65b2471cc3ab73c268a40678b99c0124104e48b2c2f3c43cf5f2fd512121e2d",
@@ -1178,15 +1235,16 @@
     "q2/smoke_test_fold0.py": "e8a8ca784f16c3d74e024a7454a524bcd54712ed1488a3780a2ed99fbcfd0393",
     "q2/style_specialist.py": "053f43c89a7bb9371049b201b74ccc8b8ac33bc59d4a4cfb5f3999d7a4227890",
     "q2/union_risk.py": "bd47cf18e42be51c8a08433212fe23d2d819517a22507f3c3359cf74be91b27d",
-    "q2/verify_round2_release.py": "5d8c11f757dec8dac7ba86b9927ebfe21cc7b6e6f3f2679b9308bcd96f1087d3",
-    "shared/__init__.py": "d69e327726407a40bf8d6528071ee231d6290cc734db1bfec85b3041d058c47e",
-    "shared/contract_config.py": "04797ce3cbfbda5efdc6ea3bb43f8774158912f869ce27af6749b72a25a8f093",
+    "q2/verify_round2_release.py": "9ede97acfd457f8fd65681e00e5d5b5d25e0707b8498cc0a7ef7a7b3342fda3d",
+    "shared/__init__.py": "9e60ad0f723e0053aa9d5751ad584a6a99ad631ddfaa5c1abb1936f93ac60ce5",
+    "shared/contract_config.py": "c4218b5a4471cab41e349a074f73cc01b13f2cf39a68221e775462df9d3ebd94",
     "shared/data_loader.py": "bd60e3c848e802308ae2acd48d5181c1259e4196b8969138bf86d317c1f2662a",
-    "团队并行开发_全局口径与接口锁定协议.md": "be289df0019e87f6caffbed11f1cadcd9b1f0b5aa4c86126e4335dbb9b6cffd0",
+    "shared/q1_data_loader.py": "08cb7c9dcbc30c9f4df75ef5f013c7c60acf578462925e1fcedd92ff18dc9432",
+    "团队并行开发_全局口径与接口锁定协议.md": "059612c4a4e8b3cf2e84d4db2d5dafa580e6d92d29041036abffff5189fffdf0",
     "shared/splits_3x5.json": "f9a9c7893ca05954e4d7fe9e694c2188b04c48675c306dc613b63d1023232be7",
     "shared/louvain_communities_231.json": "1372b4c11eecd7f180c646f00b2f77502b15ce40bd998c9cfa4be36a257d85a4",
-    "2026年MathorCup大数据挑战赛-赛道A复赛/附件/1.csv": "419849227a02e0c792cd405e6865035b7f58af1a92efa362dbb68a7ca2882f69",
-    "2026年MathorCup大数据挑战赛-赛道A复赛/附件/2.csv": "415709ac10f2f730d31f249bd6ac108250bdfbfd62e0055f4d8db9b41ec9cc4c",
-    "2026年MathorCup大数据挑战赛-赛道A复赛/附件/4.csv": "43a7b38682ed81ce64d97ebc1874c09dffac023ade4877f34e3c83ef7d42dc1c"
+    "附件/1.csv": "419849227a02e0c792cd405e6865035b7f58af1a92efa362dbb68a7ca2882f69",
+    "附件/2.csv": "415709ac10f2f730d31f249bd6ac108250bdfbfd62e0055f4d8db9b41ec9cc4c",
+    "附件/4.csv": "43a7b38682ed81ce64d97ebc1874c09dffac023ade4877f34e3c83ef7d42dc1c"
   }
 }

@@ -64,8 +64,12 @@ def load_community_map(fields):
     rich = json.load(open(os.path.join(SHARED, "louvain_communities_231.json"), encoding="utf-8"))
     if isinstance(rich, dict) and "node_to_comm" in rich:
         n2c = rich["node_to_comm"]
-        return {f: (f"C{n2c[str(i)]}" if str(i) in n2c else "isolated")
-                for i, f in enumerate(fields)}
+        iso = set(int(i) for i in rich.get("isolated_indices", []))
+        m = {f: ("isolated" if i in iso else f"C{n2c[str(i)]}")
+             for i, f in enumerate(fields) if str(i) in n2c}
+        for i, f in enumerate(fields):
+            m.setdefault(f, "isolated")
+        return m
     return rich
 
 

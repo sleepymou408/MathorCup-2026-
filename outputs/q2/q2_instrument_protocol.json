@@ -8,7 +8,7 @@
   },
   "shared_sha256": {
     "data_loader.py": "bd60e3c848e802308ae2acd48d5181c1259e4196b8969138bf86d317c1f2662a",
-    "contract_config.py": "04797ce3cbfbda5efdc6ea3bb43f8774158912f869ce27af6749b72a25a8f093"
+    "contract_config.py": "c4218b5a4471cab41e349a074f73cc01b13f2cf39a68221e775462df9d3ebd94"
   },
   "model_code_sha256": {
     "panel.py": "95da79c302090b34d798ab7e94e14dedfed80746986f73baf3bd4cf2601387ef",

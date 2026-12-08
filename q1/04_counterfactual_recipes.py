@@ -143,7 +143,8 @@ def main():
     B = (a_k[:, None] * W * ys[:, None]).sum(0)
 
     # ---- 气味阈值上限：酯类与高级醇不得越过 8.xlsx 的 sensory threshold（防"溶剂味"等新毛病）
-    th_tab = pd.read_excel(os.path.join(ROOT, "附件", "8.xlsx"), sheet_name="Sensory thresholds")
+    th_tab = pd.read_excel(os.path.join(ROOT, "附件", "8.xlsx"), sheet_name="Sensory thresholds",
+                          usecols=["field_name_python", "field_name_R", "threshold_median"])
     THR = {}
     for r in th_tab.itertuples():
         v = getattr(r, "threshold_median", np.nan)

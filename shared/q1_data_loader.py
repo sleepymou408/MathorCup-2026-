@@ -23,11 +23,15 @@ DROP_7 = ["palate_acetaldehyde", "palate_acetate", "palate_dentist"]
 
 
 def load_raw():
-    """按 beer 对齐读取 1/4/7 与 8.xlsx（只读，不做任何变换）。"""
+    """按 beer 对齐读取 1/4/7（只读，不做任何变换）。
+
+    注意：8.xlsx 含 `GBM importance MDI` 与 `GBM SHAP Values` 两张泄露敏感表，
+    此处**不整本打开**。需要阈值等许可表时，由使用方显式指定 sheet_name 与 usecols
+    单独读取（见 q1/04_counterfactual_recipes.py 的气味阈值读取）。
+    """
     t1 = pd.read_csv(os.path.join(DATA, "1.csv"))
     t4 = pd.read_csv(os.path.join(DATA, "4.csv"))
     t7 = pd.read_csv(os.path.join(DATA, "7.csv"))
-    x8 = pd.ExcelFile(os.path.join(DATA, "8.xlsx"))
 
     for name, df in (("1.csv", t1), ("4.csv", t4), ("7.csv", t7)):
         assert "beer" in df.columns, f"{name} 缺少 beer 主键"
@@ -42,7 +46,7 @@ def load_raw():
     t7 = t7.drop(columns=[c for c in DROP_7 if c in t7.columns])
     assert t7.shape[1] == 189 - 3, f"7.csv 清洗后应为 186 列，实际 {t7.shape[1]}"
 
-    return dict(t1=t1, t4=t4, t7=t7, x8=x8)
+    return dict(t1=t1, t4=t4, t7=t7)
 
 
 def chem_fields():

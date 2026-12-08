@@ -20,3 +20,6 @@ outputs/q2/q2_paper_section.md text eol=lf
 outputs/q2/q2_*.csv text eol=crlf
 outputs/q2/round2_*.csv text eol=crlf
 outputs/q2/q2_batch_demo_cases.json text eol=crlf
+
+# Q1 交付件按字节保存，避免 CRLF/LF 漂移影响可复现性
+outputs/q1/q1_*.csv -text
