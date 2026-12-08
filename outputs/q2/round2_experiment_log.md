@@ -55,3 +55,4 @@
 |[R2-35 svrblock](round2_evidence/R2-35_svrblock.zip)|KEEP|core40_r2_mean，0.2822/0.2641/0.2821/0.2440|核与分组树合用比单用任一组的 Core-40 两端更好。|
 |[R2-36 dual_obs](round2_evidence/R2-36_dual_obs.zip)|KEEP|style_top1_mean，0.5400/0.5347/0.5480/0.5133|双空间与实测子矩阵原型组合让 A3 高缺失和两个完整谱都受益，继续与小面板原型比较。|
 |[R2-37 hybrid](round2_evidence/R2-37_hybrid.zip)|KEEP|style_top1_mean，0.5600/0.5347/0.5480/0.5040|完整谱偏重 44 项面板，高缺失加权实测子矩阵，修复单面板原型在 A3 70% 的回落。|
+|[R2-38 dual_hybrid](round2_evidence/R2-38_dual_hybrid.zip)|KEEP|style_top1_mean，0.5600/0.5360/0.5600/0.5053|双空间层次分类与双原型共用，Full、A3 的 0% Top-1 均为 .560，Top-3 和 Macro-F1 同升。|
