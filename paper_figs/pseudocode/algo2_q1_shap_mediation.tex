@@ -1,0 +1,32 @@
+% =====================================================================
+%  算法 2｜闭式 Shapley 账本与乘积系数中介（对应图 4）
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmalgo.tex}
+\setcounter{algocf}{1}
+\begin{document}
+\begin{minipage}{15.6cm}
+\begin{algorithm}[H]
+\caption{社区层闭式 Shapley 失分账本与四路径乘积系数中介}
+\KwIn{化学矩阵 $\mathbf{X}$；C1 全醇对照 $\mathcal T$（$|\mathcal T|=73$）；低/无醇 $\mathcal L$（$|\mathcal L|=8$）；
+      感官目标 $\{y_t\}_{t=1}^{22}$；社区划分 $\mathcal C=\{C_0,\dots,C_8,\text{isolated}\}$；
+      路径集 $\mathcal P$：酯类$\to$aftertaste、醇-甘油$\to$body、GFS$\to$sweetness、总酸$\to$acidity；$B=2000$}
+\KwOut{社区层 SHAP 占比账本 $s_{tc}$ 与方向一致性 $\kappa_t$；4 条路径的中介比例 $\pi$ 及其 95\% CI}
+仅以 $\mathcal T$ 的列中位数插补、均值与标准差标准化，得 $\mathbf z$\;
+\For{每个感官目标 $t$}{
+  在 $\mathcal T$ 上拟合 Ridge（$\alpha=300$）得 $\hat y_t$，目标先标准化、预测后还原尺度\;
+  闭式 Shapley：$\varphi_{ij}=\hat w_j\,z_{ij}\,\sigma_{y_t}$，$j=1,\dots,231$，对 $\mathcal L$ 取平均得 $\bar\varphi_{tj}$\;
+  社区聚合 $\Phi_{tc}=\sum_{j\in c}\bar\varphi_{tj}$，占比 $s_{tc}=100\,|\Phi_{tc}|\big/\sum_{c'}|\Phi_{tc'}|$\;
+  预测落差 $\hat\Delta_t=\sum_j\bar\varphi_{tj}$，$\kappa_t=\mathbf 1\big[\operatorname{sign}(\hat\Delta_t)=\operatorname{sign}(\Delta_t)\big]$\;
+}
+\For{每条机理路径 $(M,Y)\in\mathcal P$}{
+  $a=\bar M_{\mathcal L}-\bar M_{\mathcal T}$，以 OLS 拟合 $Y\sim\mathbf 1[\mathcal L]+M$ 得 $b$ 与 $c'$，$c=\bar Y_{\mathcal L}-\bar Y_{\mathcal T}$\;
+  间接效应 $ab$，中介比例 $\pi=ab/c$\;
+  \For{$r=1$ \KwTo $B$}{对 $\mathcal L$ 与 $\mathcal T$ 分别有放回重采样，重算 $a_rb_r$ 与 $\pi_r$ 并累积}
+  取 $\pi$ 的 2.5 与 97.5 分位为 95\% CI\;
+}
+\KwRet{$\{s_{tc},\kappa_t\}$ 与 $\{\pi,\text{CI}_{2.5},\text{CI}_{97.5}\}_{4\text{ 条路径}}$}
+\end{algorithm}
+\end{minipage}
+\end{document}

@@ -1,0 +1,27 @@
+% =====================================================================
+%  算法 1｜双路风格原型匹配与三法表决（对应图 2）
+%  编译：paper_figs\build_algo.ps1 -Src paper_figs\pseudocode\algo1_q1_style_matching.tex
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmalgo.tex}
+\setcounter{algocf}{0}
+\begin{document}
+\begin{minipage}{15.6cm}
+\begin{algorithm}[H]
+\caption{低/无醇样酒的双路风格原型匹配与三法表决}
+\KwIn{化学矩阵 $\mathbf{X}\in\mathbb{R}^{250\times231}$；低/无醇集合 $\mathcal L$（$|\mathcal L|=8$）；
+      C1 全醇对照 $\mathcal T$（$|\mathcal T|=73$）；特征基 $\mathcal B$（含/去乙醇两版）}
+\KwOut{每款的硬归位 $c_i$、三法一致标志 $a_i$、一致率 $\bar a$}
+以 $\mathcal T$ 估计列中位数并插补，再按 $\mathcal T$ 的均值与标准差做 $z$ 标准化\;
+在 $\mathcal T$ 上拟合 L2 多项 Logistic（$C=0.05$），得后验 $P(C_k\mid\mathbf z_i)$，$k=1,\dots,6$\;
+$c_i^{(1)}=\arg\max_k P(C_k\mid\mathbf z_i)$\;
+以全局 Ledoit--Wolf 收缩协方差 $\hat{\boldsymbol\Sigma}$ 计算
+$d_{ik}=\big[(\mathbf z_i-\boldsymbol\mu_k)^{\top}\hat{\boldsymbol\Sigma}^{-1}(\mathbf z_i-\boldsymbol\mu_k)\big]^{1/2}$，取 $c_i^{(2)}=\arg\min_k d_{ik}$\;
+取 $\mathbf z_i$ 的 5 个最近邻，$c_i^{(3)}=\arg\max_k\sum_{r\in\mathcal N_5(i)}\mathbf 1[\,y_r=k\,]$\;
+$a_i=\mathbf 1\big[c_i^{(1)}=c_i^{(2)}=c_i^{(3)}\big]$，硬归位取 $c_i=c_i^{(1)}$，$i\in\mathcal L$\;
+对 $\mathcal B=x_{\rm base}^{-\rm EtOH}$（剔除乙醇列）重复上述 1--6 步，得 $\bar a_{\rm ex}$\tcp*{一致率 62.5\%$\rightarrow$75\%，乙醇在污染相似度度量}
+\KwRet{$\{(c_i,a_i)\}_{i\in\mathcal L}$，$\bar a$ 与 $\bar a_{\rm ex}$}
+\end{algorithm}
+\end{minipage}
+\end{document}

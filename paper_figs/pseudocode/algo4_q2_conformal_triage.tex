@@ -1,0 +1,28 @@
+% =====================================================================
+%  算法 4｜Mask-Conditional 共形区间与 Mondrian 三色分诊（对应图 8）
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmalgo.tex}
+\setcounter{algocf}{3}
+\begin{document}
+\begin{minipage}{15.6cm}
+\begin{algorithm}[H]
+\caption{缺失自适应共形区间与三色分诊}
+\KwIn{折外预测 $\hat y_i$ 与插补方差 $\hat\sigma^{2}_{{\rm imp},i}$；缺失率 $r_i$；风格后验 $\mathbf P_i$；
+      $\alpha=0.10$；分桶 $\mathcal R=\{0,0.3,0.5,0.7\}$；RAPS 超参网格 $(k,\lambda)$}
+\KwOut{边际与联合共形区间；三色分诊标签；黄灯批次的 Top-3 补测清单}
+把每个桶内的校准单元按 beer 二分为尺度半与分位数半，两半互不重叠\;
+\For{每个桶 $b\in\mathcal R$}{
+  在尺度半上拟合局部尺度 $\hat s_i=a_b+k_b\,u_i$，$u_i$ 由 $\hat\sigma^{2}_{{\rm imp},i}$ 标准化而来\;
+  在分位数半上取分数 $r_i=|y_i-\hat y_i|/\hat s_i$ 的 $\lceil(n+1)(1-\alpha)\rceil$ 阶次序统计量 $\hat q_b$\;
+  联合区间取 $\max_{c\in{\rm Core40}}r_{ic}$ 的同阶分位数 $\hat q_b^{\rm joint}$\;
+  风格集 $\mathcal S_i$：以 RAPS 校准分数（含 $k$ 与 $\lambda$ 惩罚）取同阶分位数得到\;
+}
+边际区间 $[\hat y_i-\hat s_i\hat q_b,\ \hat y_i+\hat s_i\hat q_b]$，联合区间同法配 $\hat q_b^{\rm joint}$\;
+若 $\mathcal S_i$ 为单元素且并集风险 $\le$ 阈值则判绿；若 EB 并集概率 $>$ 阈值则判红；否则判黄\;
+黄灯批次按边际宽度缩减量 $\Delta{\rm PIW}$ 排序，取前 3 个化合物作为补测建议\;
+\KwRet{区间、三色标签与补测清单}
+\end{algorithm}
+\end{minipage}
+\end{document}

@@ -1,0 +1,32 @@
+% =====================================================================
+%  算法 3｜约束反事实配方优选（对应图 5）
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmalgo.tex}
+\setcounter{algocf}{2}
+\begin{document}
+\begin{minipage}{15.6cm}
+\begin{algorithm}[H]
+\caption{四重护栏下的稀疏杠杆反事实配方优选}
+\KwIn{样酒 $\mathbf x_0\in\mathbb{R}^{231}$；线性代理权重 $\mathbf B=\partial\hat y/\partial z_j$；同风格 P5--P95 界 $[\ell_j,h_j]$；
+      缺陷上限（DMS、双乙酰、4VG，$t2n$ 取不增）；气味阈值 $\tau_j$（11 项酯与醇）；
+      杠杆白名单 $\mathcal J$（18 项）；稀疏上限 $K=8$；罚参数网格 $\Lambda$}
+\KwOut{杠杆集 $\mathcal S$、调整量 $\mathbf u$、护栏报告与落差缩小比例}
+锁定乙醇索引 $j_{\rm EtOH}$：$\ell_{j}=h_{j}=x_{0,j}$，即不可增亦不可减\;
+\For{$\lambda\in\Lambda$（升序）}{
+  $\mathbf u\gets\mathbf 0$，$\mathcal S\gets\varnothing$，$\mathbf x\gets\mathbf x_0$\;
+  \For{$k=1$ \KwTo $K$}{
+    对每个 $j\in\mathcal J\setminus\mathcal S$ 取可行的物理上界
+    $h_j'=\min\{h_j,\mathrm{cap}_j,\tau_j\}$（$\hat B_j<0$ 时用下界 $\ell_j$），步长 $\Delta u_j=(h_j'-x_j)/\sigma_j$\;
+    增益 $g_j=\lambda\hat B_j\,\Delta u_j-\tfrac12\Delta u_j^{2}$；若 $\max_j g_j\le 0$ 则跳出本层\;
+    $j^{\star}=\arg\max_j g_j$，更新 $\mathbf u_{j^{\star}}$、$\mathbf x_{j^{\star}}$ 并入 $\mathcal S$\;
+  }
+  若 $|\mathcal S|\ge 6$，记录本轮为候选，并以满足该条件的最小 $\lambda$ 定稿\;
+}
+复核 30 项护栏（缺陷 4、气味 11、乙醇锁定、同风格区间），任一项越界即回退对应杠杆\;
+以观测落差归一计算感官收益 $100\,\Delta\hat y/(-\Delta y)$\;
+\KwRet{$\mathcal S$、$\mathbf u$、护栏报告与三款样酒的落差缩小比例}
+\end{algorithm}
+\end{minipage}
+\end{document}
