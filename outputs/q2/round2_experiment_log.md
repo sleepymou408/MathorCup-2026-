@@ -66,3 +66,4 @@
 |[R2-46 joint20](round2_evidence/R2-46_joint20.zip)|REVERT|width_error_spearman_core40，0.2773/0.2830|不加分歧的 20% 联合尺度为归因对照，最终按四档同时覆盖与宽度选取。|
 |[R2-47 joint50](round2_evidence/R2-47_joint50.zip)|REVERT|width_error_spearman_core40，0.2773/0.2830|不加分歧的半权联合尺度未提供明确额外收益。|
 |[R2-48 rquarter](round2_evidence/R2-48_rquarter.zip)|REVERT|mean_set_size，4.3320/4.6760|在 66/134 分组上降低预测分数位置，强骨干的 0% 和 50% 仍低于 .90。|
+|[R2-49 rzero](round2_evidence/R2-49_rzero.zip)|REVERT|mean_set_size，4.6840/5.1040|保留所有交叉类的保护提高覆盖，但集合体积也明显增加。|
