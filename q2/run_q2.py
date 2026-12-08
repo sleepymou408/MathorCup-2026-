@@ -282,6 +282,7 @@ def run_experiments(
     mcar_repeats: int = MCAR_REPEATS,
     out_dir: Path = OUTPUT_Q2_DIR,
     supplemental=None,
+    fold_indices=None,
 ) -> None:
     if mcar_repeats<1 or (max_folds is not None and max_folds<1):
         raise ValueError("At least one outer fold and MCAR draw are required")
@@ -294,8 +295,8 @@ def run_experiments(
         splits = splits[: int(max_folds)]
     louv_global = get_or_create_louvain_communities(ds.R2_spearman, ds.chem_cols)
 
-    fine_classes = sorted(set(ds.y_fine))
-    coarse_classes = sorted(set(ds.y_coarse))
+    fine_classes = sorted(COARSE_MAP_Q2_22)
+    coarse_classes = sorted(set(COARSE_MAP_Q2_22.values()))
     f2i = {c: i for i, c in enumerate(fine_classes)}
     y_fine_idx_all = np.array([f2i[s] for s in ds.y_fine], dtype=int)
     Y_sens_all = ds.Y_sens.to_numpy(dtype=np.float64)
@@ -310,7 +311,10 @@ def run_experiments(
 
     print(f"[Q2 Runner] Starting sweep: modes={list(modes)}, folds={len(splits)}, MCAR_repeats={mcar_repeats}")
 
+    from q2.round3_release import Release,spec
+    sample_evidence=[]; split_evidence=[]; arrays=[]
     for s_idx, sp in enumerate(splits):
+        if fold_indices is not None and s_idx not in fold_indices:continue
         t_fold = time.time()
         split_id = sp["split_id"]
         tr = np.asarray(sp["train_idx"], dtype=int)
@@ -320,16 +324,21 @@ def run_experiments(
         # Precompute A3 fold-internal correlation graph only if A3 is requested
         R_tr = None
         louv_tr = None
-        if "A3" in modes:
+        if modes:
             R_tr = compute_fold_spearman_matrix(ds.X_raw[tr])
             louv_tr = compute_louvain_from_matrix(R_tr, ds.chem_cols, threshold=0.40, seed=fold_seed)
 
+        reused=None
         for mode in modes:
-            R_use = R_tr if mode == "A3" else ds.R2_spearman
-            louv_use = louv_tr if mode == "A3" else louv_global
+            R_use = R_tr
+            louv_use = louv_tr
             need_inner_oof = mode in ("Full", "A3", "Full_ResMAE")
 
-            bundle = fit_fold_pipeline(
+            use_spectral=(mode=="Full" and spec()['spectral'])
+            if mode=="A3" and reused is not None:
+                bundle=reused
+            else:
+                bundle = fit_fold_pipeline(
                 ds.X_raw[tr],
                 ds.M_orig[tr],
                 Y_sens_all[tr],
@@ -343,8 +352,10 @@ def run_experiments(
                 mode=mode,
                 eval_rates=MISSING_RATES,
                 seed=fold_seed,
-                build_inner_oof=need_inner_oof,
-            )
+                build_inner_oof=need_inner_oof,spectral=use_spectral,
+                )
+            if mode=="Full" and not use_spectral:reused=bundle
+            release=None
 
             # Fit Astra Wave-1 statistical engines strictly on inner OOF for Full & A3
             eb_model: Optional[HierarchicalEBStyleThreshold] = None
@@ -373,41 +384,14 @@ def run_experiments(
                         bundle.inner_oof_by_rate,ds.y_defect_union[tr],ds.chem_cols)
                 # 3. Mask-Conditional Locally Weighted OOF-Conformal + APS + Mondrian Triage (Full only)
                 if mode == "Full":
-                    # Keep the validated operational triage score separate from the
-                    # recalibrated probability reported for ranking and attribution.
-                    triage_or = GeneralizedNoisyOR(l2=0.05).fit(
-                        np.vstack([bundle.inner_oof_by_rate[r]["p_def5_base"] for r in (0.0, 0.5)]),
-                        y_oof_union,
-                    )
-                    n_tr = len(tr)
-                    sample_ids = np.arange(n_tr, dtype=int)
-                    oof_reg = {}
-                    oof_aps = {}
-                    oof_triage = {}
-                    for r in MISSING_RATES:
-                        b = bundle.inner_oof_by_rate[r]
-                        oof_reg[r] = {
-                            "y_true": b["y_sens_true"],
-                            "y_pred": b["y_sens_pred"],
-                            "var_imp": b["var_imp"],
-                            "sd_ens": b["sd_ens"],
-                            "sample_id": sample_ids,
-                        }
-                        oof_aps[r] = {
-                            "y_true_idx": y_fine_idx_all[tr],
-                            "probs": b["p_fine_raw"],
-                            "sample_id": sample_ids,
-                        }
-                        oof_triage[r] = {
-                            "y_true": ds.y_defect_union[tr],
-                            "p_oof": triage_or.predict_proba(b["p_def5_base"]),
-                        }
-                    cp_reg = regression_calibrator(fold_seed).fit(
-                        oof_reg, bundle.W_sens, alpha=CONFORMAL_ALPHA, core_idx=CORE_40_IDX
-                    )
-                    aps_cls = style_calibrator(fold_seed).fit(oof_aps, alpha=CONFORMAL_ALPHA)
-                    triage_cls = MondrianRiskTriage().fit(oof_triage, alpha_safe=0.10, alpha_defect=0.10)
-
+                    release=Release().fit(ds.X_raw[tr],Y_sens_all[tr],ds.y_fine[tr],ds.chem_cols,bundle,risk_head,fold_seed)
+                    honest=release.honest
+                    cp_reg,aps_cls,triage_cls=honest.cp,honest.aps,honest.tri
+                    oof_triage=honest.tri_buckets
+                    split_evidence.append(dict(split_id=split_id,
+                        point_train=ds.beer_ids[tr].tolist(),test=ds.beer_ids[te].tolist(),
+                        calibration_model_train=ds.beer_ids[tr[honest.fit_ids_]].tolist(),
+                        calibration=ds.beer_ids[tr[honest.cal_ids_]].tolist()))
                     if supplemental is not None:
                         policies={"operational":oof_triage}
                         for name,head in (("sparse_noisy_or",risk_head),("direct_fusion",comparison_head)):
@@ -424,12 +408,17 @@ def run_experiments(
                     out = predict_fold_bundle(bundle, X_te_m)
 
                     demo_out=out
-                    if risk_head is not None:
+                    if release is not None:
+                        out,p_union,p_component,p5=release.point(X_te_m,out)
+                        demo_out={**out,"p_def5":p5}
+                    elif risk_head is not None:
                         p_union,p_component,p5=risk_head.predict(out)
                         demo_out={**out,"p_def5":p5}
                     else:
                         p_union=p_component=1.0-np.prod(1.0-out["p_def5"],axis=1)
 
+                    if mode in ("Full","A3"):
+                        arrays.append((mode,split_id,r,mrep,ds.beer_ids[te].copy(),out["p_fine"].copy(),out["y_sens"].copy(),p_union.copy(),p5.copy()))
                     metrics = evaluate_predictions(
                         y_fine_idx_true=y_fine_idx_all[te],
                         p_fine=out["p_fine"],
@@ -452,14 +441,20 @@ def run_experiments(
 
                     # Full-model Conformal Calibration, EB Style Threshold Comparison & Demo Cases
                     if mode == "Full" and cp_reg is not None and aps_cls is not None and triage_cls is not None and eb_model is not None:
-                        cp_eval = cp_reg.evaluate(Y_sens_all[te], out["y_sens"], out["var_imp"], r, CORE_40_IDX, sd_ens=out["sd_ens"])
-                        set_probs=untempered_style_probs(out["p_fine"],bundle.style_clean.temperature_)
-                        aps_eval = aps_cls.evaluate(y_fine_idx_all[te], set_probs, r)
-                        p_triage = triage_or.predict_proba(out["p_def5_base"])
-                        tri_eval = triage_cls.evaluate(ds.y_defect_union[te], p_triage, r)
+                        intervals,aps_sets,p_triage,ctr,key=honest.predict(X_te_m,out,r)
+                        cp_eval=honest.evaluate(intervals,ctr,key,out,Y_sens_all[te])
+                        aps_eval=dict(coverage=np.mean([a in v for a,v in zip(y_fine_idx_all[te],aps_sets['sets'])]),mean_set_size=np.mean(aps_sets['set_sizes']),singleton_rate=np.mean(aps_sets['set_sizes']==1))
+                        tri_eval=triage_cls.evaluate(ds.y_defect_union[te],p_triage,r)
+                        flags=triage_cls.predict_triage(p_triage,r)['triage']
+                        for ii,bid in enumerate(ds.beer_ids[te]):
+                            sample_evidence.append(dict(split_id=split_id,missing_rate=r,mcar_rep=mrep,beer=int(bid),
+                                truth=int(ds.y_defect_union[te[ii]]),risk=float(p_union[ii]),component=float(p_component[ii]),
+                                triage=flags[ii],score=float(p_triage[ii]),style_true_prob=out['p_fine'][ii,y_fine_idx_all[te[ii]]],
+                                style_correct=int(np.argmax(out['p_fine'][ii])==y_fine_idx_all[te[ii]]),
+                                style_confidence=out['p_fine'][ii].max()))
                         if supplemental is not None:
                             supplemental.mcar(sp,r,mrep,ds.y_defect_union[te],{"operational":p_triage,
-                                "sparse_noisy_or":p_union,"direct_fusion":comparison_head.predict(out)[0]})
+                                "sparse_noisy_or":risk_head.predict(out)[0],"direct_fusion":comparison_head.predict(out)[0]})
                         conformal_records.append(
                             {
                                 "split_id": split_id,
@@ -479,7 +474,7 @@ def run_experiments(
                         )
 
                         # EB Style-Adjusted Threshold vs Uniform tau=1.0 using conformal local scale s_def
-                        intervals = cp_reg.predict_intervals(out["y_sens"], out["var_imp"], r, sd_ens=out["sd_ens"])
+                        # Intervals and variance use the proper-fit anchor above.
                         s_def = np.maximum(intervals["scale"][:, DEF5_IDX], 0.15)
                         y_def_hat = out["y_sens"][:, DEF5_IDX]
                         p_uniform_cont = np.clip(ndtr((y_def_hat - DEFECT_MAIN_TAU) / s_def), 1e-6, 1.0 - 1e-6)
@@ -539,7 +534,7 @@ def run_experiments(
 
                         # Capture strictly out-of-sample Demo Cases in Rep-0 at missing_rate = 0.5, mrep = 0
                         if int(sp["repeat"]) == 0 and abs(r - 0.5) < 1e-9 and mrep == 0:
-                            aps_sets = aps_cls.predict_sets(set_probs, r, randomized=False)
+                            # Sets were scored by the independent calibration model.
                             tri_pred = triage_cls.predict_triage(p_triage, r)
                             attr = risk_head.models_[0].attribute_contributions(demo_out["p_def5"])
                             te_beers = ds.beer_ids[te]
@@ -586,9 +581,16 @@ def run_experiments(
                                         yellow_candidate_case = (top_score, rec_y)
 
             if supplemental is not None:
-                supplemental.fold(ds,sp,mode,bundle,fold_seed,fine_classes,coarse_classes,louv_global,None,risk_head,cp_reg,CP_OPTIONS,aps_cls,comparison_head)
+                supplemental.fold(ds,sp,mode,bundle,fold_seed,fine_classes,coarse_classes,louv_global,None,risk_head,cp_reg,CP_OPTIONS,aps_cls,comparison_head,release=release)
         print(f"  Completed fold {s_idx + 1}/{len(splits)} ({split_id}) in {time.time() - t_fold:.1f}s")
 
+    if arrays:
+        keys=["model","split_id","rate","draw","beer","style","sens","risk","fault"]
+        arr={k:np.concatenate([np.repeat(a[j],len(a[4])) if j<4 else a[j] for a in arrays]) for j,k in enumerate(keys)}
+        np.savez_compressed(out_dir/"r3_heldout.npz",**arr)
+    if sample_evidence:
+        pd.DataFrame(sample_evidence).to_csv(out_dir/"r3_sample_predictions.csv.gz",index=False)
+        (out_dir/'r3_calibration_groups.json').write_text(json.dumps(split_evidence),encoding='utf8')
     # ==================== Export 1: CV Metrics & PDR Table ====================
     fold_df = pd.DataFrame(fold_records)
     fold_df.to_csv(out_dir / "q2_fold_level_records.csv", index=False, encoding="utf-8-sig")
@@ -664,7 +666,7 @@ def run_experiments(
         json.dump(
             {
                 "missing_rate_demo": 0.5,
-                "conformal_note": "Mask-Conditional Locally Weighted OOF-Conformal (strictly out-of-sample Rep-0 test folds)",
+                "conformal_note": "Independent split calibration, nominal 90%; test case from Rep-0.",
                 "cases": ordered_cases,
             },
             f,

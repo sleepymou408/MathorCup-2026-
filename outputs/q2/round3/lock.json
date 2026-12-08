@@ -1,0 +1,16 @@
+{
+  "baseline": "9a50841",
+  "development": "Rep-0 only, all five folds and contracted masks",
+  "spectral": true,
+  "style_weight": 0.25,
+  "masked_risk_weight": 0.25,
+  "basic_sens_weight": 0.25,
+  "basic_risk_weight": 0.25,
+  "marginal_factor": 1.04,
+  "joint_factor": 1.08,
+  "proper_fit_fraction": 0.6,
+  "calibration_fraction": 0.4,
+  "calibration": "Disjoint IDs; risk score, RAPS tuning, scale and graph use only proper training. Calibrate Basic Lab in the same prespecified mask.",
+  "reject_entire_q2_if": "Withhold the entire new Q2 package if any 15-fold MCAR rate has marginal, joint or RAPS coverage <0.90, either confirmatory repeat has joint Core-40 <0.90 at any MCAR rate, pooled Basic_Lab joint <0.90, any 15-fold MCAR marginal or joint width >1.30 times historical Full, pooled positive green FNR >0.10 at any MCAR rate or zero green calls at complete spectra, or required test/audit fails. Retain candidate evidence and archived release; never deploy the global graph as a zero-leakage fallback. No re-selection after this lock.",
+  "interpretation": "Claim gain per metric only if Rep-1 and Rep-2 agree against matched strict A3; comparisons to archived Full separate. RAPS/calibration size and green risk reported even if worse."
+}
