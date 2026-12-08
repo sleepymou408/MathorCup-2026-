@@ -69,3 +69,4 @@
 |[R2-49 rzero](round2_evidence/R2-49_rzero.zip)|REVERT|mean_set_size，4.6840/5.1040|保留所有交叉类的保护提高覆盖，但集合体积也明显增加。|
 |[R2-50 rfifth](round2_evidence/R2-50_rfifth.zip)|KEEP|mean_set_size，4.1960/4.5600|40 个训练 ID 选惩罚、160 个保留作分位数，四档通过。继续隔离点分类温度参数。|
 |[R2-51 rfifth0](round2_evidence/R2-51_rfifth0.zip)|REVERT|mean_set_size，4.3040/4.6987|在相同 40/160 分组上使用更保守边界，集合普遍变大。|
+|[R2-52 rfullhalf](round2_evidence/R2-52_rfullhalf.zip)|REVERT|mean_set_size，4.8920/5.0840|全质量校准加半质量预测产生大集合，未达到压缩目标。|
