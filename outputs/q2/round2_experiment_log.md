@@ -73,3 +73,4 @@
 |[R2-53 rraw](round2_evidence/R2-53_rraw.zip)|REVERT|mean_set_size，4.0440/4.3053|仅使用未调温风格概率的 40/160 对照，保持覆盖但平均集合较大。|
 |[R2-54 rtemp0](round2_evidence/R2-54_rtemp0.zip)|REVERT|mean_set_size，3.9560/4.3800|同一 40 个 ID 独立调温，预测取零质量时相对保守。|
 |[R2-55 rtempered](round2_evidence/R2-55_rtempered.zip)|KEEP|mean_set_size，3.8120/4.2867|独立调温、40/160 及 .20 边界在全部缺失档有足够覆盖，保留为较保守的预先验证对照。|
+|[R2-56 rtemp35](round2_evidence/R2-56_rtemp35.zip)|KEEP|mean_set_size，3.7000/4.1773|独立调温和 .35 边界在两种已筛风格骨干均保持四档覆盖，且集合比 .20 更小，进入最终骨干配对核验。|
