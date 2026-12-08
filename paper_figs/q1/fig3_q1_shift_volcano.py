@@ -27,6 +27,15 @@ style.setup()
 d = load("q1/q1_chemical_shifts.csv")
 d = d[~d["field"].astype(str).str.startswith("community_")].copy()
 d = d[~d["is_internal_std"].fillna(False).astype(bool)].reset_index(drop=True)
+# 优先映射 integration/communities/ 的契约社区标签（C0–C8 + isolated），保持与全局口径一致
+_comm_view = Path(__file__).resolve().parents[2] / "integration" / "communities" / "fields.csv"
+if _comm_view.exists():
+    import pandas as _pd
+    _cmap = _pd.read_csv(_comm_view).set_index("field")["community"].to_dict()
+    d["community"] = [
+        _cmap.get(f, c) if not str(f).startswith("ratio_") else "ratio"
+        for f, c in zip(d["field"].astype(str), d["community"].astype(str))
+    ]
 
 G = d["hedges_g"].to_numpy(float)
 Q = d["bh_q"].to_numpy(float)

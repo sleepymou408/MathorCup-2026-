@@ -67,7 +67,7 @@ charts.heatmap(
     cmap=style.CMAP_DIV, vmin=-vmax, vmax=vmax, fmt="{:+.3f}",
     annot_fs=7.6, annot_thresh=-1.0, cbar=True, cbar_frac=0.032, cbar_pad=0.018,
     xrot=0, grid_lw=1.0,
-    xlabel="6 个核心评估维度（格内 = 三款酒预测增益均值 Δŷ；前 5 维四族 100% 同向正增益）",
+    xlabel="6 个核心评估维度（格内 = 三款酒预测增益均值 Δŷ；源外剔除配方 6 维均值全正）",
     ylabel="折外裁判模型族",
 )
 for r_i in range(GM.shape[0]):
@@ -119,8 +119,8 @@ CATS = [
     ("发酵", "L3"),
     ("糖化", "L2"),
 ]
-CLAB = ["后处理 · L1 (单萜醇)", "后处理 · L3 (苦度)", "发酵 · L2 (甘油/醇)",
-        "发酵 · L3 (果香酯)", "糖化 · L2 (糊精)"]
+CLAB = ["后处理·L1(单萜醇)", "后处理·L3(苦度)", "发酵·L2(异戊酯/甘油)",
+        "发酵·L3(果香酯)", "糖化·L2(糊精)"]
 CCOL = [TEAL, SLATE, AMBER, NAVY, RED]
 CHAT = ["", "///", "...", "", "\\\\"]
 V = np.array([[int(((lev["beer"] == b) & (lev["stage"] == s) &

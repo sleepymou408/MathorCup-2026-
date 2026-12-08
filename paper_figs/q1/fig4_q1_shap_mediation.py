@@ -9,24 +9,24 @@
 面板
     a  社区 × 4 核心维度的闭式 Shapley 占比热力图（C1_Pale_Crisp_linear_shapley 单一口径）
     b  修复物理量纲后的 5 条机理路径中介比例与 95% Bootstrap CI（实心 = 间接效应 CI 不含 0）
-    c  3×5 折同口径 5 模型 CV R² 对比（Ridge / PLS / LGBM / XGB），直视线性与非线性维度分工
+    c  3×5 折同口径 5 模型 CV R² 对比（Ridge / PLS / LGBM / XGB / Round4），直视 Round 4 预测增益
 """
 
 import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from fig_common import charts, gspec, load, save, style
-from paperfig.style import AMBER, INK, MIST, NAVY, RED, SLATE, TEAL
+from paperfig.style import AMBER, INK, MIST, NAVY, PURPLE, RED, SLATE, TEAL
 
 style.setup()
 
 # ----------------------------------------------------------------- 数据
 d = load("q1/q1_shap_mediation.csv")
-# 严格筛选单一 model_scope 避免双轨重复加总
 led = d[(d["panel"] == "shap_ledger") & (d["model_scope"] == "C1_Pale_Crisp_linear_shapley")]
 med = d[d["panel"] == "mediation"].reset_index(drop=True)
 cv = load("q1/q1_cv_model_comparison.csv")
@@ -36,9 +36,9 @@ T_LAB = ["body", "aftertaste", "overall", "A_esters"]
 
 comm = led[led["entity_type"] == "community"]
 M = (comm.pivot_table(index="community", columns="target",
-                      values="shap_share_pct", aggfunc="first")[TARGETS])
+                      values="shap_share_pct", aggfunc="first")[TARGETS]).fillna(0.0)
 M = M.sort_values("body", ascending=False)
-ROWS = list(M.index)
+ROWS = ["M4 (C3)" if r == "M4" else r for r in M.index]
 MV = M.to_numpy(float)
 
 # ----------------------------------------------------------------- 画布
@@ -56,7 +56,7 @@ charts.heatmap(
     cmap=style.CMAP_SEQ, vmin=0.0, vmax=float(MV.max()), fmt="{:.1f}",
     annot_fs=7.4, annot_thresh=0.0, cbar=False,
     xlabel="4 个核心感官维度（格内 = 社区闭式 SHAP 占比 %）",
-    ylabel="契约社区（C0–C8 + 孤立组）",
+    ylabel="社区（封板 M1–M9；M4 = 契约 C3）",
 )
 axa.tick_params(axis="x", labelsize=8.3)
 axa.tick_params(axis="y", labelsize=8.3)
@@ -100,31 +100,32 @@ axb.tick_params(axis="y", length=0, labelsize=7.5)
 charts.y_grid(axb, axis="x")
 charts.panel_tag(axb, "b", dx=-0.38, dy=1.045)
 
-# ----------------------------------------------------------------- (c) 3×5 折 4 模型 CV R² 对比
+# ----------------------------------------------------------------- (c) 3×5 折 5 模型 CV R² 对比（含 Round 4）
 CV_T = ["bitternes", "body", "aftertaste", "sweetness", "aroma_cardboard", "A_esters_all"]
 CV_LAB = ["苦度", "醇厚度", "余味", "甜度", "纸板味", "总酯香"]
-MODELS = ["Ridge", "PLS", "LGBM", "XGB"]
-MCOLS = [NAVY, TEAL, AMBER, RED]
+MODELS = ["Ridge", "PLS", "LGBM", "XGB", "Round4"]
+MLAB = ["Ridge", "PLS", "LGBM", "XGB", "Round 4"]
+MCOLS = [SLATE, TEAL, AMBER, PURPLE, NAVY]
 
 piv = cv.pivot_table(index="target", columns="model", values="r2_mean", aggfunc="first").loc[CV_T, MODELS]
 xp = np.arange(len(CV_T))
-bw = 0.19
-for k, (m, col) in enumerate(zip(MODELS, MCOLS)):
-    offset = (k - 1.5) * bw
-    axc.bar(xp + offset, piv[m].to_numpy(float), width=bw * 0.92, color=col,
-            edgecolor="white", lw=0.4, label=m, zorder=3)
+bw = 0.155
+for k, (m, ml, col) in enumerate(zip(MODELS, MLAB, MCOLS)):
+    offset = (k - 2.0) * bw
+    axc.bar(xp + offset, piv[m].to_numpy(float), width=bw * 0.90, color=col,
+            edgecolor="white", lw=0.35, label=ml, zorder=3)
 
 axc.axhline(0, color=INK, lw=0.7, zorder=1)
 axc.set_xticks(xp, CV_LAB)
-axc.set_ylim(0.0, 0.78)
-axc.set_yticks([0.0, 0.2, 0.4, 0.6])
+axc.set_ylim(0.0, 0.88)
+axc.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8])
 axc.set_ylabel("3×5 折 CV R²")
 axc.set_xlabel("核心专家/消费者感官维度")
 axc.tick_params(axis="x", labelsize=7.8)
 charts.y_grid(axc)
-axc.legend(loc="upper right", ncol=2, fontsize=7.0, frameon=True, facecolor="white",
-           edgecolor="none", framealpha=0.95, handletextpad=0.35, columnspacing=0.8,
-           labelspacing=0.20)
+axc.legend(loc="upper right", ncol=3, fontsize=7.0, frameon=True, facecolor="white",
+           edgecolor="none", framealpha=0.95, handletextpad=0.28, columnspacing=0.60,
+           labelspacing=0.18)
 charts.panel_tag(axc, "c", dx=-0.18, dy=1.045)
 
 save(fig, "fig4_q1_shap_mediation")

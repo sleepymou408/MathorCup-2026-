@@ -2,15 +2,15 @@
 """图 8｜Q2 共形校准、三色分诊与批次补测
 
 一图一结论
-    在 0 → 70% 缺失的整个压力谱上，**Mask-Conditional 共形**把边际/联合覆盖率稳在
-    **90.5%–91.1%**（名义 90%），而**普通 Split-CP 从 90.3% 一路掉到 89.9%**；
-    分诊的绿区 FNR 始终 ≤ 3.1%，红区精度约 34%，黄区承担了主要复检流量。
+    在 0 → 70% 缺失的整个压力谱上，**Mask-Conditional 共形（Round 4）**把边际覆盖稳在
+    **91.6%–92.0%**、40 维联合覆盖稳在 **92.8%–93.1%**（名义 90%），RAPS 集合覆盖达 **94.0%–94.9%**；
+    分诊的绿区 FNR 在 0% 档低至 **0.6%**（70% 档 4.3%），红区精度跃升至 **46.9%–51.2%**。
 
 面板
     a  覆盖率 vs 缺失率（名义 90% ±0.02 容差带）
     b  平均预测区间宽度 PIW：Mask-Conditional vs 普通 Split-CP
-    c  Mondrian 三色分诊构成（100% 堆叠）＋ 绿区 FNR / 红区精度
-    d  典型批次（Beer #2，50% 缺失，红灯）：8 个核心感官维的预测区间与真值
+    c  Mondrian 三色分诊构成（100% 堆叠）＋ 绿区 FNR
+    d  典型批次（Beer #2，50% 缺失，黄灯）：8 个核心感官维的预测区间与真值
 
 口径
     α = 0.10（名义覆盖 90%）；15 个外层折 × 5 次 MCAR 掩码；区间与分诊均为严格折外预测。
@@ -62,8 +62,8 @@ for key, lab, c, mk, ls in S:
                      ms=3.4, hollow=(ls != "-"))
 
 axa.set_xlim(-0.4, len(R) - 0.6)
-axa.set_ylim(0.879, 0.940)
-axa.set_yticks([0.89, 0.90, 0.91, 0.92, 0.93, 0.94])
+axa.set_ylim(0.878, 0.962)
+axa.set_yticks([0.88, 0.90, 0.92, 0.94, 0.96])
 axa.set_xticks(x, XL)
 axa.set_xlabel("人为缺失率（MCAR）")
 axa.set_ylabel("覆盖率")
@@ -81,20 +81,22 @@ charts.line_band(axb, x, d["mean_piw_core40"], label="Mask-Conditional", color=N
 charts.line_band(axb, x, d["plain_cp_piw_core40"], label="普通 Split-CP", color=SLATE,
                  marker="o", ms=3.4, ls=(0, (4, 2)), hollow=True)
 axb.set_xlim(-0.4, len(R) - 0.6)
-axb.set_ylim(1.382, 1.412)
-axb.set_yticks([1.385, 1.390, 1.395, 1.400, 1.405, 1.410])
+axb.set_ylim(1.396, 1.478)
+axb.set_yticks([1.40, 1.42, 1.44, 1.46])
 axb.set_xticks(x, XL)
 axb.set_xlabel("人为缺失率（MCAR）")
 axb.set_ylabel("平均区间宽度 PIW（Core-40）")
 charts.y_grid(axb)
-for i in (0, len(R) - 1):
-    axb.text(x[i], d["mean_piw_core40"].iloc[i] + 0.0016,
-             f"{d['mean_piw_core40'].iloc[i]:.3f}", fontsize=7.0, color=NAVY,
-             ha="center", va="bottom")
+axb.text(x[0], d["mean_piw_core40"].iloc[0] - 0.0042,
+         f"{d['mean_piw_core40'].iloc[0]:.3f}", fontsize=7.0, color=NAVY,
+         ha="center", va="top")
+axb.text(x[-1], d["mean_piw_core40"].iloc[-1] + 0.0032,
+         f"{d['mean_piw_core40'].iloc[-1]:.3f}", fontsize=7.0, color=NAVY,
+         ha="center", va="bottom")
 axb.legend(loc="upper left", fontsize=7.0, frameon=True, facecolor="white",
            edgecolor="none", framealpha=0.95, handletextpad=0.4,
            labelspacing=0.25, bbox_to_anchor=(0.012, 0.988))
-charts.panel_tag(axb, "b", dx=-0.145, dy=1.040)
+charts.panel_tag(axb, "b", dx=-0.035, dy=1.045)
 
 # ----------------------------------------------------------------- (c) 三色分诊
 TRI = np.vstack([d["triage_green_rate"], d["triage_yellow_rate"],

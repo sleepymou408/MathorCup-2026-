@@ -56,7 +56,7 @@
 | 两代配方与两代裁判的留一核验 | [跨题 2×2 配对表](outputs/q2/round4/cross/cross_2x2.csv) |
 | 合流验收 | [机审报告](integration/acceptance/q2_audit_report.json) · [测试日志](integration/acceptance/pytest.txt) |
 
-> **口径提示**：`outputs/q1/` 与 `outputs/q2/` 为 Round 4 封板数据；`paper/` 与 `outputs/figures/` 合入自 `integration/q1-q2-fixed`（对应 Q1 fused + Q2 Round 2 口径），如需在论文中引用 Round 4 数值请以 `outputs/*/round4/` 与 `integration/communities/` 为准。
+> **口径说明**：`outputs/q1/`、`outputs/q2/`、`outputs/figures/` 与 `paper/` 已全部统一对齐至 **Round 4 封板口径**，正文表格、图件与 `reproduce_round4.py` 核验结果保持一致。
 
 ## 归档文档
 
