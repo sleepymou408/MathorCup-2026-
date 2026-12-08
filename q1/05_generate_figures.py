@@ -242,26 +242,24 @@ def plot_fig3():
 
     fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.4))
 
-    # --- (a) 3×5 折 5 模型同口径 R² 对比 ---
-    ax = axes[0]
-    t_ord = ["bitternes", "body", "aftertaste", "sweetness", "aroma_cardboard", "A_esters_all", "taste_apple", "overall"]
-    t_cn = {"bitternes": "苦度", "body": "酒体", "aftertaste": "余味", "sweetness": "甜度",
-            "aroma_cardboard": "纸板醛*", "A_esters_all": "总酯香", "taste_apple": "苹果味*", "overall": "总评"}
-    models = ["Ridge", "PLS", "LGBM", "XGB"]
-    m_cols = [C_GRAY, C_PRI, C_TEAL, C_AMB]
-    x = np.arange(len(t_ord))
-    w = 0.19
-    for idx_m, m in enumerate(models):
-        sub = cv_df[cv_df["model"] == m].set_index("target").loc[t_ord]
-        ax.bar(x + (idx_m - 1.5) * w, np.maximum(sub["r2_mean"], 0), width=w,
-               yerr=sub["r2_std"], capsize=2.0, color=m_cols[idx_m], alpha=0.92, label=m, edgecolor="white", lw=0.4)
-    ax.set_xticks(x)
-    ax.set_xticklabels([t_cn[t] for t in t_ord], fontsize=8.4, rotation=22, ha="right")
-    ax.set_ylim(0, 0.72)
-    ax.set_ylabel(r"3×5 折分层 CV 折外 $R^2$（均值 ± SD）")
-    ax.set_title("(a) 基线与主模型同口径泛化（复用 splits_3x5）")
-    ax.legend(loc="upper right", ncol=2, fontsize=7.8)
-
+    # All nine endpoints, including the floor-heavy cabbage descriptor.
+    from pathlib import Path
+    comp=pd.read_csv(Path(OUT)/'round3/before_after.csv').sort_values('new_r2')
+    ax=axes[0]
+    names={'bitternes':'苦度','body':'酒体','aftertaste':'余味','sweetness':'甜感',
+        'aroma_cardboard':'纸板气味*','A_esters_all':'总酯香','taste_apple':'苹果味*',
+        'overall':'总评','taste_cabbage':'卷心菜味*'}
+    yy=np.arange(len(comp))
+    ax.hlines(yy,comp.historical_r2,comp.new_r2,color=C_LIGHT,lw=2.5)
+    ax.scatter(comp.historical_r2,yy,s=36,facecolor="white",edgecolors=C_PRI,label="历史最优单模型",zorder=3)
+    ax.scatter(comp.new_r2,yy,s=22,c=C_TEAL,label="本轮锁定模型",zorder=4)
+    for row,ypos in zip(comp.itertuples(),yy):
+        ax.text(row.new_r2+.015,ypos,f"{row.new_r2:.3f}",va="center",fontsize=8.0)
+    ax.set_yticks(yy,[names[t] for t in comp.target]);ax.set_xlim(0,.82)
+    ax.set_xlabel("内部交叉验证 R²（三次重复的均值）")
+    ax.set_title("(a) 九项感官预测的复验结果")
+    ax.legend(loc="lower right",fontsize=8.2)
+    ax.text(.99,.17,"* 论坛描述词",transform=ax.transAxes,ha="right",color=C_PRI,fontsize=8)
     # --- (b) 9 大社区失分主导 + 去乙醇后 Top 化合物 TreeSHAP ---
     ax = axes[1]
     sh_oof = sm_df[(sm_df["panel"] == "shap_ledger") & (sm_df["model_scope"] == "full250_3x5_oof_treeshap_stratified")
@@ -275,7 +273,7 @@ def plot_fig3():
     ax.set_yticks(y_p)
     ax.set_yticklabels([CHEM_CN.get(f, f) for f in piv_sh.index], fontsize=8.6)
     ax.set_xlabel("去乙醇后对酒体/余味的平均 ΔTreeSHAP (SD)")
-    ax.set_title("(b) 去乙醇核心归因与 3-路径中介（M4 社区占 45–56%）")
+    ax.set_title("(b) 历史树模型的去乙醇归因与中介估计")
 
     med = sm_df[sm_df["panel"] == "mediation"].set_index("entity")
     p_est = med.loc["酯类路径(物理总酯mg/L)"]
@@ -303,11 +301,11 @@ def plot_fig3():
     ax.set_yticklabels(forum["feature_or_descriptor"], fontsize=8.5)
     ax.set_xlim(0, forum["official_or_forum_delta"].max() * 1.48)
     ax.set_xlabel("消费者评论词频 Z-score 增量（Low/No − C1 全醇）")
-    ax.set_title("(c) 外部验证：去掩蔽异味飙升与官方 SHAP 一致性")
+    ax.set_title("(c) 论坛描述与官方 SHAP 的事后对照")
 
     off_row = ext_df[ext_df["validation_type"] == "official_gbm_shap_consistency"].iloc[0]
     ext_box = (
-        "独立外部基准交叉验证:\n"
+        "官方特征贡献的事后对照\n"
         "• 8.xlsx 官方 GBM ΔSHAP vs TreeSHAP:\n"
         f"  {off_row['stat_summary']} (p={off_row['p_value']:.1e})\n"
         "• 红色柱: Mann-Whitney p < 0.05"
@@ -347,7 +345,7 @@ def plot_fig4():
         (ctl_avg, "C1 全醇对照均值", C_PRI, "--", 0.08),
         (b223_val, "无醇标杆 Beer #223 (0.0% ABV)", C_AMB, "-.", 0.06),
         (before_avg, "缺陷样 (#2/#40/#86) 调控前", C_RED, "-", 0.14),
-        (after_avg, "四道防线凸规划调控后 (ΔABV=0)", C_TEAL, "-", 0.22),
+        (after_avg, "配方调整后（乙醇锁定）", C_TEAL, "-", 0.22),
     ]:
         v_closed = vals + vals[:1]
         ax1.plot(angles, v_closed, color=col, lw=2.1, ls=ls, label=lbl)
@@ -355,48 +353,30 @@ def plot_fig4():
 
     ax1.set_xticks(angles[:-1])
     ax1.set_xticklabels(dim_labels, fontsize=9.2, fontweight="bold")
-    ax1.set_ylim(-1.8, 0.5)
+    ax1.set_ylim(-1.8, max(.5, max(ctl_avg+after_avg+before_avg+b223_val)+.09))
     ax1.set_yticks([-1.5, -1.0, -0.5, 0.0])
     ax1.set_title("(a) 三款缺陷酒 (#2/#40/#86) 反事实调控前后感官雷达图", pad=18)
     ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.10), ncol=2, fontsize=8.2)
 
-    # --- (b) 跨 4 族异构模型折外共识增益柱状图 ---
-    t_show = ["aftertaste", "body", "bitternes", "overall", "A_esters_all"]
-    t_lbl = ["余味\nAftertaste", "酒体\nBody", "苦度\nBitterness", "总评\nOverall", "总酯香\nA_esters_all"]
-    models = ["Ridge", "PLS", "LGBM", "XGB"]
-    m_cols = [C_GRAY, C_PRI, C_TEAL, C_AMB]
-
-    x = np.arange(len(t_show))
-    w = 0.19
-    for idx_m, m in enumerate(models):
-        sub = cons[(cons["model"] == m) & (cons["target"].isin(t_show))].groupby("target").agg(
-            g_mean=("gain_mean", "mean"), g_sd=("gain_std", "mean")
-        ).loc[t_show]
-        ax2.bar(x + (idx_m - 1.5) * w, sub["g_mean"], width=w, yerr=sub["g_sd"], capsize=2.3,
-                color=m_cols[idx_m], alpha=0.92,
-                label=f"{m} ({'优化基座' if m in ['Ridge','PLS'] else '独立树裁判'})",
-                edgecolor="white", lw=0.4)
-
-    ax2.axhline(0, color="#1E293B", lw=0.9)
-    ax2.set_xticks(x)
-    ax2.set_xticklabels(t_lbl, fontsize=9.0)
-    ax2.set_ylim(-0.03, 0.365)
-    ax2.set_ylabel(r"三款缺陷酒平均感官增益 $\Delta\hat{y}$（5 折均值 ± SD）")
-    ax2.set_title("(b) 跨 4 族异构模型折外共识验证（零 DMS 添加・全护栏通过）")
-    ax2.legend(loc="upper right", ncol=2, fontsize=7.9)
-
-    g_all = rec[rec["record_type"] == "guardrails"]
-    n_pass = int(g_all["note"].str.contains("✓").sum())
-    guard_box = (
-        f"四道防线安全护栏校验: {n_pass}/{len(g_all)} 全部通过\n"
-        "• 酒精严格锁死: Δlog10(ethanol) = 0.000\n"
-        "• 异味红线: 严禁添加 DMS/乙醛/双乙酰/4VG/t2n\n"
-        "• 防溶剂味: 乙酸乙酯 ≤ 23.0 mg/L；马氏流形单调收缩\n"
-        "• 五大工序全覆盖 + 6 篇真实顶刊 DOI 工艺落地"
-    )
-    ax2.text(0.98, 0.83, guard_box, transform=ax2.transAxes, fontsize=7.6, ha="right", va="top",
-             bbox=dict(boxstyle="round,pad=0.36", fc="#F0FDFA", ec=C_TEAL, lw=0.9, alpha=0.95))
-
+    # Show residual disagreements beer by beer. A positive mean can hide them.
+    from matplotlib.colors import TwoSlopeNorm
+    dims=['body','aftertaste','overall','A_esters_all','bitternes','sweetness']
+    labels=['酒体','余味','总评','总酯香','苦度','甜感']
+    mini=cons.groupby(['beer','target']).gain_mean.min().unstack().loc[[2,40,86],dims]
+    positive=cons.assign(pos=cons.gain_mean>0).groupby(['beer','target']).pos.sum().unstack().loc[[2,40,86],dims]
+    vmax=max(.12,np.abs(mini.to_numpy()).max());norm=TwoSlopeNorm(vmin=-vmax,vcenter=0,vmax=vmax)
+    ax2.grid(False)
+    ax2.pcolormesh(np.arange(7)-.5,np.arange(4)-.5,mini.to_numpy(),cmap='BrBG',norm=norm,shading='flat')
+    ax2.set_xlim(-.5,5.5);ax2.set_ylim(2.5,-.5)
+    for i in range(3):
+        for j in range(6):
+            val=mini.iloc[i,j];n=positive.iloc[i,j]
+            ax2.text(j,i,f"{val:+.3f}"+chr(10)+f"({n}/4)",ha='center',va='center',fontsize=9,
+                color='white' if abs(val)>.64*vmax else C_PRI)
+    ax2.set_xticks(np.arange(6),labels);ax2.set_yticks(np.arange(3),['#2','#40','#86'])
+    ax2.set_title('(b) 各模型族中最小的预测增量')
+    ax2.set_xlabel('括号内为判定增量大于零的模型族数。')
+    ax2.text(.0,-.19,"三款酒均未进入裁判训练。颜色表示增量方向，数值为标准化感官单位。",transform=ax2.transAxes,fontsize=8.6)
     fig.tight_layout()
     save_dual(fig, "fig4_q1_counterfactual_radar")
 

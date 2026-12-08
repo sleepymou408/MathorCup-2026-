@@ -1,0 +1,47 @@
+{
+  "decision": "KEEP",
+  "paired_r2_delta_by_repeat": {
+    "0": 0.030405765,
+    "1": 0.0384969793,
+    "2": 0.0374146311
+  },
+  "pooled_coverage": 0.9082962962962963,
+  "rep0_max_replay_diff": 0.0,
+  "safety": [
+    {
+      "beer": 2,
+      "all_checks": 8,
+      "passing": 8,
+      "maha_before": 159.47630237347005,
+      "maha_after": 134.0459029953926,
+      "starts": 5,
+      "max_objective_range": 3.609296125861583e-10,
+      "max_coordinate_range_sd": 0.0002886592551423206
+    },
+    {
+      "beer": 40,
+      "all_checks": 8,
+      "passing": 8,
+      "maha_before": 265.6833078806791,
+      "maha_after": 256.97276288489786,
+      "starts": 5,
+      "max_objective_range": 3.707367746130785e-12,
+      "max_coordinate_range_sd": 2.3297244654163496e-05
+    },
+    {
+      "beer": 86,
+      "all_checks": 8,
+      "passing": 8,
+      "maha_before": 273.6702743787796,
+      "maha_after": 229.96047553218094,
+      "starts": 5,
+      "max_objective_range": 2.5120940050360474e-10,
+      "max_coordinate_range_sd": 0.0004537509811937679
+    }
+  ],
+  "recipe_byte_replay": {
+    "q1_counterfactual_recipes.csv": true,
+    "q1_counterfactual_consensus.csv": true,
+    "q1_counterfactual_vectors_231.csv": true
+  }
+}

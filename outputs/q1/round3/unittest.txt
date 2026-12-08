@@ -1,0 +1,9 @@
+test_finite_sample_quantile (test_q1_round3.Q1Isolation.test_finite_sample_quantile) ... ok
+test_forum_floor_is_not_numeric_zero (test_q1_round3.Q1Isolation.test_forum_floor_is_not_numeric_zero) ... ok
+test_heldout_sensory_and_aux_labels_do_not_change_predictions (test_q1_round3.Q1Isolation.test_heldout_sensory_and_aux_labels_do_not_change_predictions) ... ok
+test_per_query_and_fit_only_eps (test_q1_round3.Q1Isolation.test_per_query_and_fit_only_eps) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 8.610s
+
+OK
