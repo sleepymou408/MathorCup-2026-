@@ -68,3 +68,4 @@
 |[R2-48 rquarter](round2_evidence/R2-48_rquarter.zip)|REVERT|mean_set_size，4.3320/4.6760|在 66/134 分组上降低预测分数位置，强骨干的 0% 和 50% 仍低于 .90。|
 |[R2-49 rzero](round2_evidence/R2-49_rzero.zip)|REVERT|mean_set_size，4.6840/5.1040|保留所有交叉类的保护提高覆盖，但集合体积也明显增加。|
 |[R2-50 rfifth](round2_evidence/R2-50_rfifth.zip)|KEEP|mean_set_size，4.1960/4.5600|40 个训练 ID 选惩罚、160 个保留作分位数，四档通过。继续隔离点分类温度参数。|
+|[R2-51 rfifth0](round2_evidence/R2-51_rfifth0.zip)|REVERT|mean_set_size，4.3040/4.6987|在相同 40/160 分组上使用更保守边界，集合普遍变大。|
