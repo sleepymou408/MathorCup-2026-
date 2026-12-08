@@ -8,6 +8,8 @@
 
 本地分支 `q2/round2-breakthrough` 从 `739cfc2` 切出。[第二轮实验日志](outputs/q2/round2_experiment_log.md) 记录每个方向的筛选与验收。[三代同口径总表](outputs/q2/round2_full_comparison.csv) 和 [分重复核验](outputs/q2/round2_repeat_consistency.csv) 给出精确数值。论文正文仍保留原版。
 
+检查刚检出的交付物可运行 `.\.venv\Scripts\python.exe -m q2.verify_round2_release --staged-checkout`。它核对原始发布文件、快筛证据和源码快照，并用两种 Git 换行配置做临时检出。应在重新生成 PDF 等文件之前运行，重绘时间戳会改变 PDF 的字节指纹。[图页复核](outputs/q2/round2_figure_review.md) 和[严格机审](outputs/q2/q2_audit_summary.md)分别记录图形和数值检查。
+
 |环节|本轮实现与证据|
 |---|---|
 |风格|双空间层次分类结合 44 项面板原型及按实测通道计算的原型。RAPS 在 40 个训练啤酒上选取惩罚与温度，另 160 个训练啤酒产生分位数。[各折参数](outputs/q2/round2_fitted_parameters.csv)|

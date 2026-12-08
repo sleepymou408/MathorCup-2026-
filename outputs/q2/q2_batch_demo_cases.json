@@ -12,38 +12,39 @@
       "style_top3": [
         {
           "style": "Low/No alcohol",
-          "prob": 0.933
+          "prob": 0.97
         },
         {
           "style": "Pils/Lager",
-          "prob": 0.0278
+          "prob": 0.0125
         },
         {
           "style": "Fruitbeer",
-          "prob": 0.0059
+          "prob": 0.0031
         }
       ],
       "aps_style_set": [
-        "Low/No alcohol"
+        "Low/No alcohol",
+        "Pils/Lager"
       ],
-      "aps_set_size": 1,
+      "aps_set_size": 2,
       "defect_risk": {
-        "p_union_noisy_or": 0.3045,
-        "p_union_eb": 0.1118,
+        "p_union_noisy_or": 0.398,
+        "p_union_eb": 0.0851,
         "triage": "RED",
         "per_defect_prob": {
-          "dms": 0.0274,
-          "diacetyl": 0.2082,
-          "X4vg": 0.0173,
-          "t2n": 0.0308,
-          "stale_hops": 0.0136
+          "dms": 0.0214,
+          "diacetyl": 0.2741,
+          "X4vg": 0.0376,
+          "t2n": 0.0683,
+          "stale_hops": 0.0293
         },
         "per_defect_attribution": {
-          "dms": 0.0837,
-          "diacetyl": 0.7323,
-          "X4vg": 0.0526,
-          "t2n": 0.091,
-          "stale_hops": 0.0403
+          "dms": 0.0448,
+          "diacetyl": 0.6749,
+          "X4vg": 0.0769,
+          "t2n": 0.1435,
+          "stale_hops": 0.0598
         }
       },
       "chemical_oav": {
@@ -96,101 +97,101 @@
         {
           "dim": "A_malt_all",
           "true": -0.1359,
-          "pred": 0.1464,
-          "lower": -0.7336,
-          "upper": 1.0263,
-          "joint_lower": -2.8443,
-          "joint_upper": 3.1371,
+          "pred": 0.1493,
+          "lower": -0.7989,
+          "upper": 1.0974,
+          "joint_lower": -2.6933,
+          "joint_upper": 2.9919,
           "covered": true
         },
         {
           "dim": "A_hops_all",
           "true": -1.192,
-          "pred": -0.5832,
-          "lower": -1.3558,
-          "upper": 0.1893,
-          "joint_lower": -3.3595,
-          "joint_upper": 2.193,
+          "pred": -0.6026,
+          "lower": -1.354,
+          "upper": 0.1488,
+          "joint_lower": -3.0834,
+          "joint_upper": 1.8783,
           "covered": true
         },
         {
           "dim": "A_esters_all",
           "true": -1.2518,
-          "pred": -0.7012,
-          "lower": -1.5131,
-          "upper": 0.1108,
-          "joint_lower": -3.2361,
-          "joint_upper": 1.8337,
+          "pred": -0.7337,
+          "lower": -1.4579,
+          "upper": -0.0095,
+          "joint_lower": -3.174,
+          "joint_upper": 1.7065,
           "covered": true
         },
         {
           "dim": "F_malt_all",
           "true": 0.2147,
-          "pred": -0.1204,
-          "lower": -0.9404,
-          "upper": 0.6996,
-          "joint_lower": -2.7576,
-          "joint_upper": 2.5168,
+          "pred": -0.1316,
+          "lower": -0.9856,
+          "upper": 0.7225,
+          "joint_lower": -2.6403,
+          "joint_upper": 2.3772,
           "covered": true
         },
         {
           "dim": "F_hops_all",
           "true": -0.912,
-          "pred": -0.5022,
-          "lower": -1.2186,
-          "upper": 0.2141,
-          "joint_lower": -3.2334,
-          "joint_upper": 2.2289,
+          "pred": -0.6191,
+          "lower": -1.3339,
+          "upper": 0.0956,
+          "joint_lower": -3.1101,
+          "joint_upper": 1.8718,
           "covered": true
         },
         {
           "dim": "F_esters_all",
           "true": -0.9183,
-          "pred": -0.4625,
-          "lower": -1.0995,
-          "upper": 0.1744,
-          "joint_lower": -3.0436,
-          "joint_upper": 2.1185,
+          "pred": -0.4805,
+          "lower": -1.1268,
+          "upper": 0.1659,
+          "joint_lower": -2.8169,
+          "joint_upper": 1.856,
           "covered": true
         },
         {
           "dim": "bitternes",
           "true": -0.813,
-          "pred": -0.8351,
-          "lower": -1.5152,
-          "upper": -0.1549,
-          "joint_lower": -3.1107,
-          "joint_upper": 1.4406,
+          "pred": -1.0231,
+          "lower": -1.7273,
+          "upper": -0.3188,
+          "joint_lower": -3.2217,
+          "joint_upper": 1.1756,
           "covered": true
         },
         {
           "dim": "sweetness",
           "true": 0.0144,
-          "pred": 0.3047,
-          "lower": -0.7459,
-          "upper": 1.3553,
-          "joint_lower": -2.3139,
-          "joint_upper": 2.9233,
+          "pred": 0.4395,
+          "lower": -0.6038,
+          "upper": 1.4828,
+          "joint_lower": -2.1047,
+          "joint_upper": 2.9838,
           "covered": true
         },
         {
           "dim": "alcohol",
           "true": -1.9907,
-          "pred": -1.5105,
-          "lower": -2.1627,
-          "upper": -0.8583,
-          "joint_lower": -3.7014,
-          "joint_upper": 0.6805,
+          "pred": -1.7464,
+          "lower": -2.4984,
+          "upper": -0.9943,
+          "joint_lower": -3.7934,
+          "joint_upper": 0.3007,
           "covered": true
         },
         {
           "dim": "body",
           "true": -1.1698,
-          "pred": -0.9544,
-          "lower": -1.6571,
-          "upper": -0.2517,
-          "joint_lower": -2.7653,
-          "joint_upper": 0.8565,
+          "pred": -1.0381,
+          "lower": -1.7139,
+          "upper": -0.3623,
+          "joint_lower": -2.7936,
+          "joint_upper": 0.7173,
           "covered": true
         }
       ],
@@ -233,15 +234,15 @@
       "style_top3": [
         {
           "style": "Pils/Lager",
-          "prob": 0.849
+          "prob": 0.8978
         },
         {
           "style": "Low/No alcohol",
-          "prob": 0.061
+          "prob": 0.0576
         },
         {
-          "style": "Blond",
-          "prob": 0.0296
+          "style": "Wheat",
+          "prob": 0.0129
         }
       ],
       "aps_style_set": [
@@ -250,22 +251,22 @@
       ],
       "aps_set_size": 2,
       "defect_risk": {
-        "p_union_noisy_or": 0.4454,
-        "p_union_eb": 0.0259,
+        "p_union_noisy_or": 0.4566,
+        "p_union_eb": 0.0192,
         "triage": "RED",
         "per_defect_prob": {
-          "dms": 0.0509,
-          "diacetyl": 0.106,
-          "X4vg": 0.0471,
-          "t2n": 0.2736,
-          "stale_hops": 0.0193
+          "dms": 0.0544,
+          "diacetyl": 0.1258,
+          "X4vg": 0.0646,
+          "t2n": 0.2604,
+          "stale_hops": 0.0319
         },
         "per_defect_attribution": {
-          "dms": 0.0972,
-          "diacetyl": 0.2143,
-          "X4vg": 0.09,
-          "t2n": 0.5647,
-          "stale_hops": 0.0339
+          "dms": 0.1016,
+          "diacetyl": 0.237,
+          "X4vg": 0.1166,
+          "t2n": 0.4922,
+          "stale_hops": 0.0527
         }
       },
       "chemical_oav": {
@@ -318,101 +319,101 @@
         {
           "dim": "A_malt_all",
           "true": -0.4378,
-          "pred": -0.0707,
-          "lower": -0.897,
-          "upper": 0.7556,
-          "joint_lower": -3.0354,
-          "joint_upper": 2.8939,
+          "pred": -0.1136,
+          "lower": -0.9445,
+          "upper": 0.7173,
+          "joint_lower": -2.8619,
+          "joint_upper": 2.6347,
           "covered": true
         },
         {
           "dim": "A_hops_all",
           "true": -0.4984,
-          "pred": -0.6588,
-          "lower": -1.4581,
-          "upper": 0.1404,
-          "joint_lower": -3.5603,
-          "joint_upper": 2.2426,
+          "pred": -0.7718,
+          "lower": -1.5259,
+          "upper": -0.0178,
+          "joint_lower": -3.3089,
+          "joint_upper": 1.7652,
           "covered": true
         },
         {
           "dim": "A_esters_all",
           "true": -1.5079,
-          "pred": -0.6225,
-          "lower": -1.3988,
-          "upper": 0.1538,
-          "joint_lower": -3.417,
-          "joint_upper": 2.172,
-          "covered": false
+          "pred": -0.6774,
+          "lower": -1.7381,
+          "upper": 0.3833,
+          "joint_lower": -3.4692,
+          "joint_upper": 2.1144,
+          "covered": true
         },
         {
           "dim": "F_malt_all",
           "true": -0.4961,
-          "pred": -0.1771,
-          "lower": -1.0001,
-          "upper": 0.6458,
-          "joint_lower": -2.6898,
-          "joint_upper": 2.3355,
+          "pred": -0.1019,
+          "lower": -0.8675,
+          "upper": 0.6637,
+          "joint_lower": -2.5037,
+          "joint_upper": 2.3,
           "covered": true
         },
         {
           "dim": "F_hops_all",
           "true": -1.1386,
-          "pred": -0.6746,
-          "lower": -1.3415,
-          "upper": -0.0077,
-          "joint_lower": -3.7095,
-          "joint_upper": 2.3602,
+          "pred": -0.764,
+          "lower": -1.4644,
+          "upper": -0.0637,
+          "joint_lower": -3.4374,
+          "joint_upper": 1.9093,
           "covered": true
         },
         {
           "dim": "F_esters_all",
           "true": -1.2085,
-          "pred": -0.6488,
-          "lower": -1.3148,
-          "upper": 0.0173,
-          "joint_lower": -3.3309,
-          "joint_upper": 2.0334,
+          "pred": -0.7103,
+          "lower": -1.5231,
+          "upper": 0.1025,
+          "joint_lower": -3.3823,
+          "joint_upper": 1.9618,
           "covered": true
         },
         {
           "dim": "bitternes",
           "true": -1.5395,
-          "pred": -0.7628,
-          "lower": -1.5371,
-          "upper": 0.0114,
-          "joint_lower": -2.9084,
-          "joint_upper": 1.3828,
+          "pred": -0.6896,
+          "lower": -1.4739,
+          "upper": 0.0948,
+          "joint_lower": -2.6675,
+          "joint_upper": 1.2884,
           "covered": false
         },
         {
           "dim": "sweetness",
           "true": -0.5633,
-          "pred": 0.0192,
-          "lower": -0.728,
-          "upper": 0.7664,
-          "joint_lower": -3.3806,
-          "joint_upper": 3.4191,
+          "pred": 0.0162,
+          "lower": -0.7294,
+          "upper": 0.7617,
+          "joint_lower": -3.0617,
+          "joint_upper": 3.094,
           "covered": true
         },
         {
           "dim": "alcohol",
           "true": -1.6811,
-          "pred": -1.4379,
-          "lower": -2.0907,
-          "upper": -0.7852,
-          "joint_lower": -3.753,
-          "joint_upper": 0.8771,
+          "pred": -1.4673,
+          "lower": -2.1313,
+          "upper": -0.8033,
+          "joint_lower": -3.5931,
+          "joint_upper": 0.6584,
           "covered": true
         },
         {
           "dim": "body",
           "true": -1.8623,
-          "pred": -1.034,
-          "lower": -1.7417,
-          "upper": -0.3263,
-          "joint_lower": -2.8888,
-          "joint_upper": 0.8209,
+          "pred": -0.9241,
+          "lower": -1.5992,
+          "upper": -0.2489,
+          "joint_lower": -2.5665,
+          "joint_upper": 0.7184,
           "covered": false
         }
       ],
@@ -453,42 +454,40 @@
       "style_top3": [
         {
           "style": "Pils/Lager",
-          "prob": 0.4017
+          "prob": 0.4863
         },
         {
           "style": "Low/No alcohol",
-          "prob": 0.3117
+          "prob": 0.3391
         },
         {
           "style": "Wheat",
-          "prob": 0.1104
+          "prob": 0.0879
         }
       ],
       "aps_style_set": [
         "Pils/Lager",
         "Low/No alcohol",
-        "Wheat",
-        "Blond",
-        "Hoppy"
+        "Wheat"
       ],
-      "aps_set_size": 5,
+      "aps_set_size": 3,
       "defect_risk": {
-        "p_union_noisy_or": 0.408,
-        "p_union_eb": 0.0457,
+        "p_union_noisy_or": 0.4716,
+        "p_union_eb": 0.0487,
         "triage": "RED",
         "per_defect_prob": {
-          "dms": 0.0915,
-          "diacetyl": 0.0511,
-          "X4vg": 0.2041,
-          "t2n": 0.0845,
-          "stale_hops": 0.0169
+          "dms": 0.1515,
+          "diacetyl": 0.0897,
+          "X4vg": 0.1359,
+          "t2n": 0.1513,
+          "stale_hops": 0.0358
         },
         "per_defect_attribution": {
-          "dms": 0.2005,
-          "diacetyl": 0.1129,
-          "X4vg": 0.4782,
-          "t2n": 0.1753,
-          "stale_hops": 0.0331
+          "dms": 0.2851,
+          "diacetyl": 0.1584,
+          "X4vg": 0.2439,
+          "t2n": 0.2559,
+          "stale_hops": 0.0567
         }
       },
       "chemical_oav": {
@@ -541,101 +540,101 @@
         {
           "dim": "A_malt_all",
           "true": -0.3743,
-          "pred": -0.2179,
-          "lower": -1.0439,
-          "upper": 0.6081,
-          "joint_lower": -3.1815,
-          "joint_upper": 2.7457,
+          "pred": -0.3098,
+          "lower": -1.1403,
+          "upper": 0.5207,
+          "joint_lower": -3.057,
+          "joint_upper": 2.4373,
           "covered": true
         },
         {
           "dim": "A_hops_all",
           "true": -0.248,
-          "pred": -0.3726,
-          "lower": -1.1719,
-          "upper": 0.4267,
-          "joint_lower": -3.274,
-          "joint_upper": 2.5288,
+          "pred": -0.5389,
+          "lower": -1.3012,
+          "upper": 0.2235,
+          "joint_lower": -3.0844,
+          "joint_upper": 2.0067,
           "covered": true
         },
         {
           "dim": "A_esters_all",
           "true": 0.1876,
-          "pred": -0.355,
-          "lower": -1.1308,
-          "upper": 0.4209,
-          "joint_lower": -3.1472,
-          "joint_upper": 2.4373,
+          "pred": -0.4329,
+          "lower": -1.2226,
+          "upper": 0.3569,
+          "joint_lower": -2.9611,
+          "joint_upper": 2.0954,
           "covered": true
         },
         {
           "dim": "F_malt_all",
           "true": -0.2464,
-          "pred": -0.2737,
-          "lower": -1.0952,
-          "upper": 0.5478,
-          "joint_lower": -2.782,
-          "joint_upper": 2.2346,
+          "pred": -0.2414,
+          "lower": -1.0066,
+          "upper": 0.5238,
+          "joint_lower": -2.6419,
+          "joint_upper": 2.1591,
           "covered": true
         },
         {
           "dim": "F_hops_all",
           "true": -0.4234,
-          "pred": -0.3237,
-          "lower": -0.9906,
-          "upper": 0.3432,
-          "joint_lower": -3.3585,
-          "joint_upper": 2.7111,
+          "pred": -0.6136,
+          "lower": -1.3011,
+          "upper": 0.0739,
+          "joint_lower": -3.2715,
+          "joint_upper": 2.0443,
           "covered": true
         },
         {
           "dim": "F_esters_all",
           "true": 0.0395,
-          "pred": -0.3627,
-          "lower": -1.0271,
-          "upper": 0.3018,
-          "joint_lower": -3.0385,
-          "joint_upper": 2.3132,
+          "pred": -0.4444,
+          "lower": -1.0242,
+          "upper": 0.1354,
+          "joint_lower": -2.8335,
+          "joint_upper": 1.9446,
           "covered": true
         },
         {
           "dim": "bitternes",
           "true": -0.4882,
-          "pred": -0.3534,
-          "lower": -1.1277,
-          "upper": 0.4209,
-          "joint_lower": -2.4991,
-          "joint_upper": 1.7923,
+          "pred": -0.3663,
+          "lower": -1.0482,
+          "upper": 0.3157,
+          "joint_lower": -2.2576,
+          "joint_upper": 1.5251,
           "covered": true
         },
         {
           "dim": "sweetness",
           "true": 0.2486,
-          "pred": -0.0216,
-          "lower": -0.7374,
-          "upper": 0.6942,
-          "joint_lower": -3.4215,
-          "joint_upper": 3.3783,
+          "pred": -0.0792,
+          "lower": -0.7239,
+          "upper": 0.5654,
+          "joint_lower": -3.0268,
+          "joint_upper": 2.8683,
           "covered": true
         },
         {
           "dim": "alcohol",
           "true": -1.9749,
-          "pred": -0.6716,
-          "lower": -1.3244,
-          "upper": -0.0189,
-          "joint_lower": -2.9867,
-          "joint_upper": 1.6435,
+          "pred": -0.8797,
+          "lower": -1.5415,
+          "upper": -0.2179,
+          "joint_lower": -3.0031,
+          "joint_upper": 1.2437,
           "covered": false
         },
         {
           "dim": "body",
           "true": -0.9467,
-          "pred": -0.3723,
-          "lower": -1.08,
-          "upper": 0.3354,
-          "joint_lower": -2.2272,
-          "joint_upper": 1.4825,
+          "pred": -0.5657,
+          "lower": -1.2407,
+          "upper": 0.1093,
+          "joint_lower": -2.2078,
+          "joint_upper": 1.0764,
           "covered": true
         }
       ],
@@ -667,52 +666,52 @@
       ]
     },
     {
-      "beer_id": 197,
-      "true_fine_style": "Wheat",
-      "true_coarse_style": "C2_Wheat_Spiced",
+      "beer_id": 13,
+      "true_fine_style": "Christmas",
+      "true_coarse_style": "C3_Amber_Dark",
       "true_defect_union": 1,
       "true_defects_exceeded": [
-        "dms",
         "X4vg"
       ],
-      "miss_rate_actual": 0.4589,
+      "miss_rate_actual": 0.4719,
       "style_top3": [
         {
-          "style": "Wheat",
-          "prob": 0.792
+          "style": "Brown",
+          "prob": 0.5946
         },
         {
           "style": "Blond",
-          "prob": 0.0688
+          "prob": 0.2268
         },
         {
-          "style": "Pils/Lager",
-          "prob": 0.0434
+          "style": "Amber",
+          "prob": 0.0507
         }
       ],
       "aps_style_set": [
-        "Wheat",
+        "Brown",
         "Blond",
-        "Pils/Lager"
+        "Amber",
+        "Dubbel"
       ],
-      "aps_set_size": 3,
+      "aps_set_size": 4,
       "defect_risk": {
-        "p_union_noisy_or": 0.4568,
-        "p_union_eb": 0.1031,
+        "p_union_noisy_or": 0.4555,
+        "p_union_eb": 0.1882,
         "triage": "RED",
         "per_defect_prob": {
-          "dms": 0.0393,
-          "diacetyl": 0.0263,
-          "X4vg": 0.2099,
-          "t2n": 0.0141,
-          "stale_hops": 0.2173
+          "dms": 0.0252,
+          "diacetyl": 0.1633,
+          "X4vg": 0.2783,
+          "t2n": 0.0199,
+          "stale_hops": 0.0128
         },
         "per_defect_attribution": {
-          "dms": 0.0689,
-          "diacetyl": 0.0513,
-          "X4vg": 0.4259,
-          "t2n": 0.0251,
-          "stale_hops": 0.4288
+          "dms": 0.0435,
+          "diacetyl": 0.3351,
+          "X4vg": 0.5654,
+          "t2n": 0.0345,
+          "stale_hops": 0.0214
         }
       },
       "chemical_oav": {
@@ -721,21 +720,21 @@
           "observed": true,
           "missing_flag": false,
           "is_lod_censored": false,
-          "physical_conc": 10.045070011192303,
+          "physical_conc": 26.364349970619507,
           "unit": "ug/L",
           "threshold_mean": 17.25,
-          "oav_mean": 0.5823228991995538,
-          "exceeds_mean_threshold": false
+          "oav_mean": 1.528368114238812,
+          "exceeds_mean_threshold": true
         },
         "Diacetyl": {
           "column": "X2.3.butanedione",
           "observed": true,
           "missing_flag": false,
           "is_lod_censored": false,
-          "physical_conc": 0.152338735,
+          "physical_conc": 0.067335605,
           "unit": "mg/L",
           "threshold_mean": 0.29925,
-          "oav_mean": 0.5090684544695071,
+          "oav_mean": 0.2250145530492899,
           "exceeds_mean_threshold": false
         },
         "4VG": {
@@ -743,18 +742,18 @@
           "observed": true,
           "missing_flag": false,
           "is_lod_censored": false,
-          "physical_conc": 0.22187499979606998,
+          "physical_conc": 0.08672249999307882,
           "unit": "mg/L",
           "threshold_mean": 0.206333,
-          "oav_mean": 1.0753248379855378,
-          "exceeds_mean_threshold": true
+          "oav_mean": 0.420303586886629,
+          "exceeds_mean_threshold": false
         },
         "trans-2-nonenal": {
           "column": "X.E..2.nonenal",
           "observed": true,
           "missing_flag": false,
           "is_lod_censored": false,
-          "physical_conc": 0.002959767,
+          "physical_conc": 0.001198831,
           "unit": "mg/L",
           "threshold_mean": null,
           "oav_mean": null,
@@ -764,129 +763,129 @@
       "sensory_highlights": [
         {
           "dim": "A_malt_all",
-          "true": -0.6221,
-          "pred": -0.5007,
-          "lower": -1.2865,
-          "upper": 0.2851,
-          "joint_lower": -3.6509,
-          "joint_upper": 2.6495,
+          "true": 0.777,
+          "pred": 0.4455,
+          "lower": -0.693,
+          "upper": 1.5839,
+          "joint_lower": -2.7187,
+          "joint_upper": 3.6097,
           "covered": true
         },
         {
           "dim": "A_hops_all",
-          "true": -0.4199,
-          "pred": 0.0178,
-          "lower": -0.7474,
-          "upper": 0.783,
-          "joint_lower": -2.9911,
-          "joint_upper": 3.0267,
+          "true": -0.0273,
+          "pred": -0.2749,
+          "lower": -1.0193,
+          "upper": 0.4695,
+          "joint_lower": -2.7386,
+          "joint_upper": 2.1889,
           "covered": true
         },
         {
           "dim": "A_esters_all",
-          "true": -0.7368,
-          "pred": -0.3839,
-          "lower": -1.3774,
-          "upper": 0.6096,
-          "joint_lower": -3.4011,
-          "joint_upper": 2.6332,
+          "true": 0.0463,
+          "pred": -0.0215,
+          "lower": -1.0185,
+          "upper": 0.9755,
+          "joint_lower": -2.9203,
+          "joint_upper": 2.8773,
           "covered": true
         },
         {
           "dim": "F_malt_all",
-          "true": -0.1052,
-          "pred": -0.4902,
-          "lower": -1.352,
-          "upper": 0.3717,
-          "joint_lower": -3.576,
-          "joint_upper": 2.5957,
+          "true": 1.0918,
+          "pred": 0.3302,
+          "lower": -0.5975,
+          "upper": 1.258,
+          "joint_lower": -2.5533,
+          "joint_upper": 3.2138,
           "covered": true
         },
         {
           "dim": "F_hops_all",
-          "true": -0.0322,
-          "pred": -0.2332,
-          "lower": -0.8735,
-          "upper": 0.407,
-          "joint_lower": -3.2496,
-          "joint_upper": 2.7832,
+          "true": -0.1062,
+          "pred": -0.3508,
+          "lower": -1.0506,
+          "upper": 0.349,
+          "joint_lower": -2.9163,
+          "joint_upper": 2.2146,
           "covered": true
         },
         {
           "dim": "F_esters_all",
-          "true": -0.8276,
-          "pred": -0.4347,
-          "lower": -1.1504,
-          "upper": 0.281,
-          "joint_lower": -3.2919,
-          "joint_upper": 2.4225,
+          "true": 0.2987,
+          "pred": -0.013,
+          "lower": -0.7037,
+          "upper": 0.6777,
+          "joint_lower": -2.6175,
+          "joint_upper": 2.5915,
           "covered": true
         },
         {
           "dim": "bitternes",
-          "true": 0.0175,
-          "pred": -0.3162,
-          "lower": -0.9418,
-          "upper": 0.3094,
-          "joint_lower": -2.821,
-          "joint_upper": 2.1886,
+          "true": -0.231,
+          "pred": -0.4339,
+          "lower": -1.0281,
+          "upper": 0.1603,
+          "joint_lower": -2.5226,
+          "joint_upper": 1.6549,
           "covered": true
         },
         {
           "dim": "sweetness",
-          "true": -0.7751,
-          "pred": -0.0111,
-          "lower": -0.8306,
-          "upper": 0.8084,
-          "joint_lower": -3.0152,
-          "joint_upper": 2.993,
+          "true": -0.0913,
+          "pred": 0.1301,
+          "lower": -0.8251,
+          "upper": 1.0854,
+          "joint_lower": -2.4243,
+          "joint_upper": 2.6845,
           "covered": true
         },
         {
           "dim": "alcohol",
-          "true": -0.5831,
-          "pred": -0.4797,
-          "lower": -1.0634,
-          "upper": 0.104,
-          "joint_lower": -2.9459,
-          "joint_upper": 1.9865,
-          "covered": true
+          "true": 0.6125,
+          "pred": -0.1331,
+          "lower": -0.6867,
+          "upper": 0.4205,
+          "joint_lower": -2.2352,
+          "joint_upper": 1.969,
+          "covered": false
         },
         {
           "dim": "body",
-          "true": -0.6445,
-          "pred": -0.3903,
-          "lower": -1.0336,
-          "upper": 0.253,
-          "joint_lower": -2.2341,
-          "joint_upper": 1.4536,
+          "true": 0.3596,
+          "pred": -0.1356,
+          "lower": -0.7976,
+          "upper": 0.5264,
+          "joint_lower": -1.8662,
+          "joint_upper": 1.5951,
           "covered": true
         }
       ],
       "top3_retest_compounds": [
         {
           "rank": 1,
-          "compound": "lactic_acid.mg.L.",
-          "col_idx": 26,
-          "imp_var": 0.23543388515814345,
-          "importance_weight": 0.5403939378336363,
-          "uncertainty_reduction_score": 0.12722704430008125
+          "compound": "GFS",
+          "col_idx": 32,
+          "imp_var": 0.37199909393065644,
+          "importance_weight": 0.3333429249223563,
+          "uncertainty_reduction_score": 0.12400326603931137
         },
         {
           "rank": 2,
-          "compound": "phenethyl_alcohol",
-          "col_idx": 19,
-          "imp_var": 0.43741523220975165,
-          "importance_weight": 0.23618568303015214,
-          "uncertainty_reduction_score": 0.1033112153872528
+          "compound": "color.EBC.",
+          "col_idx": 24,
+          "imp_var": 0.18997424793010542,
+          "importance_weight": 0.6296092703015647,
+          "uncertainty_reduction_score": 0.1196095476153622
         },
         {
           "rank": 3,
-          "compound": "cis.dihydro.beta.terpineol",
-          "col_idx": 109,
-          "imp_var": 0.24228906637480907,
-          "importance_weight": 0.3863628976977394,
-          "uncertainty_reduction_score": 0.09361150576505115
+          "compound": "protein.g.L.",
+          "col_idx": 30,
+          "imp_var": 0.21520656566736396,
+          "importance_weight": 0.4725550216503764,
+          "uncertainty_reduction_score": 0.10169694329824432
         }
       ]
     },
@@ -900,15 +899,15 @@
       "style_top3": [
         {
           "style": "Kriek",
-          "prob": 0.4594
+          "prob": 0.5661
         },
         {
           "style": "Faro",
-          "prob": 0.1225
+          "prob": 0.1802
         },
         {
           "style": "Flanders old brown",
-          "prob": 0.1021
+          "prob": 0.0689
         }
       ],
       "aps_style_set": [
@@ -917,28 +916,26 @@
         "Flanders old brown",
         "West Flanders ale",
         "Lambic",
-        "Fruitbeer",
-        "Dubbel",
-        "Brett/cofermented"
+        "Fruitbeer"
       ],
-      "aps_set_size": 8,
+      "aps_set_size": 6,
       "defect_risk": {
-        "p_union_noisy_or": 0.1277,
-        "p_union_eb": 0.0625,
+        "p_union_noisy_or": 0.1082,
+        "p_union_eb": 0.0523,
         "triage": "YELLOW",
         "per_defect_prob": {
-          "dms": 0.0177,
-          "diacetyl": 0.0553,
-          "X4vg": 0.0172,
-          "t2n": 0.0168,
-          "stale_hops": 0.0143
+          "dms": 0.0146,
+          "diacetyl": 0.0496,
+          "X4vg": 0.0139,
+          "t2n": 0.0124,
+          "stale_hops": 0.017
         },
         "per_defect_attribution": {
-          "dms": 0.1432,
-          "diacetyl": 0.4738,
-          "X4vg": 0.1397,
-          "t2n": 0.1313,
-          "stale_hops": 0.1121
+          "dms": 0.1356,
+          "diacetyl": 0.4749,
+          "X4vg": 0.1243,
+          "t2n": 0.1119,
+          "stale_hops": 0.1534
         }
       },
       "chemical_oav": {
@@ -991,101 +988,101 @@
         {
           "dim": "A_malt_all",
           "true": -0.4082,
-          "pred": -0.0839,
-          "lower": -0.9326,
-          "upper": 0.7649,
-          "joint_lower": -3.0706,
-          "joint_upper": 2.9029,
+          "pred": -0.2779,
+          "lower": -1.1587,
+          "upper": 0.603,
+          "joint_lower": -3.0503,
+          "joint_upper": 2.4946,
           "covered": true
         },
         {
           "dim": "A_hops_all",
           "true": -1.1442,
-          "pred": -0.4799,
-          "lower": -1.2514,
-          "upper": 0.2915,
-          "joint_lower": -3.2516,
-          "joint_upper": 2.2917,
+          "pred": -0.5876,
+          "lower": -1.3377,
+          "upper": 0.1626,
+          "joint_lower": -3.064,
+          "joint_upper": 1.8888,
           "covered": true
         },
         {
           "dim": "A_esters_all",
           "true": 1.094,
-          "pred": 0.1872,
-          "lower": -0.7395,
-          "upper": 1.1139,
-          "joint_lower": -2.3477,
-          "joint_upper": 2.7221,
-          "covered": true
+          "pred": 0.2353,
+          "lower": -0.5905,
+          "upper": 1.0611,
+          "joint_lower": -2.3126,
+          "joint_upper": 2.7833,
+          "covered": false
         },
         {
           "dim": "F_malt_all",
           "true": -0.9299,
-          "pred": -0.3349,
-          "lower": -1.1533,
-          "upper": 0.4835,
-          "joint_lower": -2.9668,
-          "joint_upper": 2.297,
+          "pred": -0.3498,
+          "lower": -1.2118,
+          "upper": 0.5122,
+          "joint_lower": -2.8642,
+          "joint_upper": 2.1646,
           "covered": true
         },
         {
           "dim": "F_hops_all",
           "true": -1.05,
-          "pred": -0.5709,
-          "lower": -1.2868,
-          "upper": 0.1449,
-          "joint_lower": -3.2989,
-          "joint_upper": 2.1571,
+          "pred": -0.6972,
+          "lower": -1.4114,
+          "upper": 0.017,
+          "joint_lower": -3.1857,
+          "joint_upper": 1.7913,
           "covered": true
         },
         {
           "dim": "F_esters_all",
           "true": 0.777,
-          "pred": 0.2637,
-          "lower": -0.5838,
-          "upper": 1.1112,
-          "joint_lower": -2.3159,
-          "joint_upper": 2.8433,
+          "pred": 0.383,
+          "lower": -0.57,
+          "upper": 1.3361,
+          "joint_lower": -2.2747,
+          "joint_upper": 3.0408,
           "covered": true
         },
         {
           "dim": "bitternes",
           "true": -1.4793,
-          "pred": -0.8714,
-          "lower": -1.5499,
-          "upper": -0.193,
-          "joint_lower": -3.1412,
-          "joint_upper": 1.3983,
+          "pred": -1.0271,
+          "lower": -1.7298,
+          "upper": -0.3244,
+          "joint_lower": -3.2207,
+          "joint_upper": 1.1665,
           "covered": true
         },
         {
           "dim": "sweetness",
           "true": 2.1075,
-          "pred": 0.4783,
-          "lower": -0.6566,
-          "upper": 1.6132,
-          "joint_lower": -2.1403,
-          "joint_upper": 3.0969,
+          "pred": 0.737,
+          "lower": -0.4395,
+          "upper": 1.9135,
+          "joint_lower": -1.9232,
+          "joint_upper": 3.3972,
           "covered": false
         },
         {
           "dim": "alcohol",
           "true": -1.3322,
-          "pred": -0.7128,
-          "lower": -1.3649,
-          "upper": -0.0606,
-          "joint_lower": -2.9037,
-          "joint_upper": 1.4782,
+          "pred": -0.7715,
+          "lower": -1.5015,
+          "upper": -0.0414,
+          "joint_lower": -2.7943,
+          "joint_upper": 1.2514,
           "covered": true
         },
         {
           "dim": "body",
           "true": -0.3948,
-          "pred": -0.4465,
-          "lower": -1.1492,
-          "upper": 0.2562,
-          "joint_lower": -2.2574,
-          "joint_upper": 1.3644,
+          "pred": -0.5178,
+          "lower": -1.1936,
+          "upper": 0.158,
+          "joint_lower": -2.2733,
+          "joint_upper": 1.2377,
           "covered": true
         }
       ],
