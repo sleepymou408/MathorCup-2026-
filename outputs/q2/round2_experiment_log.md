@@ -64,3 +64,4 @@
 |[R2-44 sd8j33](round2_evidence/R2-44_sd8j33.zip)|KEEP|width_error_spearman_core40，0.2769/0.2810|强正则六专家分歧加三分之一共同尺度，强骨干上四档联合覆盖合格，联合带缩窄。|
 |[R2-45 sd8j20](round2_evidence/R2-45_sd8j20.zip)|REVERT|width_error_spearman_core40，0.2769/0.2810|同一折内散度模型仅混入 20% 时联合带在高缺失下较宽。|
 |[R2-46 joint20](round2_evidence/R2-46_joint20.zip)|REVERT|width_error_spearman_core40，0.2773/0.2830|不加分歧的 20% 联合尺度为归因对照，最终按四档同时覆盖与宽度选取。|
+|[R2-47 joint50](round2_evidence/R2-47_joint50.zip)|REVERT|width_error_spearman_core40，0.2773/0.2830|不加分歧的半权联合尺度未提供明确额外收益。|
