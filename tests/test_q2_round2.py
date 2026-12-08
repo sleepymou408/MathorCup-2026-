@@ -111,6 +111,31 @@ class Round2IsolationTests(unittest.TestCase):
             self.assertFalse(set(tr)&set(va))
             self.assertEqual(set(tr)|set(va),set(range(n)))
 
+    def test_a3_inner_graph_receives_only_the_actual_inner_training_rows(self):
+        from q2 import multitask_models as models
+        from shared.data_loader import (load_raw_dataset,get_or_create_splits,
+                                         compute_fold_spearman_matrix,compute_louvain_from_matrix)
+        from shared.contract_config import GLOBAL_SEED
+        from sklearn.model_selection import StratifiedKFold
+        from threadpoolctl import threadpool_limits
+        ds=load_raw_dataset()
+        fold=get_or_create_splits(ds.y_fine,ds.beer_ids)[0]
+        tr=np.asarray(fold["train_idx"])
+        inner,_=next(StratifiedKFold(5,shuffle=True,random_state=GLOBAL_SEED+77).split(
+            tr,ds.y_coarse[tr]))
+        self.assertEqual(len(inner),160)
+        corr=compute_fold_spearman_matrix(ds.X_raw[tr])
+        graph=compute_louvain_from_matrix(corr,ds.chem_cols,threshold=.4,seed=GLOBAL_SEED)
+        class StopAtInnerGraph(Exception):pass
+        def capture(x):
+            np.testing.assert_array_equal(x,ds.X_raw[tr[inner]])
+            raise StopAtInnerGraph
+        with threadpool_limits(limits=1),patch.object(models,"compute_fold_spearman_matrix",side_effect=capture):
+            with self.assertRaises(StopAtInnerGraph):
+                models.fit_fold_pipeline(ds.X_raw[tr],ds.M_orig[tr],ds.Y_sens.to_numpy()[tr],
+                    ds.y_fine[tr],ds.Y_defect_5[tr],ds.chem_cols,sorted(set(ds.y_fine)),
+                    sorted(set(ds.y_coarse)),corr,graph,mode="A3",seed=GLOBAL_SEED)
+
     def test_instrument_masks_use_fixed_exogenous_columns(self):
         graph=json.loads((SHARED_DIR/"louvain_communities_231.json").read_text(encoding="utf-8"))
         names=[None]*231
