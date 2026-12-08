@@ -1,0 +1,9 @@
+[Q2 Runner] Starting sweep: modes=['A3'], folds=1, MCAR_repeats=5
+[Q2 Runner] Starting sweep: modes=['A3'], folds=1, MCAR_repeats=5
+PASS  n_folds_detected=15
+  static_leakage_scan  PASS  errors=0 warnings=0
+  data_contract_check  PASS  errors=0 warnings=0
+  fold_isolation_canary  PASS  errors=0 warnings=0
+  metrics_recomputation_check  PASS  errors=0 warnings=0
+  conformal_and_eb_check  PASS  errors=0 warnings=0
+  demo_cases_check  PASS  errors=0 warnings=0

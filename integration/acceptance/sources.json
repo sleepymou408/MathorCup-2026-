@@ -1,0 +1,59 @@
+{
+  "merge_commits": {
+    "d2b60df": "d2b60df6767bff234ca8cf8ae572acf740d5b2cbc8f757ec4b43f92bdb6a2611",
+    "5213dc8": "5213dc8063dd9a154c2144cefb8247fd561167a4b74bca70b5415e3e0f7b05a9"
+  },
+  "source_refs": {
+    "origin/integration/q1-q2": "60e801a803fbe709968d2ab3ee4ad3228e23567d11ab4425285c0c38ecb1a3af",
+    "98cb507": "98cb5076bf05c70f61441fcf08fbf44d33582c663819445ac26d8e2a8c22f6c0",
+    "q1/opt-round4": "1b20907d74c137020b33c1ccbbec8c1efaa97383d6419481e371162c2c9527e3",
+    "q2/opt-round4": "dd515a3d360c5997575739ed37f272e97e947f7d06f6530d5f7d5249ce0aacc2"
+  },
+  "unchanged_objects": {
+    "outputs/q1": {
+      "reference": "1b20907",
+      "git_object": "defb5652f27dd8cef8fcbd647e3783aaaa2522f1ef3bfca40c22106cd563d713"
+    },
+    "outputs/q2": {
+      "reference": "dd515a3",
+      "git_object": "64245414386a0dd8d7f76d62da186da8ac8372d36f333aba419caebece5a0994"
+    },
+    "q2": {
+      "reference": "dd515a3",
+      "git_object": "aed09678527a5d9b4450f07305ced5a6083aac49e1a72d8f424e0d4a46d4a141"
+    },
+    "shared/data_loader.py": {
+      "reference": "dd515a3",
+      "git_object": "1a4837c2516ca9622331e58ed40b9798064e734594862f7c8c9d97f4633de763"
+    },
+    "shared/splits_3x5.json": {
+      "reference": "dd515a3",
+      "git_object": "e90182d7da44bb27c2ce8cac22412028106cd6aaea80f5a888041d0ab73ee705"
+    },
+    "shared/louvain_communities_231.json": {
+      "reference": "dd515a3",
+      "git_object": "70eecb45064e595182b18b21f1590c44346ef86e0b50c1b117cc01232084d1a5"
+    },
+    "shared/contract_config.py": {
+      "reference": "98cb507",
+      "git_object": "4697fd8c734ac5c5e2b89f9d045d9eb02fd27b8151101ead92ffba49fe0d7b8e"
+    },
+    "shared/louvain_communities_q1_flat.json": {
+      "reference": "98cb507",
+      "git_object": "fe2ad9741bb805adba8c455b12f66b4e0ab61bf9e8942dca7b8329d12b3d6718"
+    },
+    "paperfig": {
+      "reference": "60e801a",
+      "git_object": "29b63f293399eab2265dd5cbc101d91205f8790645b17611dcf99724a3c1d2b4"
+    },
+    "paper_figs": {
+      "reference": "60e801a",
+      "git_object": "83cf5a7a9ac711037360d05451444f53980d20a76d3fc1d04c93af9922c53359"
+    },
+    "outputs/q2/q2_paper_section.md": {
+      "reference": "dd515a3",
+      "git_object": "410361f635f1afd46ddc5edabd33ba46f9237033235a6b520b208c2d7b176f76"
+    }
+  },
+  "triage_study_merged": false
+}

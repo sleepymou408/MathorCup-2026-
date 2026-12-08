@@ -1,8 +1,8 @@
 # 2026 MathorCup 大数据挑战赛 · 赛道 A 复赛
 
-啤酒酿造化合物分析与啤酒风味预测 — 复赛两问的并行实现与交付仓库。
+啤酒酿造化合物分析与啤酒风味预测。当前交付合并 Q1 `1b20907` 与 Q2 `dd515a3` 两个封板版本，保留集成修复 `98cb507`。
 
-- **协议版本**：`Semifinal-Contract-v1.0`（见 [`docs/团队并行开发_全局口径与接口锁定协议.md`](docs/团队并行开发_全局口径与接口锁定协议.md)）
+- **协议版本**：`Semifinal-Contract-v1.0`（见 [`团队并行开发_全局口径与接口锁定协议.md`](团队并行开发_全局口径与接口锁定协议.md)）
 - **主键**：全程以 `beer`（1–250）对齐；**严禁**用 `beer_id` 合并
 - **随机种子**：`GLOBAL_SEED = 2026`
 - **数据不入库**：原始附件 1–8 按协议 §5.2 排除，放置方式见 [`原始数据放置清单.md`](原始数据放置清单.md)
@@ -28,50 +28,24 @@
 └── docs/                        # 协议、准备文档、绘图参考资产
 ```
 
-## 环境
+## Round 4 一键复现
 
-| 项 | 版本 / 说明 |
-|---|---|
-| Python | 3.13 |
-| 依赖 | `numpy` `pandas` `scipy` `scikit-learn` `openpyxl` |
-| 图（矢量） | TeX Live 2026（`xelatex` + `pgfplots` + `xeCJK`），字体 Times New Roman + SimSun |
-| 图（栅格） | 300 DPI PNG（协议 §5.2） |
-
-## 复现入口
+在项目根目录运行以下命令。启动器会使用本地项目的 Python 环境。
 
 ```powershell
-# 问题一
-python -X utf8 q1/01_chemical_shifts.py        # -> outputs/q1/q1_chemical_shifts.csv
-python -X utf8 q1/02_style_matching.py         # -> outputs/q1/q1_style_matching.csv
-python -X utf8 q1/03_shap_mediation.py         # -> outputs/q1/q1_shap_mediation.csv
-python -X utf8 q1/04_counterfactual_recipes.py # -> outputs/q1/q1_counterfactual_recipes.csv
-python -X utf8 q1/04_kaggle_validation.py      # -> outputs/q1/q1_kaggle_external_validation.csv (待建)
-
-
-# 问题二
-python -X utf8 q2/...                          # (待建)
+.\reproduce_round4.ps1
 ```
 
-## 交付件状态
+也可直接运行 `python reproduce_round4.py`。默认命令核对锁文件，复算留出预测、区间和集合，运行严格 15 折 Q2 机审以及全部 pytest。日志写入独立运行目录，原结果保持不变。需要从原始数据重放正式模型时，可显式使用 `-FromRaw`。参见[环境、数据和运行说明](integration/README.md)。
 
-### 问题一（协议 §4 队友 A）
-
-| # | 文件 | 状态 |
-|---|---|---|
-| 1 | `outputs/q1/q1_style_matching.csv` | ✅ 完成 |
-| 2 | `outputs/q1/q1_chemical_shifts.csv` | ✅ 完成 |
-| 3 | `outputs/q1/q1_shap_mediation.csv` | ✅ 完成（含 model_agreement 标志） |
-| 4 | `outputs/q1/q1_kaggle_external_validation.csv` | ⏩ 团队决定跳过 Kaggle |
-| 5 | `outputs/q1/q1_counterfactual_recipes.csv` | ✅ 完成（3 款配方 + 五大工序 + L1/L2/L3） |
-| 6 | 图件（PaperFig 重绘，含 PDF/PNG 600dpi/SVG） | ✅ 完成 → `outputs/figures/`；图注与口径见 [`paper_figs/图注与说明.md`](paper_figs/图注与说明.md) |
-
-### 问题二（协议 §4 队友 B）
-
-| # | 文件 | 状态 |
-|---|---|---|
-| 1–4 | `q2_cv_metrics_by_missing_rate.csv` 等 4 项 | ✅ 完成 |
-| 5 | 图件（架构 / PDR 消融 / 共形分诊，PaperFig 重绘） | ✅ 完成 → `outputs/figures/` |
-| 6 | 伪代码块（algorithm2e，算法 1–4） | ✅ 完成 → `outputs/figures/algo*.pdf` 等 |
+| 交付 | 入口 |
+|---|---|
+| Q1 封板预测、配方和化学护栏 | [Q1 验收](outputs/q1/round4/acceptance.json) · [主表](outputs/q1/q1_cv_model_comparison.csv) |
+| Q1 社区 | [契约字段表](integration/communities/fields.csv) · [新旧成员对照](integration/communities/membership_counts.csv) |
+| Q2 六模型、校准及仪器掉线 | [Q2 验收](outputs/q2/round4/acceptance.json) · [主表](outputs/q2/q2_cv_metrics_by_missing_rate.csv) |
+| 两代配方与两代裁判的留一核验 | [跨题 2×2 配对表](outputs/q2/round4/cross/cross_2x2.csv) |
+| 合流验收 | [机审报告](integration/acceptance/q2_audit_report.json) · [测试日志](integration/acceptance/pytest.txt) |
+| 原有绘图工程 | [PaperFig](paperfig/) · [图件](paper_figs/) |
 
 ## 关键口径速查
 
@@ -88,7 +62,7 @@ python -X utf8 q2/...                          # (待建)
 
 ## 数据说明
 
-原始附件（`1.csv` … `8.xlsx`）**不入库**。按 [`原始数据放置清单.md`](原始数据放置清单.md) 放入 `附件/` 目录后即可复现全部结果。
+原始附件（`1.csv` … `8.xlsx`）**不入库**。按 [`原始数据放置清单.md`](原始数据放置清单.md) 放入根目录 `附件/` 或 `2026年MathorCup大数据挑战赛-赛道A复赛/附件/`。原始数据重放所需外部对照文件见[交付说明](integration/README.md)。
 
 ---
 

@@ -37,8 +37,7 @@ def load_raw():
     for name, df in (("1.csv", t1), ("4.csv", t4), ("7.csv", t7)):
         assert "beer" in df.columns, f"{name} 缺少 beer 主键"
         assert sorted(df["beer"].tolist()) == list(range(1, 251)), f"{name} 的 beer 不是 1–250 完整集"
-        df.sort_values("beer", inplace=True)
-        df.reset_index(drop=True, inplace=True)
+    t1, t4, t7 = (df.sort_values("beer").reset_index(drop=True) for df in (t1, t4, t7))
 
     t1 = t1.copy()
     t1["coarse"] = t1["tasting_category_fine"].map(COARSE_MAP_Q2_22)

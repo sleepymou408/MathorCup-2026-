@@ -32,3 +32,12 @@ q2/r4_conditional.py -text whitespace=trailing-space,space-before-tab,cr-at-eol
 q2/r4_dropout.py -text whitespace=trailing-space,space-before-tab,cr-at-eol
 outputs/q2/round4/lock.json text eol=crlf
 outputs/q2/round4/*screen.csv text eol=crlf
+
+# Byte-sensitive inputs to Q1 recipe verification and the Q2 leave-one-beer cross-check.
+outputs/q1/*.csv text eol=crlf
+outputs/q1/round4/control/*.csv text eol=crlf
+outputs/q1/round4/risk_*/*.csv text eol=crlf
+outputs/q1/round4/lock.json text eol=crlf
+
+# Upstream stores the root README with CRLF in the Git blob.
+/README.md whitespace=trailing-space,space-before-tab,cr-at-eol

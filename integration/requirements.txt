@@ -1,0 +1,15 @@
+# Python 3.14.7; versions used for the frozen integration checks.
+numpy==2.5.3
+pandas==3.1.1
+scipy==1.18.1
+scikit-learn==1.9.1
+networkx==3.7
+lightgbm==4.7.0
+xgboost==3.4.1
+torch==2.15.0
+threadpoolctl==3.8.0
+openpyxl==3.1.5
+matplotlib==3.11.2
+Pillow==12.3.0
+PyMuPDF==1.28.2
+pytest==9.1.1

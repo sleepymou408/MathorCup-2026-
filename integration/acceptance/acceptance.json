@@ -1,0 +1,43 @@
+{
+  "freeze": {
+    "frozen_files": 474,
+    "seen_by_source": {
+      "1b20907": 133,
+      "dd515a3": 339,
+      "98cb507": 2
+    },
+    "q1_q2_locks_exact": true,
+    "q1_split_ID_order_identical": 15,
+    "communities": 9,
+    "isolates": 15,
+    "source_hash_difference": {
+      "shared/contract_config.py": {
+        "round4": "04797ce3cbfbda5efdc6ea3bb43f8774158912f869ce27af6749b72a25a8f093",
+        "integration": "c4218b5a4471cab41e349a074f73cc01b13f2cf39a68221e775462df9d3ebd94"
+      }
+    }
+  },
+  "Q1": {
+    "beer_endpoint_records": 6750,
+    "max_numeric_difference": 0,
+    "chemistry_guards": 24,
+    "release_decision": "KEEP"
+  },
+  "Q2": {
+    "point_records": 24000,
+    "point_fold_mask_groups": 480,
+    "interval_set_groups": 240,
+    "max_point_delta": 0,
+    "max_interval_metric_delta": 0,
+    "cross_2x2_rows": 12
+  },
+  "audit": {
+    "checks": 6,
+    "status": "PASS",
+    "errors": 0,
+    "warnings": 0,
+    "folds": 15
+  },
+  "pytest": "41 passed in 12.46s",
+  "frozen_before_after_identical": true
+}
