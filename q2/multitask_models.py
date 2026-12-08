@@ -1,11 +1,9 @@
 """Fold-trained multitask models for TriModal-BrewGuard Lite.
 
-Both the clean and masked-view ensembles are trained on the outer training beers.
-The style head can use standardized chemistry and imputed normal scores. For
-Core-40, held-out training predictions select a convex mixture of ridge, RBF,
-tree, latent, dual-space ridge and cosine-kernel predictions. The other sensory
-targets retain the original four-member mixture. The rubric operates on these
-predictions, and five separately recalibrated probabilities feed Noisy-OR.
+Clean and masked-view backbones use only outer training beers. Fold-trained
+44-marker SVRs and six rubric-specific trees join the six original sensory
+members. Each target has a grouped-OOF convex blend. A separate operating
+faults head preserves the deployed triage score independently of ranking.
 """
 from __future__ import annotations
 
@@ -31,7 +29,9 @@ from shared.contract_config import (
     RUBRIC_PARENT_CHILD,
     SENS_50,
 )
-from shared.data_loader import FoldPreprocessor, apply_mask, generate_mcar_mask
+from shared.data_loader import (FoldPreprocessor, apply_mask, generate_mcar_mask,
+                                compute_fold_spearman_matrix, compute_louvain_from_matrix)
+from q2.sensory_specialists import EXPERTS, SensorySpecialists
 from q2.copula_imputer import CopulaImputeResult, NonparanormalCopulaImputer
 from q2.optional_residual_mae import CopulaResidualMAEImputer, PureTabularMAEImputer
 
@@ -75,6 +75,7 @@ class HierarchicalStyleClassifier:
         reg_c: float = 0.25,
         n_estimators: int = 180,
         augmented: bool = False,
+        chem_cols=None,
         rank_width: int = 0,
     ):
         self.fine_classes = list(fine_classes)
@@ -82,6 +83,7 @@ class HierarchicalStyleClassifier:
         self.fine_to_coarse = dict(fine_to_coarse)
         self.random_state = int(random_state)
         self.rank_width = rank_width
+        self.chem_cols = chem_cols
         self.augmented = augmented
         self.hierarchical = bool(hierarchical)
         self.reg_c = float(reg_c)
@@ -115,12 +117,11 @@ class HierarchicalStyleClassifier:
 
     def fit(self, X: np.ndarray, y_fine: np.ndarray) -> "HierarchicalStyleClassifier":
         yc, yf = self._encode(y_fine)
-        self.base_width_ = X.shape[1]
-        self.rank_lr_ = None
-        if self.hierarchical and self.rank_width and not self.augmented:
-            self.base_width_ -= self.rank_width
-            self.rank_lr_ = LogisticRegression(C=self.reg_c, max_iter=1000).fit(X, yf)
-            X = X[:, :self.base_width_]
+        self.specialist_ = None
+        if self.rank_width and self.hierarchical:
+            from q2.style_specialist import StyleSpecialist
+            self.specialist_ = StyleSpecialist(len(self.fine_classes), self.fine_parent_idx,
+                self.rank_width, self.random_state, self.augmented, self.chem_cols).fit(X,yc,yf)
         self.fine_lr_ = LogisticRegression(
             C=self.reg_c, max_iter=1000, random_state=self.random_state
         ).fit(X, yf)
@@ -147,17 +148,16 @@ class HierarchicalStyleClassifier:
             ).fit(X, yc)
         return self
 
-    def _raw_fine_probs(self, X: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    def _raw_fine_probs(self, X: np.ndarray, rate=None, observed=None) -> Tuple[np.ndarray, np.ndarray]:
         n_fine = len(self.fine_classes)
         n_coarse = len(self.coarse_classes)
-        rank_p = (self._align_proba(self.rank_lr_, X, n_fine) if self.rank_lr_ is not None else None)
-        X = X[:, :self.base_width_]
+        extra = self.specialist_.predict(X,rate,observed) if self.specialist_ is not None else None
         p_fine_lr = self._align_proba(self.fine_lr_, X, n_fine)
         p_fine_et = self._align_proba(self.fine_et_, X, n_fine)
         p_fine_direct = 0.65 * p_fine_lr + 0.35 * p_fine_et
 
-        if rank_p is not None:
-            p_fine_direct = (2 * p_fine_direct + rank_p) / 3
+        if extra is not None:
+            p_fine_direct = 0.68*p_fine_direct + 0.32*extra
 
         if not self.hierarchical:
             p_coarse = np.zeros((X.shape[0], n_coarse), dtype=np.float64)
@@ -181,8 +181,8 @@ class HierarchicalStyleClassifier:
         p_fine /= p_fine.sum(axis=1, keepdims=True)
         return p_coarse, p_fine
 
-    def predict_proba(self, X: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
-        p_coarse, p_fine_raw = self._raw_fine_probs(X)
+    def predict_proba(self, X: np.ndarray, rate=None, observed=None) -> Tuple[np.ndarray, np.ndarray]:
+        p_coarse, p_fine_raw = self._raw_fine_probs(X,rate,observed)
         logits = _safe_log_probs(p_fine_raw)
         p_fine = softmax(logits / self.temperature_, axis=1)
         p_coarse_cal = np.zeros_like(p_coarse)
@@ -218,10 +218,12 @@ class RubricCrossOutputCorrector:
                     extras.append(gate * Y_hat[:, c_idxs])
         return np.hstack(extras)
 
-    def fit(self, Y_oof_pred: np.ndarray, Y_true: np.ndarray) -> "RubricCrossOutputCorrector":
+    def fit(self, Y_oof_pred: np.ndarray, Y_true: np.ndarray, *, blocks=None) -> "RubricCrossOutputCorrector":
         E_oof = Y_true - Y_oof_pred
         self.block_models_ = {}
         for bname, cols in RUBRIC_BLOCKS.items():
+            if blocks is not None and bname not in blocks:
+                continue
             b_idx = [self.col_to_idx[c] for c in cols]
             D = self._build_block_design(Y_oof_pred, bname, b_idx)
             E_b = E_oof[:, b_idx]
@@ -258,6 +260,7 @@ class SensoryMultiOutputEngine:
         n_chem: int = 231,
         random_state: int = GLOBAL_SEED,
         rank_width: int = 0,
+        chem_cols=None,
         use_rank_experts: bool = False,
         fixed_ridge_alpha: Optional[float] = None,
         krr_alpha: float = 1.2,
@@ -266,6 +269,7 @@ class SensoryMultiOutputEngine:
         self.n_chem = int(n_chem)
         self.random_state = int(random_state)
         self.rank_width = rank_width
+        self.chem_cols = chem_cols
         self.use_rank_experts = use_rank_experts
         self.fixed_ridge_alpha = fixed_ridge_alpha
         self.krr_alpha = float(krr_alpha)
@@ -282,6 +286,8 @@ class SensoryMultiOutputEngine:
     def fit(self, X: np.ndarray, Y: np.ndarray) -> "SensoryMultiOutputEngine":
         self.base_width_ = X.shape[1] - self.rank_width
         if self.use_rank_experts:
+            self.specialists_ = SensorySpecialists(self.chem_cols, self.n_estimators, self.random_state,
+                                                  2 if self.fixed_ridge_alpha is not None else 1).fit(X, Y)
             rank = X[:, -self.rank_width:]
             self.rank_mean_ = Y.mean(axis=0)
             self.rank_kernel_ = KernelRidge(kernel="cosine", alpha=self.krr_alpha).fit(rank, Y - self.rank_mean_)
@@ -328,7 +334,7 @@ class SensoryMultiOutputEngine:
         extra = ()
         if self.use_rank_experts:
             extra = (self.dual_ridge_.predict(X),
-                     self.rank_mean_ + self.rank_kernel_.predict(X[:, -self.rank_width:]))
+                     self.rank_mean_ + self.rank_kernel_.predict(X[:, -self.rank_width:])) + self.specialists_.predict(X)
         X = X[:, :self.base_width_]
         return np.stack((
             self.ridge_.predict(X), self.krr_.predict(X[:, :self.n_chem]),
@@ -353,18 +359,30 @@ class SensoryMultiOutputEngine:
 
 
 def _fit_sensory_weights(members: np.ndarray, targets: np.ndarray) -> np.ndarray:
-    """Minimize OOF MSE on the simplex with shrinkage toward the original blend."""
+    """Fit one shrunken simplex per target on OOF errors; mix smooth MAE into the Core-40 loss."""
     prior = np.array([0.35, 0.25, 0.25, 0.15])
-    if members.shape[-1] == 6:
+    if members.shape[-1] >= 6:
         prior = np.r_[0.85 * prior, 0.10, 0.05]
+    n_extra = members.shape[-1] - len(prior)
+    if n_extra:
+        prior = np.r_[.82 * prior, np.full(n_extra, .18/n_extra)]
     weights = []
     for j in range(targets.shape[1]):
         errors = members[:, j] - targets[:, j, None]
         gram = errors.T @ errors / len(errors)
         penalty = 0.05 * max(1e-6, np.mean(np.diag(gram)))
-        res = minimize(
-            lambda w: w @ gram @ w + penalty * np.sum((w - prior) ** 2), prior,
-            jac=lambda w: 2 * (gram @ w + penalty * (w - prior)),
+        # Combine MSE with a differentiable absolute-error term in the same units.
+        ref=max(np.sqrt(np.mean(np.diag(gram))),1e-4)
+        smooth=.12*ref
+        share=.5 if targets.shape[1]==len(SENS_50) and SENS_50[j] in CORE_40 else 0.
+        def loss(w):
+            e=errors@w; h=np.sqrt(e*e+smooth*smooth)
+            return (1-share)*w@gram@w+share*ref*h.mean()+penalty*np.sum((w-prior)**2)
+        def gradient(w):
+            e=errors@w
+            return 2*(1-share)*(gram@w)+share*ref*(errors.T@(e/np.sqrt(e*e+smooth*smooth)))/len(e)+2*penalty*(w-prior)
+        res = minimize(loss, prior,
+            jac=gradient,
             method="SLSQP", bounds=[(0, 1)] * len(prior),
             constraints=[dict(type="eq", fun=lambda w: w.sum() - 1)],
             options={"ftol": 1e-9},
@@ -432,7 +450,7 @@ class DefectRiskBaseModels:
         return self
 
     def predict_proba(
-        self, X: np.ndarray, Y_sens_def_hat: Optional[np.ndarray] = None
+        self, X: np.ndarray, Y_sens_def_hat: Optional[np.ndarray] = None, *, sigma=None
     ) -> np.ndarray:
         n = X.shape[0]
         K = len(self.priors_)
@@ -442,7 +460,7 @@ class DefectRiskBaseModels:
             lr = self.lr_models_[k]
             p_chem = lr.predict_proba(X_chem)[:, 1] if lr is not None else np.full(n, self.priors_[k])
             if Y_sens_def_hat is not None:
-                p_cont = ndtr((Y_sens_def_hat[:, k] - self.tau) / self.sens_sigma_[k])
+                p_cont = ndtr((Y_sens_def_hat[:, k] - self.tau) / (self.sens_sigma_[k] if sigma is None else sigma[k]))
                 P[:, k] = 0.50 * p_chem + 0.50 * p_cont
             else:
                 P[:, k] = p_chem
@@ -495,6 +513,8 @@ class FoldModelBundle:
     inner_oof_by_rate: Dict[float, Dict]
     risk_calibration: Optional[DefectProbabilityCalibration]
     blend_weights: Optional[np.ndarray]
+    operating_corrector: Optional[RubricCrossOutputCorrector]
+    operating_sigma: Optional[np.ndarray]
     mode: str                   # "B0", "A1", "Full", "A3"
 
 
@@ -562,16 +582,17 @@ def _predict_dual_regime(
     sensory_aug: Optional[SensoryMultiOutputEngine],
     X_feat: np.ndarray,
     miss_rate: np.ndarray,
+    observed=None,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Route predictions smoothly between clean and missing-augmented backbones using sample miss_rate."""
-    pc_c, pf_c = style_clean.predict_proba(X_feat)
+    pc_c, pf_c = style_clean.predict_proba(X_feat,miss_rate,observed)
     members_c = sensory_clean.predict_members(X_feat)
     ys_c = sensory_clean.combine_members(members_c, miss_rate)
 
     if style_aug is None or sensory_aug is None:
         return pc_c, pf_c, ys_c, members_c
 
-    pc_a, pf_a = style_aug.predict_proba(X_feat)
+    pc_a, pf_a = style_aug.predict_proba(X_feat,miss_rate,observed)
     members_a = sensory_aug.predict_members(X_feat)
     ys_a = sensory_aug.combine_members(members_a, miss_rate)
     beta = _routing_weight(miss_rate)[:, None]
@@ -668,12 +689,14 @@ def fit_fold_pipeline(
                 "y_sens_pred_raw": np.zeros_like(Y_sens_tr),
                 "y_sens_pred": np.zeros_like(Y_sens_tr),
                 "y_fine_true": y_fine_tr.copy(),
-                "members": np.zeros((n_tr, Y_sens_tr.shape[1], 6 if rank_width else 4)),
+                "members": np.zeros((n_tr, Y_sens_tr.shape[1], 6 + len(EXPERTS) if rank_width else 4)),
                 "p_fine_raw": np.zeros((n_tr, len(fine_classes)), dtype=np.float64),
                 "p_fine": np.zeros((n_tr, len(fine_classes)), dtype=np.float64),
                 "y_def5_true": Y_def5_tr.copy(),
                 "p_def5": np.zeros((n_tr, len(DEFECT_5_SENSORY)), dtype=np.float64),
                 "var_imp": np.zeros((n_tr, len(chem_cols)), dtype=np.float64),
+                "x_risk": np.zeros((n_tr,len(chem_cols))),
+                "p_coarse": np.zeros((n_tr,len(coarse_classes))),
                 "miss_mask": np.zeros((n_tr, len(chem_cols)), dtype=bool),
             }
 
@@ -682,23 +705,28 @@ def fit_fold_pipeline(
             imp_in: Optional[NonparanormalCopulaImputer] = None
             sc_in: Optional[StandardScaler] = None
             if use_copula:
+                # Outer-test isolation also holds at every OOF boundary. In A3,
+                # neither a validation beer nor its ranks enter the inner graph.
+                inner_R,inner_graph=R_spearman,louvain_info
+                if mode=="A3":
+                    inner_R=compute_fold_spearman_matrix(X_raw_tr[itr])
+                    inner_graph=compute_louvain_from_matrix(inner_R,chem_cols,threshold=.40,seed=seed+infold_i)
                 if mode == "Full_ResMAE":
                     imp_in = CopulaResidualMAEImputer(
-                        R_spearman=R_spearman,
-                        louvain_info=louvain_info,
+                        R_spearman=inner_R,
+                        louvain_info=inner_graph,
                         random_state=seed + infold_i,
-                        lambda_grid=(imputer.copula_.best_lambda_,),
                     ).fit(fp_in.transform(X_raw_tr[itr]))
                 elif mode == "Tabular_MAE":
                     imp_in = PureTabularMAEImputer(
-                        louvain_info=louvain_info,
+                        louvain_info=inner_graph,
                         random_state=seed + infold_i,
                     ).fit(fp_in.transform(X_raw_tr[itr]))
                 else:
                     imp_in = NonparanormalCopulaImputer(
-                        R_spearman=R_spearman,
-                        louvain_info=louvain_info,
-                        lambda_grid=(imputer.best_lambda_,),
+                        R_spearman=inner_R,
+                        louvain_info=inner_graph,
+                        recompute_r_in_tune=(mode=="A3"),
                         random_state=seed + infold_i,
                     ).fit(fp_in.transform(X_raw_tr[itr]))
                 r0_in = imp_in.transform(fp_in.transform(X_raw_tr[itr]), C_lod=fp_in.detect_lod_mask(X_raw_tr[itr]))
@@ -709,11 +737,11 @@ def fit_fold_pipeline(
             # Clean inner backbone (unique itr beers; lighter n_estimators=80 for fast OOF)
             X_in_clean, _, mr_in_clean = _featurize(X_raw_tr[itr], fp_in, imp_in, sc_in, use_copula)
             sm_in_c = HierarchicalStyleClassifier(
-                fine_classes, coarse_classes, rank_width=rank_width, random_state=seed + infold_i,
+                fine_classes, coarse_classes, chem_cols=chem_cols, rank_width=rank_width, random_state=seed + infold_i,
                 hierarchical=use_hier, reg_c=0.25, n_estimators=80
             ).fit(X_in_clean, y_fine_tr[itr])
             sens_in_c = SensoryMultiOutputEngine(
-                use_rank_experts=build_inner_oof and use_copula_prior,
+                chem_cols=chem_cols, use_rank_experts=build_inner_oof and use_copula_prior,
                 rank_width=rank_width, n_chem=len(chem_cols), random_state=seed + infold_i, n_estimators=80
             ).fit(X_in_clean, Y_sens_tr[itr])
 
@@ -727,11 +755,11 @@ def fit_fold_pipeline(
                 )
                 n_copies = len(aug_rates)
                 sm_in_a = HierarchicalStyleClassifier(
-                    fine_classes, coarse_classes, rank_width=rank_width, random_state=seed + 100 + infold_i,
+                    fine_classes, coarse_classes, chem_cols=chem_cols, rank_width=rank_width, random_state=seed + 100 + infold_i,
                     hierarchical=use_hier, augmented=True, reg_c=0.25 / n_copies, n_estimators=80
                 ).fit(X_in_aug, y_fine_tr[itr][src_in])
                 sens_in_a = SensoryMultiOutputEngine(
-                    use_rank_experts=build_inner_oof and use_copula_prior,
+                    chem_cols=chem_cols, use_rank_experts=build_inner_oof and use_copula_prior,
                     rank_width=rank_width, n_chem=len(chem_cols),
                     random_state=seed + 100 + infold_i,
                     fixed_ridge_alpha=sens_in_c.best_alpha_ * n_copies * 1.25,
@@ -756,20 +784,24 @@ def fit_fold_pipeline(
                     X_va_m = apply_mask(X_raw_tr[iva], m_va)
 
                 X_va_feat, var_va, mr_va = _featurize(X_va_m, fp_in, imp_in, sc_in, use_copula)
-                _, pf_va, ys_va, members = _predict_dual_regime(sm_in_c, sm_in_a, sens_in_c, sens_in_a, X_va_feat, mr_va)
+                pc_va, pf_va, ys_va, members = _predict_dual_regime(sm_in_c, sm_in_a, sens_in_c, sens_in_a, X_va_feat, mr_va, ~m_va)
                 pd5_va = def_in.predict_proba(X_va_feat, Y_sens_def_hat=ys_va[:, def5_idx])
 
                 bucket = inner_oof_by_rate[r]
                 bucket["p_fine_raw"][iva] = pf_va
                 bucket["y_sens_pred_raw"][iva] = ys_va
                 bucket["p_def5"][iva] = pd5_va
+                bucket["x_risk"][iva] = X_va_feat[:, -len(chem_cols):]
+                bucket["p_coarse"][iva] = pc_va
                 bucket["members"][iva] = members
                 bucket["var_imp"][iva] = var_va
                 bucket["miss_mask"][iva] = m_va
 
     blend_weights = None
     if build_inner_oof:
-        core = [SENS_50.index(name) for name in CORE_40]
+        for b in inner_oof_by_rate.values():
+            b["oper_raw"] = b["y_sens_pred_raw"].copy()
+        core = np.arange(len(SENS_50))
         def fit_weights(ids):
             members = np.concatenate([b["members"][ids][:, core] for b in inner_oof_by_rate.values()])
             targets = np.tile(Y_sens_tr[ids][:, core], (len(inner_oof_by_rate), 1))
@@ -782,6 +814,7 @@ def fit_fold_pipeline(
             for b in inner_oof_by_rate.values():
                 b["y_sens_pred_raw"][np.ix_(iv, core)] = (b["members"][iv][:, core] * weights).sum(axis=2)
         for b in inner_oof_by_rate.values():
+            b["sd_ens"] = b["members"][:,:,:6].std(axis=2)
             del b["members"]
 
     risk_calibration = None
@@ -807,29 +840,48 @@ def fit_fold_pipeline(
             inner_oof_by_rate[0.0]["y_sens_true"],
         )
 
+    operating_corrector = None
+    operating_sigma = None
+    if use_rubric and build_inner_oof:
+        # Reconstruct exactly the pre-expansion faults head for operational triage.
+        # All six fault dimensions were outside Core-40 in the released comparator.
+        operating_corrector = RubricCrossOutputCorrector(SENS_50).fit(
+            inner_oof_by_rate[0.0]["oper_raw"],Y_sens_tr,blocks=("faults_6",))
+        rates=[r for r in (0.,.5) if r in inner_oof_by_rate]
+        err=np.vstack([Y_sens_tr[:,def5_idx] -
+             operating_corrector.transform(inner_oof_by_rate[r]["oper_raw"])[:,def5_idx] for r in rates])
+        operating_sigma=np.maximum(.20,np.sqrt(np.mean(err**2,axis=0)))
+        for b in inner_oof_by_rate.values(): b.pop("oper_raw",None)
+
     # Temperature calibration & calibrated inner OOF for Conformal engine
     temp_cal = 1.0
     if build_inner_oof:
         fine_to_idx = {c: i for i, c in enumerate(fine_classes)}
         yf_tr_idx = np.array([fine_to_idx[s] for s in y_fine_tr], dtype=int)
         temp_cal = _fit_temperature(_safe_log_probs(inner_oof_by_rate[0.0]["p_fine_raw"]), yf_tr_idx)
-        for r in eval_rates:
-            b = inner_oof_by_rate[r]
-            b["p_fine"] = softmax(_safe_log_probs(b["p_fine_raw"]) / temp_cal, axis=1)
-            if rubric_corrector is not None:
-                b["y_sens_pred"] = rubric_corrector.transform(b["y_sens_pred_raw"])
-            else:
-                b["y_sens_pred"] = b["y_sens_pred_raw"].copy()
+        # Final heads fit all OOF training beers. Their calibration predictions
+        # use copies fitted without the validation beer or its alternate masks.
+        for it,iv in inner_skf.split(np.zeros(n_tr),y_coarse_tr):
+            t_sub=_fit_temperature(_safe_log_probs(inner_oof_by_rate[0.]["p_fine_raw"][it]),yf_tr_idx[it])
+            reg_sub=(RubricCrossOutputCorrector(SENS_50).fit(
+                inner_oof_by_rate[0.]["y_sens_pred_raw"][it],Y_sens_tr[it]) if rubric_corrector else None)
+            for r,b in inner_oof_by_rate.items():
+                b["p_fine"][iv]=softmax(_safe_log_probs(b["p_fine_raw"][iv])/t_sub,axis=1)
+                raw=b["y_sens_pred_raw"][iv]
+                b["y_sens_pred"][iv]=reg_sub.transform(raw) if reg_sub is not None else raw
+                for c,label in enumerate(coarse_classes):
+                    jj=[j for j,name in enumerate(fine_classes) if COARSE_MAP_Q2_22[name]==label]
+                    b["p_coarse"][iv,c]=b["p_fine"][iv][:,jj].sum(axis=1)
 
     # 4. Fit Final Outer-Fold Models (Clean backbone + Augmented backbone)
     X_clean_tr, _, _ = _featurize(X_raw_tr, fp, imputer, comm_scaler, use_copula)
     style_clean = HierarchicalStyleClassifier(
-        fine_classes, coarse_classes, rank_width=rank_width, random_state=seed, hierarchical=use_hier, reg_c=0.25
+        fine_classes, coarse_classes, chem_cols=chem_cols, rank_width=rank_width, random_state=seed, hierarchical=use_hier, reg_c=0.25
     ).fit(X_clean_tr, y_fine_tr)
     style_clean.temperature_ = temp_cal
 
     sensory_clean = SensoryMultiOutputEngine(
-        use_rank_experts=build_inner_oof and use_copula_prior,
+        chem_cols=chem_cols, use_rank_experts=build_inner_oof and use_copula_prior,
         rank_width=rank_width, n_chem=len(chem_cols), random_state=seed
     ).fit(X_clean_tr, Y_sens_tr)
 
@@ -842,13 +894,13 @@ def fit_fold_pipeline(
         )
         n_copies = len(aug_rates)
         style_aug = HierarchicalStyleClassifier(
-            fine_classes, coarse_classes, rank_width=rank_width, random_state=seed + 200,
+            fine_classes, coarse_classes, chem_cols=chem_cols, rank_width=rank_width, random_state=seed + 200,
             hierarchical=use_hier, augmented=True, reg_c=0.25 / n_copies
         ).fit(X_aug_tr, y_fine_tr[src_aug])
         style_aug.temperature_ = temp_cal
 
         sensory_aug = SensoryMultiOutputEngine(
-            use_rank_experts=build_inner_oof and use_copula_prior,
+            chem_cols=chem_cols, use_rank_experts=build_inner_oof and use_copula_prior,
             rank_width=rank_width, n_chem=len(chem_cols),
             random_state=seed + 200,
             fixed_ridge_alpha=sensory_clean.best_alpha_ * n_copies * 1.25,
@@ -900,6 +952,7 @@ def fit_fold_pipeline(
         inner_oof_by_rate=inner_oof_by_rate,
         risk_calibration=risk_calibration,
         blend_weights=blend_weights,
+        operating_corrector=operating_corrector, operating_sigma=operating_sigma,
         mode=mode,
     )
 
@@ -914,10 +967,11 @@ def predict_fold_bundle(
         X_raw_te_masked, bundle.preprocessor, bundle.imputer, bundle.comm_scaler, use_comm
     )
     p_coarse, p_fine, y_sens_raw, members = _predict_dual_regime(
-        bundle.style_clean, bundle.style_aug, bundle.sensory_clean, bundle.sensory_aug, X_feat, miss_rate
+        bundle.style_clean, bundle.style_aug, bundle.sensory_clean, bundle.sensory_aug, X_feat, miss_rate, np.isfinite(X_raw_te_masked)
     )
+    operating_sens = (bundle.operating_corrector.transform(y_sens_raw) if bundle.operating_corrector is not None else None)
     if bundle.blend_weights is not None:
-        idx = [SENS_50.index(name) for name in CORE_40]
+        idx = np.arange(len(SENS_50))
         y_sens_raw[:, idx] = (members[:, idx] * bundle.blend_weights).sum(axis=2)
     if bundle.rubric_corrector is not None:
         y_sens = bundle.rubric_corrector.transform(y_sens_raw)
@@ -926,10 +980,13 @@ def predict_fold_bundle(
 
     def5_idx = [SENS_50.index(c) for c in DEFECT_5_SENSORY]
     p_def5 = bundle.defect_models.predict_proba(X_feat, Y_sens_def_hat=y_sens[:, def5_idx])
-    p_def5_base = p_def5
+    p_def5_base = (bundle.defect_models.predict_proba(X_feat, Y_sens_def_hat=operating_sens[:,def5_idx], sigma=bundle.operating_sigma)
+                   if operating_sens is not None else p_def5)
     if bundle.risk_calibration is not None:
         p_def5 = bundle.risk_calibration.transform(p_def5, y_sens_raw[:, def5_idx])
     return {
+        "x_risk": X_feat[:, -len(bundle.preprocessor.chem_cols):],
+        "sd_ens": members[:,:,:6].std(axis=2),
         "p_coarse": p_coarse,
         "p_fine": p_fine,
         "y_sens_raw": y_sens_raw,
