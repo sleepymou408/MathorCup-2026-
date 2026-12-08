@@ -1,0 +1,33 @@
+{
+  "baseline": "db28b0f",
+  "development": "Rep-0 only. Locked after recomputing the proposed joint policy on five paired folds.",
+  "spectral": true,
+  "point": {
+    "sens_drop": 0.15,
+    "normal_style": 0.3,
+    "basic_style": 0.42,
+    "high_risk": 0.15,
+    "marker": 0.22
+  },
+  "cal": {
+    "marginal": 1.02,
+    "joint": 1,
+    "hybrid": 0,
+    "set_alpha": 0.1,
+    "guard": {
+      "0.0": 0.08
+    },
+    "mix": 1
+  },
+  "reject_entire_q2_if": "Revert to the exact Round 3 release on any ID overlap within a calibration fit, failed strict audit or tests, non-reproducible Rep-2, nonzero full-record metric replay, pooled marginal, joint or RAPS coverage below .90 at any MCAR rate, either confirmation repeat joint below .90 at any MCAR rate, pooled Basic_Lab joint below .90, pooled green FNR above .10 or zero green calls at any MCAR rate, or if joint width and RAPS size are not both below Round 3 at 70% missing. No confirmatory model or threshold reselection.",
+  "screen_sha256": {
+    "beer57_screen.csv": "cd22bc8385409bf38893df0f640ce804975f61f6a103bc5ecfad70693a185907",
+    "cal_screen.csv": "e6d4155fdf231c3d393f8ec613515ed65a9d95cf9d9ca9e5126497436cff015f",
+    "combined_screen.csv": "0bf708e231d8ff445b65ac6596928b7f3a862161651a9182a0c85f20187b003f",
+    "conditional_screen.csv": "37e4ba005ecae8bed10ea543058852213357dbb05861d26bb8d39134c99647d7",
+    "drop_screen.csv": "bc52009adcb4f1a635290bb04caf298cd2c0e3e93c993606313a3b9a09287f64",
+    "margin_screen.csv": "6ce4044d377564aaa5dda207736b5aef18df4ba47d53b4741b7d21f5c43a0c31",
+    "point_screen.csv": "427c37826c43fabde31e0bfc01e1480ae7c754fb0943738b8444c7bbc8b28e25",
+    "triage_screen.csv": "97620339510e28682c7cc3e6895d25c1eee76d93e786dc5f9e6409f03478f923"
+  }
+}

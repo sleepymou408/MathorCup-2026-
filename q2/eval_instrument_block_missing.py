@@ -88,8 +88,9 @@ class SupplementalEvaluation:
         self.definitions=None
         self.parameters=[]
 
-    def start_frontier(self, policies):
-        self.triage={(policy,a):MondrianRiskTriage().fit(b,alpha_safe=a,alpha_defect=a)
+    def start_frontier(self, policies,operational_guard=None):
+        from q2.r4_cal import GuardedMondrian
+        self.triage={(policy,a):(GuardedMondrian(operational_guard) if policy=="operational" and operational_guard is not None else MondrianRiskTriage()).fit(b,alpha_safe=a,alpha_defect=a)
                      for policy,b in policies.items() for a in ALPHAS}
 
     def mcar(self, sp, r, mrep, y, scores):
@@ -124,6 +125,11 @@ class SupplementalEvaluation:
             self.parameters[-1].update(cp_quantile_ids_per_bucket=len(release.honest.cal_ids_),
                 cp_scale_ids=len(release.honest.fit_ids_),raps_quantile_ids=len(release.honest.cal_ids_),
                 proper_fit_beers=len(release.honest.fit_ids_),proper_calibration_beers=len(release.honest.cal_ids_))
+        if release is not None and hasattr(release.honest,'fit_groups'):
+            h=release.honest
+            self.parameters[-1].update(calibration_folds=len(h.fit_groups),proper_fit_beers=min(map(len,h.fit_groups)),
+                  cp_scale_ids=min(map(len,h.fit_groups)),proper_calibration_beers=min(map(len,h.cal_groups)),
+                  calibration_scored_unique=len(h.cal_ids_),raps_tuning_ids=0)
         yi=np.array([fine.index(j) for j in ds.y_fine[te]])
         y=ds.Y_sens.to_numpy()[te]
         for scenario,drop in masks.items():
@@ -156,7 +162,7 @@ class SupplementalEvaluation:
         root=PROJECT_ROOT
         pd.DataFrame(self.parameters).to_csv(p/"round2_fitted_parameters.csv",index=False,encoding="utf-8-sig")
         names=("panel.py","copula_imputer.py","eb_defect_risk.py","optional_residual_mae.py","metrics_utils.py","run_q2.py","multitask_models.py","sensory_specialists.py","style_specialist.py",
-               "conformal_engine.py","union_risk.py","round2_settings.py","eval_instrument_block_missing.py","r3_honest.py","round3_heads.py","round3_release.py")
+               "conformal_engine.py","union_risk.py","round2_settings.py","eval_instrument_block_missing.py","r3_honest.py","round3_heads.py","round3_release.py","r4_release.py","r4_caldata.py","r4_cal.py","r4_heads.py","r4_conditional.py","r4_dropout.py")
         sources=Path(__file__).resolve().parent
         from importlib.metadata import version
         versions={n:version(n) for n in ("numpy","scipy","scikit-learn","pandas","torch")}

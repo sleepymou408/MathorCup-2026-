@@ -311,8 +311,8 @@ def run_experiments(
 
     print(f"[Q2 Runner] Starting sweep: modes={list(modes)}, folds={len(splits)}, MCAR_repeats={mcar_repeats}")
 
-    from q2.round3_release import Release,spec
-    sample_evidence=[]; split_evidence=[]; arrays=[]
+    from q2.r4_release import Release,spec
+    sample_evidence=[]; split_evidence=[]; arrays=[]; interval_arrays=[]
     for s_idx, sp in enumerate(splits):
         if fold_indices is not None and s_idx not in fold_indices:continue
         t_fold = time.time()
@@ -391,12 +391,14 @@ def run_experiments(
                     split_evidence.append(dict(split_id=split_id,
                         point_train=ds.beer_ids[tr].tolist(),test=ds.beer_ids[te].tolist(),
                         calibration_model_train=ds.beer_ids[tr[honest.fit_ids_]].tolist(),
-                        calibration=ds.beer_ids[tr[honest.cal_ids_]].tolist()))
+                        calibration=ds.beer_ids[tr[honest.cal_ids_]].tolist(),
+                        protocol='five member fits with disjoint scoring sets',
+                        members=[dict(train=ds.beer_ids[tr[t]].tolist(),score=ds.beer_ids[tr[v]].tolist()) for t,v in zip(honest.fit_groups,honest.cal_groups)]))
                     if supplemental is not None:
                         policies={"operational":oof_triage}
                         for name,head in (("sparse_noisy_or",risk_head),("direct_fusion",comparison_head)):
                             policies[name]={rr:dict(p_oof=v,y_true=ds.y_defect_union[tr]) for rr,v in head.oof_.items()}
-                        supplemental.start_frontier(policies)
+                        supplemental.start_frontier(policies,operational_guard=honest.cfg['guard'])
             # Evaluate across all missingness rates and MCAR repeats
             for r in MISSING_RATES:
                 n_rep_here = 1 if r == 0.0 else int(mcar_repeats)
@@ -446,6 +448,11 @@ def run_experiments(
                         aps_eval=dict(coverage=np.mean([a in v for a,v in zip(y_fine_idx_all[te],aps_sets['sets'])]),mean_set_size=np.mean(aps_sets['set_sizes']),singleton_rate=np.mean(aps_sets['set_sizes']==1))
                         tri_eval=triage_cls.evaluate(ds.y_defect_union[te],p_triage,r)
                         flags=triage_cls.predict_triage(p_triage,r)['triage']
+                        sets=np.zeros((len(te),len(fine_classes)),dtype=bool)
+                        for local,kept in enumerate(aps_sets['sets']):sets[local,kept]=True
+                        interval_arrays.append(dict(split_id=np.repeat(split_id,len(te)),beer=ds.beer_ids[te].copy(),
+                            rate=np.repeat(r,len(te)),draw=np.repeat(mrep,len(te)),sets=sets,green=flags=='GREEN',
+                            lower=intervals['lower'],upper=intervals['upper'],joint_lower=intervals['joint_lower'],joint_upper=intervals['joint_upper']))
                         for ii,bid in enumerate(ds.beer_ids[te]):
                             sample_evidence.append(dict(split_id=split_id,missing_rate=r,mcar_rep=mrep,beer=int(bid),
                                 truth=int(ds.y_defect_union[te[ii]]),risk=float(p_union[ii]),component=float(p_component[ii]),
@@ -588,6 +595,7 @@ def run_experiments(
         keys=["model","split_id","rate","draw","beer","style","sens","risk","fault"]
         arr={k:np.concatenate([np.repeat(a[j],len(a[4])) if j<4 else a[j] for a in arrays]) for j,k in enumerate(keys)}
         np.savez_compressed(out_dir/"r3_heldout.npz",**arr)
+    if interval_arrays:np.savez_compressed(out_dir/'r4_intervals.npz',**{k:np.concatenate([r[k] for r in interval_arrays]) for k in interval_arrays[0]})
     if sample_evidence:
         pd.DataFrame(sample_evidence).to_csv(out_dir/"r3_sample_predictions.csv.gz",index=False)
         (out_dir/'r3_calibration_groups.json').write_text(json.dumps(split_evidence),encoding='utf8')
@@ -666,7 +674,7 @@ def run_experiments(
         json.dump(
             {
                 "missing_rate_demo": 0.5,
-                "conformal_note": "Independent split calibration, nominal 90%; test case from Rep-0.",
+                "conformal_note": "Beer-grouped five-fold cross-calibration, nominal 90%, test case from Rep-0.",
                 "cases": ordered_cases,
             },
             f,

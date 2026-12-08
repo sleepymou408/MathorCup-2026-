@@ -1,0 +1,13 @@
+hypothesis,decision,evidence,records
+TaskKernel style,KEEP,0-.6 actual missing and Basic only. Keep original extreme-MCAR Top-1.,point_screen.csv
+TaskKernel sensory/risk,REVERT,70% sensory MAE increases and risk sorting weakens.,point_screen.csv
+conditional covariance + neighbors,KEEP,"Risk only, 15% on non-Basic rows with >=40% observed missingness.",conditional_screen.csv
+direct untruncated markers,KEEP,"Only probability of observed marker, 22%. Four defect severity predictions did not improve uniformly.",beer57_screen.csv
+direct marker severity,REVERT,Beer 57 measured marker at 86.5th percentile. Direct severity estimate accentuates underprediction.,beer57_screen.csv
+beer-balanced mask augmentation,KEEP,15% sensory on every row. Higher weight increases MAE.,drop_screen.csv
+augmented margin style,REVERT,No high-missing Top-1 gain.,margin_screen.csv
+CV+ component order statistics,KEEP,5 trained Full members. Minimum tested joint factor meets all five development coverage constraints.,cal_screen.csv
+cross-scored RAPS,KEEP,"Fixed mid-mass score, lambda=.015 and rank=3; larger hybrid scores and inflation add cost.",cal_screen.csv
+cross-fitted threshold risk,KEEP,Use continuous exceedance score. Independent of point union. Complete spectra add .08 training-risk-IQR buffer.,triage_screen.csv
+two-policy green agreement,REVERT,Much lower green throughput at several rates.,triage_screen.csv
+strong green veto,REVERT,Almost no green calls for some development scenarios.,triage_screen.csv

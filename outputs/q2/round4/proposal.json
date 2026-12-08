@@ -1,0 +1,23 @@
+{
+  "baseline": "db28b0f",
+  "development": "Rep-0 only. Locked after recomputing the proposed joint policy on five paired folds.",
+  "spectral": true,
+  "point": {
+    "sens_drop": 0.15,
+    "normal_style": 0.3,
+    "basic_style": 0.42,
+    "high_risk": 0.15,
+    "marker": 0.22
+  },
+  "cal": {
+    "marginal": 1.02,
+    "joint": 1,
+    "hybrid": 0,
+    "set_alpha": 0.1,
+    "guard": {
+      "0.0": 0.08
+    },
+    "mix": 1
+  },
+  "reject_entire_q2_if": "Revert to the exact Round 3 release on any ID overlap within a calibration fit, failed strict audit or tests, non-reproducible Rep-2, nonzero full-record metric replay, pooled marginal, joint or RAPS coverage below .90 at any MCAR rate, either confirmation repeat joint below .90 at any MCAR rate, pooled Basic_Lab joint below .90, pooled green FNR above .10 or zero green calls at any MCAR rate, or if joint width and RAPS size are not both below Round 3 at 70% missing. No confirmatory model or threshold reselection."
+}
