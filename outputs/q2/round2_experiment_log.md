@@ -62,3 +62,4 @@
 |[R2-42 svr_soft](round2_evidence/R2-42_svr_soft.zip)|REVERT|core40_r2_mean，0.2711/0.2526/0.2710/0.2343|较平滑的 RBF 和较小 C 对四端的感官精度均无益。|
 |[R2-43 svr_local](round2_evidence/R2-43_svr_local.zip)|REVERT|core40_r2_mean，0.2705/0.2576/0.2701/0.2407|较窄的核和更大 C 未改善整体四端表现，保留 C=1.5 与原核宽。|
 |[R2-44 sd8j33](round2_evidence/R2-44_sd8j33.zip)|KEEP|width_error_spearman_core40，0.2769/0.2810|强正则六专家分歧加三分之一共同尺度，强骨干上四档联合覆盖合格，联合带缩窄。|
+|[R2-45 sd8j20](round2_evidence/R2-45_sd8j20.zip)|REVERT|width_error_spearman_core40，0.2769/0.2810|同一折内散度模型仅混入 20% 时联合带在高缺失下较宽。|
