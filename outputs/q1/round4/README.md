@@ -25,3 +25,5 @@ python -m unittest discover -s tests -v
 三个正式配方文件与开发锁定版本逐字节一致。交叉复核所需的 Round 3 配方和 231 维谱在 [control](control)。[各训练折的源酒排除清单](recipe_training_ids.json)可核验八款低／无醇酒全部被排除。配方的全醇风险代理只用于候选筛选。对独立 Q2 裁判的结论以联合报告为准。独立重训 Rep-2 的所有点和区间精确重现。[重训记录](independent_replay.json)
 
 新谱推断命令为 `python -m q1.round4_predict profiles.csv predictions.csv`。提供与附件 1 同名的化学列，保持原始存储尺度。输入存在 beer 列时，该酒会从参考训练集排除。
+
+[原尺度推断入口复算](entry_check.json)覆盖 Rep-0 第一折全部 50 款留出酒、九个终点，最大差为 0。仅提交其中三行时，向量化运算因批大小产生的最大差为 4.44×10⁻¹⁶。
