@@ -50,3 +50,4 @@
 |[R2-30 sdjcontrol](round2_evidence/R2-30_sdjcontrol.zip)|REVERT|width_error_spearman_core40，0.2786/0.2814|只混入强度尺度也会压缩带宽，但完整谱联合覆盖降至 .892。|
 |[R2-31 svr_all](round2_evidence/R2-31_svr_all.zip)|REVERT|core40_r2_mean，0.2608/0.2486/0.2603/0.2333|231 项双空间 SVR 的四端 R² 低于 44 项面板，不为此增加模型维度。|
 |[R2-32 block_all](round2_evidence/R2-32_block_all.zip)|REVERT|core40_r2_mean，0.2675/0.2510/0.2666/0.2349|全谱六组树在四个端点均弱于相同树设置的 44 列组树。|
+|[R2-33 svc_rank](round2_evidence/R2-33_svc_rank.zip)|REVERT|style_top1_mean，0.5240/0.5080/0.5280/0.4853|全谱秩 SVC 的 Full 和 A3 高缺失端均低于起点。|
