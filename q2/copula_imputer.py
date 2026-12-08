@@ -67,6 +67,7 @@ class NonparanormalCopulaImputer:
         recompute_r_in_tune: bool = False,
         random_state: int = 2026,
     ):
+        self.spectral = False
         self.R_spearman = np.array(R_spearman, dtype=np.float64, copy=True)
         self.louvain_info = louvain_info
         self.lambda_grid = tuple(float(x) for x in lambda_grid)
@@ -82,6 +83,16 @@ class NonparanormalCopulaImputer:
         self.col_medians_: Optional[np.ndarray] = None
         self.col_means_: Optional[np.ndarray] = None
         self.col_stds_: Optional[np.ndarray] = None
+
+    def regularize(self,r):
+        if not self.spectral:return r
+        # Fixed low-rank plus diagonal covariance reduces sampling noise at n < p.
+        e,v=np.linalg.eigh(r)
+        k=min(16,len(e))
+        low=(v[:,-k:]*np.maximum(e[-k:]-.75,0.))@v[:,-k:].T
+        low+=np.diag(np.maximum(.02,1-np.diag(low)))
+        sd=np.sqrt(np.diag(low)); low/=np.outer(sd,sd)
+        return .35*r+.65*low
 
     def _fit_marginals(self, X_train: np.ndarray) -> None:
         n, p = X_train.shape
@@ -185,7 +196,7 @@ class NonparanormalCopulaImputer:
 
         return Z_imp, var_imp
 
-    def _tune_shrinkage(self, Z_train: np.ndarray) -> float:
+    def _tune_shrinkage(self, Z_train: np.ndarray, X_train=None) -> float:
         """
         Select optimal shrinkage lambda strictly inside the training fold.
         When `recompute_r_in_tune=True` (A3 zero-leakage mode), splits Z_train into
@@ -203,12 +214,23 @@ class NonparanormalCopulaImputer:
             perm = rng.permutation(n)
             mid = n // 2
             tr_idx, va_idx = perm[:mid], perm[mid:]
-            Z_tr_half = Z_train[tr_idx]
-            Z_val = Z_train[va_idx]
+            # Ranks on the tuning half are independent of validation extrema and
+            # invariant to the monotone IDENTITY_33 scale chosen by the enclosing fit.
+            from scipy.special import ndtri
+            if X_train is None: raise ValueError("Strict tuning requires measurements")
+            sub = X_train[tr_idx]
+            Z_tr_half = sub
+            Z_val = np.full_like(X_train[va_idx], np.nan)
+            for j, ref in enumerate(sub.T):
+                knots = np.sort(ref[np.isfinite(ref)])
+                if not len(knots): continue
+                v = X_train[va_idx,j]; ok = np.isfinite(v)
+                a, b = (np.searchsorted(knots, v[ok], side=side) for side in ("left","right"))
+                Z_val[ok,j] = ndtri((a+b+1)/(2*len(knots)+2))
             # Fast rank correlation on fit half (normal scores preserve ranks!)
             import pandas as pd
             R_half = pd.DataFrame(Z_tr_half).corr(method="spearman").to_numpy(dtype=np.float64)
-            R_base = spearman_to_gaussian_corr(R_half)
+            R_base = self.regularize(spearman_to_gaussian_corr(R_half))
         else:
             sub_idx = np.arange(n) if n <= 120 else rng.choice(n, size=120, replace=False)
             Z_val = Z_train[sub_idx]
@@ -236,9 +258,9 @@ class NonparanormalCopulaImputer:
 
     def fit(self, X_train: np.ndarray) -> "NonparanormalCopulaImputer":
         self._fit_marginals(X_train)
-        self.R_g_psd_ = spearman_to_gaussian_corr(self.R_spearman)
+        self.R_g_psd_ = self.regularize(spearman_to_gaussian_corr(self.R_spearman))
         Z_train = self._to_normal_scores(X_train)
-        self.best_lambda_ = self._tune_shrinkage(Z_train)
+        self.best_lambda_ = self._tune_shrinkage(Z_train, X_train)
         p = X_train.shape[1]
         self.Sigma_ = (1.0 - self.best_lambda_) * self.R_g_psd_ + self.best_lambda_ * np.eye(p)
         return self

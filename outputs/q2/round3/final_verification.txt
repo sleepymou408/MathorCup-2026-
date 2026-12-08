@@ -1,0 +1,17 @@
+{
+  "decision": "KEEP",
+  "gates": {
+    "all_pooled_coverages": true,
+    "confirm_joint_each": true,
+    "basic_joint": true,
+    "width_budget": true,
+    "green_safety": true,
+    "audit": true,
+    "tests": true
+  },
+  "largest_metric_replay_error": 0.0,
+  "paired_fold_masks_checked": 480,
+  "heldout_point_rows": 24000,
+  "groups_checked": 15,
+  "failed": []
+}

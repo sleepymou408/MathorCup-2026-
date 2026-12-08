@@ -20,6 +20,7 @@ from shared.data_loader import apply_mask, generate_mcar_mask
 from q2.conformal_engine import MaskConditionalConformalRegressor, MondrianRiskTriage, _bucket
 from q2.metrics_utils import CORE_40_IDX, evaluate_predictions
 from q2.multitask_models import fit_fold_pipeline, predict_fold_bundle
+from shared.data_loader import compute_fold_spearman_matrix,compute_louvain_from_matrix
 
 BASIC = ("pH","ethanol..v.v.","bitterness","color.EBC.","CO2.PSI.","glycerol","GFS",
          "unfermentables","kcalperc","protein.g.L.","betaglucan.mg.L.","iron",
@@ -59,8 +60,9 @@ def _baseline_oof(ds, tr, mode, seed, fine, coarse, graph):
     skf=StratifiedKFold(5,shuffle=True,random_state=seed+77)
     for j,(it,iv) in enumerate(skf.split(tr,ds.y_coarse[tr])):
         t,v=tr[it],tr[iv]
+        rr=compute_fold_spearman_matrix(ds.X_raw[t]);gg=compute_louvain_from_matrix(rr,ds.chem_cols,threshold=.40,seed=seed+j)
         model=fit_fold_pipeline(ds.X_raw[t],ds.M_orig[t],y[t],ds.y_fine[t],ds.Y_defect_5[t],
-               ds.chem_cols,fine,coarse,ds.R2_spearman,graph,mode=mode,seed=seed+j,build_inner_oof=False)
+               ds.chem_cols,fine,coarse,rr,gg,mode=mode,seed=seed+j,build_inner_oof=False)
         for r,b in buckets.items():
             mask=generate_mcar_mask(ds.M_orig[v],r,0,extra_seed_offset=seed+9000+j*13)
             pred=predict_fold_bundle(model,apply_mask(ds.X_raw[v],mask))
@@ -86,8 +88,9 @@ class SupplementalEvaluation:
         self.definitions=None
         self.parameters=[]
 
-    def start_frontier(self, policies):
-        self.triage={(policy,a):MondrianRiskTriage().fit(b,alpha_safe=a,alpha_defect=a)
+    def start_frontier(self, policies,operational_guard=None):
+        from q2.r4_cal import GuardedMondrian
+        self.triage={(policy,a):(GuardedMondrian(operational_guard) if policy=="operational" and operational_guard is not None else MondrianRiskTriage()).fit(b,alpha_safe=a,alpha_defect=a)
                      for policy,b in policies.items() for a in ALPHAS}
 
     def mcar(self, sp, r, mrep, y, scores):
@@ -99,7 +102,7 @@ class SupplementalEvaluation:
             self.front.append(dict(split_id=sp["split_id"],repeat=sp["repeat"],fold=sp["fold"],
                        missing_rate=r,mcar_rep=mrep,policy=policy,alpha_safe=a,alpha_defect=a,**m))
 
-    def fold(self, ds, sp, mode, bundle, seed, fine, coarse, global_graph, noisy_or, risk_head, cp, cp_options, aps=None, comparison_head=None):
+    def fold(self, ds, sp, mode, bundle, seed, fine, coarse, global_graph, noisy_or, risk_head, cp, cp_options, aps=None, comparison_head=None, release=None):
         if mode not in MODES: return
         tr,te=(np.asarray(sp[k]) for k in ("train_idx","test_idx"))
         masks=instrument_masks(ds.chem_cols,global_graph)
@@ -118,6 +121,15 @@ class SupplementalEvaluation:
             direct_fusion_weight=comparison_head.models_[-1] if comparison_head is not None else None,
             sensory_expert_count=bundle.blend_weights.shape[-1] if bundle.blend_weights is not None else None,
             sensory_sum_error=float(np.abs(bundle.blend_weights.sum(1)-1).max()) if bundle.blend_weights is not None else None))
+        if release is not None:
+            self.parameters[-1].update(cp_quantile_ids_per_bucket=len(release.honest.cal_ids_),
+                cp_scale_ids=len(release.honest.fit_ids_),raps_quantile_ids=len(release.honest.cal_ids_),
+                proper_fit_beers=len(release.honest.fit_ids_),proper_calibration_beers=len(release.honest.cal_ids_))
+        if release is not None and hasattr(release.honest,'fit_groups'):
+            h=release.honest
+            self.parameters[-1].update(calibration_folds=len(h.fit_groups),proper_fit_beers=min(map(len,h.fit_groups)),
+                  cp_scale_ids=min(map(len,h.fit_groups)),proper_calibration_beers=min(map(len,h.cal_groups)),
+                  calibration_scored_unique=len(h.cal_ids_),raps_tuning_ids=0)
         yi=np.array([fine.index(j) for j in ds.y_fine[te]])
         y=ds.Y_sens.to_numpy()[te]
         for scenario,drop in masks.items():
@@ -125,10 +137,17 @@ class SupplementalEvaluation:
             z=predict_fold_bundle(bundle,apply_mask(ds.X_raw[te],mask))
             risk=(risk_head.predict(z)[0] if risk_head is not None else noisy_or.predict_proba(z["p_def5"])
                   if noisy_or is not None else 1.-np.prod(1.-z["p_def5"],axis=1))
+            if release is not None:
+                z,risk,_,_=release.point(apply_mask(ds.X_raw[te],mask),z)
             stats=evaluate_predictions(yi,z["p_fine"],y,z["y_sens"],ds.y_defect_union[te],risk)
             calibration_rate=_bucket(drop.mean())
             kw={"sd_ens":z["sd_ens"]} if getattr(cp,"sd_penalty",None) is not None else {}
-            c=cp.evaluate(y,z["y_sens"],z["var_imp"],calibration_rate,CORE_40_IDX,**kw)
+            if release is None:
+                c=cp.evaluate(y,z["y_sens"],z["var_imp"],calibration_rate,CORE_40_IDX,**kw)
+            else:
+                intervals,_,_,ctr,key=release.honest.predict(apply_mask(ds.X_raw[te],mask),z,calibration_rate)
+                c=release.honest.evaluate(intervals,ctr,key,z,y)
+
             self.stress.append(dict(split_id=sp["split_id"],repeat=sp["repeat"],fold=sp["fold"],
                 model=mode,scenario=scenario,n_test=len(te),dropped_columns=int(drop.sum()),
                 nominal_missing_rate=drop.mean(),observed_missing_rate=mask.mean(),calibration_rate=calibration_rate,
@@ -143,7 +162,7 @@ class SupplementalEvaluation:
         root=PROJECT_ROOT
         pd.DataFrame(self.parameters).to_csv(p/"round2_fitted_parameters.csv",index=False,encoding="utf-8-sig")
         names=("panel.py","copula_imputer.py","eb_defect_risk.py","optional_residual_mae.py","metrics_utils.py","run_q2.py","multitask_models.py","sensory_specialists.py","style_specialist.py",
-               "conformal_engine.py","union_risk.py","round2_settings.py","eval_instrument_block_missing.py")
+               "conformal_engine.py","union_risk.py","round2_settings.py","eval_instrument_block_missing.py","r3_honest.py","round3_heads.py","round3_release.py","r4_release.py","r4_caldata.py","r4_cal.py","r4_heads.py","r4_conditional.py","r4_dropout.py")
         sources=Path(__file__).resolve().parent
         from importlib.metadata import version
         versions={n:version(n) for n in ("numpy","scipy","scikit-learn","pandas","torch")}
@@ -152,7 +171,7 @@ class SupplementalEvaluation:
             model_code_sha256={n:digest(sources/n) for n in names},dropped_columns=self.definitions,heldout_folds=self.beers,
             splits_sha256=digest(root/"shared/splits_3x5.json"),
             captured_sha256={n:digest(p/n) for n in [STRESS_RAW,FRONT_RAW]},
-            calibration="Frozen MCAR quantiles, nearest nominal rate, empirical OOD coverage only.",
+            calibration="Full uses held-out calibration beers, including an instrument-matched Basic Lab bucket. Other blocks use the nearest MCAR bucket.",
             baseline_intervals="Auxiliary inner OOF for each original B0 and A1. Outer point predictors are reused.")
         (p/MANIFEST).write_text(json.dumps(manifest,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
 

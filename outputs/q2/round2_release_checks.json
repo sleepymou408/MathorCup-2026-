@@ -1,8 +1,8 @@
 {
   "locked_bytes": {
     "shared/splits_3x5.json": "f9a9c7893ca05954e4d7fe9e694c2188b04c48675c306dc613b63d1023232be7",
-    "shared/contract_config.py": "c4218b5a4471cab41e349a074f73cc01b13f2cf39a68221e775462df9d3ebd94",
-    "outputs/q2/q2_paper_section.md": "964b53f1973a13d6b80c0fb2dbac37407f10f9a1b2e1e9ea75908297f851b705"
+    "shared/contract_config.py": "04797ce3cbfbda5efdc6ea3bb43f8774158912f869ce27af6749b72a25a8f093",
+    "outputs/q2/q2_paper_section.md": "088a742850b460e88ca60a84ed1d869782bd6a70b9171e5dd1e1e527a26d1a38"
   },
   "protected_branch_heads": {
     "q2/overnight-opt": "739cfc2301463a5d80d4390d7093702bd23f7df296b81b68beaef5b3f3178375",

@@ -130,7 +130,7 @@ class HierarchicalStyleClassifier:
             n_estimators=self.n_estimators,
             max_features=0.25,
             min_samples_leaf=2,
-            n_jobs=-1,
+            n_jobs=1,
             random_state=self.random_state,
         ).fit(X, yf)
 
@@ -143,7 +143,7 @@ class HierarchicalStyleClassifier:
                 n_estimators=max(60, int(self.n_estimators * 0.85)),
                 max_features=0.25,
                 min_samples_leaf=2,
-                n_jobs=-1,
+                n_jobs=1,
                 random_state=self.random_state,
             ).fit(X, yc)
         return self
@@ -308,7 +308,7 @@ class SensoryMultiOutputEngine:
             n_estimators=self.n_estimators,
             max_features=0.25,
             min_samples_leaf=2,
-            n_jobs=-1,
+            n_jobs=1,
             random_state=self.random_state,
         ).fit(X, Y)
 
@@ -624,6 +624,7 @@ def fit_fold_pipeline(
     eval_rates: Sequence[float] = (0.0, 0.3, 0.5, 0.7),
     seed: int = GLOBAL_SEED,
     build_inner_oof: bool = True,
+    spectral: bool = False,
 ) -> FoldModelBundle:
     """
     Strictly fold-internal training of TriModal-BrewGuard Lite or ablations:
@@ -655,19 +656,21 @@ def fit_fold_pipeline(
                 R_spearman=R_spearman,
                 louvain_info=louvain_info,
                 random_state=seed,
-            ).fit(X_tr_t)
+            ).fit_raw(X_raw_tr,chem_cols)
         elif mode == "Tabular_MAE":
             imputer = PureTabularMAEImputer(
                 louvain_info=louvain_info,
                 random_state=seed,
-            ).fit(X_tr_t)
+            ).fit_raw(X_raw_tr,chem_cols)
         else:
             imputer = NonparanormalCopulaImputer(
                 R_spearman=R_spearman,
                 louvain_info=louvain_info,
-                recompute_r_in_tune=(mode == "A3"),
+                recompute_r_in_tune=True,
                 random_state=seed,
-            ).fit(X_tr_t)
+            )
+            imputer.spectral=spectral
+            imputer.fit(X_tr_t)
         # Fit StandardScaler on community features spanning 0% and 50% missingness
         res0 = imputer.transform(X_tr_t, C_lod=fp.detect_lod_mask(X_raw_tr))
         m50_sc = generate_mcar_mask(M_orig_tr, rate=0.5, repeat_idx=0, extra_seed_offset=seed + 11)
@@ -708,7 +711,7 @@ def fit_fold_pipeline(
                 # Outer-test isolation also holds at every OOF boundary. In A3,
                 # neither a validation beer nor its ranks enter the inner graph.
                 inner_R,inner_graph=R_spearman,louvain_info
-                if mode=="A3":
+                if use_copula:
                     inner_R=compute_fold_spearman_matrix(X_raw_tr[itr])
                     inner_graph=compute_louvain_from_matrix(inner_R,chem_cols,threshold=.40,seed=seed+infold_i)
                 if mode == "Full_ResMAE":
@@ -716,19 +719,21 @@ def fit_fold_pipeline(
                         R_spearman=inner_R,
                         louvain_info=inner_graph,
                         random_state=seed + infold_i,
-                    ).fit(fp_in.transform(X_raw_tr[itr]))
+                    ).fit_raw(X_raw_tr[itr],chem_cols)
                 elif mode == "Tabular_MAE":
                     imp_in = PureTabularMAEImputer(
                         louvain_info=inner_graph,
                         random_state=seed + infold_i,
-                    ).fit(fp_in.transform(X_raw_tr[itr]))
+                    ).fit_raw(X_raw_tr[itr],chem_cols)
                 else:
                     imp_in = NonparanormalCopulaImputer(
                         R_spearman=inner_R,
                         louvain_info=inner_graph,
-                        recompute_r_in_tune=(mode=="A3"),
+                        recompute_r_in_tune=True,
                         random_state=seed + infold_i,
-                    ).fit(fp_in.transform(X_raw_tr[itr]))
+                    )
+                    imp_in.spectral=spectral
+                    imp_in.fit(fp_in.transform(X_raw_tr[itr]))
                 r0_in = imp_in.transform(fp_in.transform(X_raw_tr[itr]), C_lod=fp_in.detect_lod_mask(X_raw_tr[itr]))
                 m50_in = generate_mcar_mask(M_orig_tr[itr], rate=0.5, repeat_idx=0, extra_seed_offset=seed + 23 + infold_i)
                 r50_in = imp_in.transform(fp_in.transform(apply_mask(X_raw_tr[itr], m50_in)), C_lod=fp_in.detect_lod_mask(apply_mask(X_raw_tr[itr], m50_in)))

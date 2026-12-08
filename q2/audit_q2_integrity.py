@@ -31,11 +31,10 @@ PROTOCOL = ROOT / "团队并行开发_全局口径与接口锁定协议.md"
 FILES = ["q2_fold_level_records.csv", "q2_cv_metrics_by_missing_rate.csv",
          "q2_conformal_calibration.csv", "q2_style_eb_threshold_comparison.csv",
          "q2_batch_demo_cases.json"]
-PRIOR = ("A1、Full、Full_ResMAE 使用附件 2.csv 的全 250 款酒相关矩阵先验。"
-         "A3 每个外折仅用 200 款训练酒重算 Spearman 和 Louvain。"
-         "同折同掩码的 Full 与 A3 差值衡量切换图先验及其调参流程的影响。")
-OOF = ("表中为 Mask-Conditional OOF-Conformal 在现有外折上的经验覆盖率与平均区间宽度。"
-       "名义覆盖率为 90%，这些统计量不能给出标准 CV+ 理论保证。")
+PRIOR = ("Round 4 的 Full 与 A3 均在训练折内建图。所有校准成员重建自身的图和预处理，"
+         "附件 2 只用于审计与固定仪器掉线掩码。")
+OOF = ("Full 按啤酒做五折交叉拟合，每款训练酒仅由未见过它的成员打分。"
+       "分位区间、RAPS 与三色分流报告内部实测覆盖，不宣称多输出联合覆盖的有限样本保证。")
 RATES = (0., .3, .5, .7)
 FOLD_IDS = {f"r{r}_f{f}" for r, f in product(range(3), range(5))}
 

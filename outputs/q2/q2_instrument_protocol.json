@@ -8,22 +8,31 @@
   },
   "shared_sha256": {
     "data_loader.py": "bd60e3c848e802308ae2acd48d5181c1259e4196b8969138bf86d317c1f2662a",
-    "contract_config.py": "c4218b5a4471cab41e349a074f73cc01b13f2cf39a68221e775462df9d3ebd94"
+    "contract_config.py": "04797ce3cbfbda5efdc6ea3bb43f8774158912f869ce27af6749b72a25a8f093"
   },
   "model_code_sha256": {
     "panel.py": "95da79c302090b34d798ab7e94e14dedfed80746986f73baf3bd4cf2601387ef",
-    "copula_imputer.py": "f075c49ee069133de4039926037892cb28ff58d3526b6fa4be64443016bab4cc",
+    "copula_imputer.py": "6cb880f92b5b8a954b3b567fe4191edeaef9285634669a0e8ff9ebad4a8b0573",
     "eb_defect_risk.py": "3c0ffb2ab4d3dc97850483e7068618a5707cb2f1b69390e901560f26f8eba23f",
-    "optional_residual_mae.py": "4ebe3a12ab264dceeb144eb0f87e810b0e8782725a47ed438f5368e14e1712c3",
+    "optional_residual_mae.py": "e6dfb219eb49a77f6d906872dbffdf5182bca01d037f9e2bd4977b02d6ebd241",
     "metrics_utils.py": "ce18d931ef7ec716a38d0d4180aa958f30c0bbd632052916fee212c63e947ec1",
-    "run_q2.py": "f65b2471cc3ab73c268a40678b99c0124104e48b2c2f3c43cf5f2fd512121e2d",
-    "multitask_models.py": "c0c7f76ab553bda699ee9fd51bb2c62bbf52e4e76cb76cc3365b995c3672864f",
+    "run_q2.py": "1d4754dba2f56e7be8d83f4c0b99328b6de9b6e3edb6410d1e598cd004a60465",
+    "multitask_models.py": "5977e3c6bb7bb7fb5f8ac8c75daf703dfb60aa7eecf517c6be89b2074c2d9907",
     "sensory_specialists.py": "0774cc80aa27bde3694157eac2b46745a548e13f0b3b035b716de240b85c8258",
     "style_specialist.py": "053f43c89a7bb9371049b201b74ccc8b8ac33bc59d4a4cfb5f3999d7a4227890",
     "conformal_engine.py": "e4b4da610932bfc17bead6fb6593ff6078c4448e0fb96ca5dc103e55d39ecd6b",
     "union_risk.py": "bd47cf18e42be51c8a08433212fe23d2d819517a22507f3c3359cf74be91b27d",
     "round2_settings.py": "99c3dedf45441550764cdabf521e8d4e40a374e078096465b4290d6956fd4df0",
-    "eval_instrument_block_missing.py": "5533884db1732ec614ecb1b13b349e6d5c1622f5906b5a43c146a91e0751544a"
+    "eval_instrument_block_missing.py": "6ff8adfca64781a6d9679145e4f1b8e6a5cb402055a75537b9a1589178267a72",
+    "r3_honest.py": "c4acb9ae6dfe8e7b8a21641561729cdf3ec48832e917a22ae1159f8534c38ce9",
+    "round3_heads.py": "1253e7b59a84f4bf412575c6369ff75dec8df006b01a4b592545d1bfe7489f0e",
+    "round3_release.py": "adb5a5443e9c94274a318672ffdde499c2f7a746ed509b1f65e494f87956f5e3",
+    "r4_release.py": "0064bfb0d7118c3babb1c5a80dfb7acacec70120e5fbfe4a365b2d826c6ba720",
+    "r4_caldata.py": "e3c45a165fe2f178f39e1d08510ae70ed0a33b711ed628837d98adb54944bee2",
+    "r4_cal.py": "acbe91a7b2792fe44d4df883128b037feb5a1ed554c6877aca3fb94a6e0a644b",
+    "r4_heads.py": "9be714dd57f84798b73ad7ba2ea399673f887d9b53c13678c69e765737a9c114",
+    "r4_conditional.py": "1faa55bac774cf73080d5e1733a538202863df28aa6bd30c7a7d187dd25c9ba2",
+    "r4_dropout.py": "4c26385a4f730084dd2bfdff2bd803dc62c738b4f6311142cde4ed182efbade7"
   },
   "dropped_columns": {
     "Basic_Lab_Only": [
@@ -1162,9 +1171,11 @@
   ],
   "splits_sha256": "f9a9c7893ca05954e4d7fe9e694c2188b04c48675c306dc613b63d1023232be7",
   "captured_sha256": {
-    "q2_instrument_block_fold_records.csv": "643011f37766d48f3c6047f1cc5c371f0010e2519f7335270aa0b147b31173b8",
-    "q2_mondrian_frontier_fold_records.csv": "a4be685ff2ad175f30308a45533d451edf621ae87394595ffd7a34c48cc8d4da"
+    "q2_instrument_block_fold_records.csv": "f023f32d96e74f2d1732ab2d465a1e802e3b1d8d45f8641fed3e89621bb3353d",
+    "q2_mondrian_frontier_fold_records.csv": "d3e42d211725ac23c859420ed3da9a0cd873673cd2af29be049a8f627ed42455"
   },
-  "calibration": "Frozen MCAR quantiles, nearest nominal rate, empirical OOD coverage only.",
-  "baseline_intervals": "Auxiliary inner OOF for each original B0 and A1. Outer point predictors are reused."
+  "calibration": "Full uses held-out calibration beers, including an instrument-matched Basic Lab bucket. Other blocks use the nearest MCAR bucket.",
+  "baseline_intervals": "Auxiliary inner OOF for each original B0 and A1. Outer point predictors are reused.",
+  "round4_lock_sha256": "acbf19186d7d752242d18d3a11d7279fa62eeb6512990c7c4dcb3b2b299228ad",
+  "round3_lock_sha256": "3d831ff659d3bdb4e38294dff1f1ef9b64650d8be704699a9dedbcd7d384adde"
 }

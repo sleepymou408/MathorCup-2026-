@@ -228,10 +228,10 @@ def architecture(demo):
         ax.text(x,4.14,label,fontsize=12,weight="bold",color=TEAL)
     ys = [3.27,2.00,.72]
     inputs = ["模态 1  ·  附件 1\n231 维谱 + 折内 LOD 标记",
-              "模态 2  ·  附件 2\n231×231 Spearman 图 + 9 社区",
+              "折内化学相关结构\n231×231 Spearman 图与 Louvain 社区",
               "模态 3  ·  附件 3\n6→24 父子评分卡拓扑"]
     blocks = ["非参数高斯 Copula 补全\n与解析方差 $\\sigma^2_{\\mathrm{imp}}$",
-              "双空间风格与收缩原型\n逐维 SVR、六组树模型与 Full-50 组合\n五项稀疏缺陷概率 + Noisy-OR",
+              "折内任务核与多掩码感官预测\n实测缺陷标志物与条件风险\n仅由可观测通道决定权重",
               "附件 3  ·  6 语义块\n父子门控 OOF 岭校正"]
     for i,y in enumerate(ys):
         box(.02,y-.44,3.25,.88,GRAY,inputs[i])
@@ -243,8 +243,8 @@ def architecture(demo):
     arrow((3.48,ys[0]-.20),(3.76,ys[0]-.20))
     arrow((5.80,ys[0]-.45),(5.80,ys[1]+.56))
     arrow((5.80,ys[1]-.56),(5.80,ys[2]+.45))
-    outs = ["①  RAPS 风格预测集","②  感官强度校准边际区间\n     Core-40 联合预测带",
-            "③  五缺陷并集 / EB 风险\n     五缺陷归因与 OAV 溯源","④  独立 Mondrian 三色分流\n     黄灯 Top-3 补测推荐"]
+    outs = ["①  五折交叉校准 RAPS 风格集","②  按酒交叉拟合的边际区间\n     Core-40 联合预测带",
+            "③  缺陷并集与 EB 风险\n     分量归因与 OAV 对照","④  交叉打分的 Mondrian 分流\n     黄灯 Top-3 补测推荐"]
     yo = [3.52,2.56,1.60,.64]
     # Collect the multitask heads and sensory correction before branching.
     for y in ys[1:]:
@@ -296,20 +296,10 @@ def ablation(cv, models, demo):
         vals = row[PDR].to_numpy(dtype=float)
         bars = ax.bar(np.arange(4)+(i-(len(models)-1)/2)*w,vals,width=.94*w,
                       facecolor=mpl.colors.to_rgba(c,.78),edgecolor=c,hatch=hatch,lw=.65)
-        for b,key,v in zip(bars,PDR,vals):
-            if m == "B0" or key not in PVAL:
-                continue
-            p = row[PVAL[key]]
-            s = ("?" if pd.isna(p) else "***" if p < .001 else "**" if p < .01
-                 else "*" if p < .05 else "")
-            ax.annotate(s,(b.get_x()+b.get_width()/2,v),xytext=(0,2 if v>=0 else -2),
-                        textcoords="offset points",ha="center",va="bottom" if v>=0 else "top",
-                        fontsize=8,rotation=90,weight="bold",color=c)
     ax.margins(y=.19)
     ax.axhline(0,color=GRAY,lw=.7)
     ax.set(xticks=range(4), xticklabels=["风格 Top-1","感官 MAE","感官 R²","缺陷 AUC"],ylabel="PDR（%）")
-    fig.text(.048,.048,"PDR 正值表示退化。各组柱序同上方图例。星号为 70% 档该指标相对 B0 的配对 Wilcoxon 检验，"
-             "* p < 0.05，** p < 0.01，*** p < 0.001。R² 未提供检验。? 表示 p 值缺失。",fontsize=9,color=GRAY)
+    fig.text(.048,.048,"PDR 正值表示退化。柱序与图例一致。三次重复及缺失视图共用同一批酒，各指标的确认方向见分重复对照表。",fontsize=9,color=GRAY)
     return fig
 
 
@@ -322,14 +312,14 @@ def dashboard(cal, eb, batch, demo):
     header(fig,7,"共形校准、风险分流与批次补测",
            "四档缺失率下的覆盖与效率    /    批次视图连接感官预测区间和缺失化合物补测排序",demo)
     for x,y,k,title in [
-        (.048,.839,"(a)","Mask-Conditional 与参照覆盖率"),(.53,.839,"(b)","区间宽度与不确定度校准"),
+        (.048,.839,"(a)","交叉校准与参照覆盖率"),(.53,.839,"(b)","区间宽度与不确定度校准"),
         (.048,.455,"(c)","Mondrian 三色分流"),(.53,.455,"(d)","典型批次的区间与补测优先级")]:
         heading(fig,x,y,k,title)
     d = cal.set_index("missing_rate").loc[RATES]
     ax = chart(fig,[.093,.548,.369,.202],True)
     for key,label,c,mark,ls in [
             ('marginal_coverage_core40',"Core-40 边际",TEAL,"o","-"),('joint_coverage_core40',"Core-40 联合",NAVY,"s","--"),
-            ('aps_coverage',"RAPS 风格集",AMBER,"^","-."),('plain_cp_coverage_core40',"普通 Split-CP 边际",GRAY,"D",":")]:
+            ('aps_coverage',"RAPS 风格集",AMBER,"^","-."),('plain_cp_coverage_core40',"等宽残差参照",GRAY,"D",":")]:
         ax.plot(RATES,d[key],label=label,color=c,marker=mark,ls=ls,lw=1.7,ms=5,mfc=BG)
     ax.axhline(.90,label="90% 名义目标",color=RED,ls="--",lw=1)
     ax.set_ylabel("覆盖率")
@@ -337,7 +327,7 @@ def dashboard(cal, eb, batch, demo):
     ax.yaxis.set_major_formatter(PercentFormatter(1,decimals=0))
     ax.legend(loc="lower center",bbox_to_anchor=(.5,1.01),ncol=3,columnspacing=1.,fontsize=8.6)
     ax = chart(fig,[.583,.548,.365,.181],True)
-    for key,label,c,mark,ls in [('mean_piw_core40',"Mask-Conditional",TEAL,"o","-"),('plain_cp_piw_core40',"普通 Split-CP",GRAY,"D","--")]:
+    for key,label,c,mark,ls in [('mean_piw_core40',"五折交叉校准",TEAL,"o","-"),('plain_cp_piw_core40',"等宽残差参照",GRAY,"D","--")]:
         ax.plot(RATES,d[key],label=label,color=c,marker=mark,ls=ls,lw=1.7,ms=5)
     ax.set_ylabel("平均区间宽度 PIW")
     ax.legend(loc="upper center",bbox_to_anchor=(.50,1.19),ncol=2,fontsize=8.5)
@@ -367,7 +357,7 @@ def dashboard(cal, eb, batch, demo):
             ax.text(i,y,number(value,".1%"),transform=ax.get_xaxis_transform(),ha="center",va="center",fontsize=9)
     case_panel(fig, batch, eb)
     fig.text(.048,.048,"覆盖率与分流占比按缺失率分档。区间宽度以附件4标准化评分单位计。"
-             "绿灯 FNR 为真实缺陷批次中分流至绿灯的比例。破折号表示指标未定义。",fontsize=9,color=GRAY)
+             "绿灯 FNR 为各折阳性酒被分至绿灯的比例，再对折取均值。破折号表示指标未定义。",fontsize=9,color=GRAY)
     return fig
 
 

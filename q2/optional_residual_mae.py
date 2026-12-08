@@ -127,6 +127,14 @@ class _MaskedAE:
         cut = min(len(X)-1, max(1, int(0.8 * len(X))))
         return X[order[:cut]], X[order[cut:]], rng
 
+    def fit_raw(self,x,cols):
+        # Refit the scale on the early-stopping training IDs, including eps_j.
+        ids,_,_=self._split(np.arange(len(x)))
+        local=FoldPreprocessor(cols).fit(x[ids])
+        self.early_input_=local.transform(x)
+        full=FoldPreprocessor(cols).fit(x)
+        return self.fit(full.transform(x))
+
     def _train(self, zt, zv, sigma, rng):
         residual = sigma is not None
         grid = (0., .25, .5, .75, 1.) if residual else (1.,)
@@ -209,14 +217,15 @@ class CopulaResidualMAEImputer(_MaskedAE):
         X = _matrix(X_train)
         if self.R_spearman.shape != (X.shape[1], X.shape[1]):
             raise ValueError("R_spearman dimensions must match X_train")
-        tr, va, rng = self._split(X)
+        tr, va, rng = self._split(getattr(self,"early_input_",X))
         with _single_thread():
-            cop = NonparanormalCopulaImputer(self.R_spearman, self.louvain_info,
-                                             random_state=self.random_state, **self.copula_options)
+            from shared.data_loader import compute_fold_spearman_matrix
+            cop = NonparanormalCopulaImputer(compute_fold_spearman_matrix(tr), self.louvain_info,
+                                             random_state=self.random_state, recompute_r_in_tune=True, **self.copula_options)
             cop.fit(tr)
             self._train(cop._to_normal_scores(tr), cop._to_normal_scores(va), cop.Sigma_, rng)
-            self.copula_ = cop.fit(X)
-            self.best_lambda_ = cop.best_lambda_
+            self.copula_ = NonparanormalCopulaImputer(self.R_spearman,self.louvain_info,random_state=self.random_state,recompute_r_in_tune=True,**self.copula_options).fit(X)
+            self.best_lambda_ = self.copula_.best_lambda_
         return self
 
     def transform(self, X: np.ndarray, C_lod: np.ndarray | None = None) -> CopulaImputeResult:
@@ -243,7 +252,7 @@ class PureTabularMAEImputer(_MaskedAE):
     """Zero-fill standardized observations. No correlation matrix enters training."""
     def fit(self, X_train: np.ndarray) -> PureTabularMAEImputer:
         X = _matrix(X_train)
-        tr, va, rng = self._split(X)
+        tr, va, rng = self._split(getattr(self,"early_input_",X))
         mean, sd = _scale(tr)
         with _single_thread():
             self._train((tr - mean) / sd, (va - mean) / sd, None, rng)

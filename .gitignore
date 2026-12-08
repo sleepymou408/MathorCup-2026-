@@ -33,3 +33,10 @@ data/processed/*.npz
 
 # ---- 打包副本（内容与同级目录逐项重复，避免仓库翻倍）
 绘图方案_PaperFig/*.zip
+
+# Isolated release replays and integration checks
+/outputs/q2/_round2/
+/outputs/q2/_round3/
+/outputs/q2/_round4/
+/outputs/integration/runtime/
+/outputs/integration/q1_descriptive/

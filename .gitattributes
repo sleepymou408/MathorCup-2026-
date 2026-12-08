@@ -20,6 +20,15 @@ outputs/q2/q2_paper_section.md text eol=lf
 outputs/q2/q2_*.csv text eol=crlf
 outputs/q2/round2_*.csv text eol=crlf
 outputs/q2/q2_batch_demo_cases.json text eol=crlf
-
-# Q1 交付件按字节保存，避免 CRLF/LF 漂移影响可复现性
-outputs/q1/q1_*.csv -text
+# Preserve the byte fingerprints of every Round 4 calibration and point source on checkout.
+q2/r3_honest.py text eol=crlf
+q2/round3_heads.py text eol=crlf
+q2/round3_release.py text eol=crlf
+q2/r4_cal.py text eol=crlf
+q2/r4_release.py -text whitespace=trailing-space,space-before-tab,cr-at-eol
+q2/r4_caldata.py -text whitespace=trailing-space,space-before-tab,cr-at-eol
+q2/r4_heads.py -text whitespace=trailing-space,space-before-tab,cr-at-eol
+q2/r4_conditional.py -text whitespace=trailing-space,space-before-tab,cr-at-eol
+q2/r4_dropout.py -text whitespace=trailing-space,space-before-tab,cr-at-eol
+outputs/q2/round4/lock.json text eol=crlf
+outputs/q2/round4/*screen.csv text eol=crlf

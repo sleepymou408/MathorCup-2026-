@@ -1,0 +1,28 @@
+{
+  "replay_comparison": "independent full refit, same interpreter, seeds and masks",
+  "repeat": 2,
+  "identical_tables": {
+    "q2_fold_level_records.csv": 480,
+    "q2_conformal_fold_records.csv": 80,
+    "q2_instrument_block_fold_records.csv": 80,
+    "q2_eb_fold_records.csv": 320
+  },
+  "identical_heldout_arrays": [
+    "model",
+    "split_id",
+    "rate",
+    "draw",
+    "beer",
+    "style",
+    "sens",
+    "risk",
+    "fault"
+  ],
+  "development_replay_max_errors": {
+    "core40_mae": 0.0,
+    "core40_r2": 0.0,
+    "af30_mae": 0.0,
+    "full50_r2": 0.0,
+    "style_top1": 0.0
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "decision": "PENDING_INDEPENDENT",
+  "gates": {
+    "all_pooled_coverages": true,
+    "confirm_joint_each": true,
+    "basic_joint": true,
+    "narrower_and_smaller_70": true,
+    "green": true,
+    "zero_metric_difference": true,
+    "full_audit": true,
+    "tests": true
+  },
+  "frozen_control_rows": 21600,
+  "control_max_point_metric_delta": 0.0,
+  "point_records": 24000,
+  "metric_rows": 480,
+  "max_point_metric_error": 0.0,
+  "calibration_metric_rows": 240,
+  "max_calibration_metric_error": 0.0,
+  "dev_point_max_difference": 0.0,
+  "groups": 15
+}

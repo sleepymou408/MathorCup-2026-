@@ -1,0 +1,132 @@
+{
+  "q2_conformal_calibration.csv": {
+    "original_fields": 19,
+    "retained": 19,
+    "added": []
+  },
+  "q2_conformal_fold_records.csv": {
+    "original_fields": 21,
+    "retained": 21,
+    "added": []
+  },
+  "q2_cv_metrics_by_missing_rate.csv": {
+    "original_fields": 36,
+    "retained": 36,
+    "added": []
+  },
+  "q2_eb_fold_records.csv": {
+    "original_fields": 12,
+    "retained": 12,
+    "added": []
+  },
+  "q2_fold_level_records.csv": {
+    "original_fields": 24,
+    "retained": 24,
+    "added": []
+  },
+  "q2_instrument_block_fold_records.csv": {
+    "original_fields": 19,
+    "retained": 19,
+    "added": []
+  },
+  "q2_instrument_block_missing.csv": {
+    "original_fields": 16,
+    "retained": 16,
+    "added": []
+  },
+  "q2_mondrian_alpha_frontier.csv": {
+    "original_fields": 10,
+    "retained": 10,
+    "added": []
+  },
+  "q2_mondrian_frontier_fold_records.csv": {
+    "original_fields": 14,
+    "retained": 14,
+    "added": []
+  },
+  "q2_style_eb_threshold_comparison.csv": {
+    "original_fields": 10,
+    "retained": 10,
+    "added": []
+  },
+  "q2_batch_demo_cases.json": {
+    "retained_top_level": [
+      "cases",
+      "conformal_note",
+      "missing_rate_demo"
+    ],
+    "retained_record_fields": {
+      "cases": [
+        "aps_set_size",
+        "aps_style_set",
+        "beer_id",
+        "chemical_oav",
+        "defect_risk",
+        "miss_rate_actual",
+        "sensory_highlights",
+        "style_top3",
+        "top3_retest_compounds",
+        "true_coarse_style",
+        "true_defect_union",
+        "true_defects_exceeded",
+        "true_fine_style"
+      ]
+    }
+  },
+  "q2_q1_recipe_cross_check.json": {
+    "retained_top_level": [
+      "evaluation_protocol",
+      "n_recipes_checked",
+      "results"
+    ],
+    "retained_record_fields": {
+      "results": [
+        "beer_id",
+        "defect_risk_after",
+        "defect_risk_before",
+        "defect_risk_delta",
+        "eb_risk_after",
+        "eb_risk_before",
+        "eb_risk_delta",
+        "per_defect_prob_after",
+        "per_defect_prob_before",
+        "raps_set_after",
+        "raps_set_before",
+        "raps_set_size_after",
+        "raps_set_size_before",
+        "recipe_meta",
+        "sensory_shifts",
+        "style_top3_after",
+        "style_top3_before",
+        "triage_after",
+        "triage_before",
+        "triage_score_after",
+        "triage_score_before",
+        "true_coarse_style",
+        "true_defect_union",
+        "true_fine_style",
+        "true_style_in_raps_after",
+        "true_style_in_raps_before"
+      ]
+    }
+  },
+  "q2_instrument_protocol.json": {
+    "retained_top_level": [
+      "baseline_intervals",
+      "calibration",
+      "captured_sha256",
+      "dropped_columns",
+      "heldout_folds",
+      "library_versions",
+      "model_code_sha256",
+      "shared_sha256",
+      "splits_sha256"
+    ],
+    "retained_record_fields": {
+      "heldout_folds": [
+        "split_id",
+        "test_beer_ids"
+      ]
+    }
+  }
+}

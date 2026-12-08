@@ -1,0 +1,2 @@
+已生成 3 张 PNG 与 3 张 PDF  |  C:\Users\shell\.codex\worktrees\q2-opt-round4\Mathorcup26_2\outputs\q2
+中文字体  C:\Windows\Fonts\msyh.ttc

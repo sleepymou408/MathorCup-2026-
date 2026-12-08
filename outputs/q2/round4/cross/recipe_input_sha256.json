@@ -1,0 +1,10 @@
+{
+  "r3": {
+    "q1_counterfactual_recipes.csv": "33c5b243fa22348fec700191883711137ea7bd8d494b49e6e82be749f3b37096",
+    "q1_counterfactual_vectors_231.csv": "00474ac8b7144452a28b9110669aeb0f3eb1ede79ab3d166aa8bb25f3bbfcd57"
+  },
+  "r4": {
+    "q1_counterfactual_recipes.csv": "06749b0cc3223e199ac99e54ea956a58729a2b07b5dc990bf9fc477e255867b2",
+    "q1_counterfactual_vectors_231.csv": "d189e18a093b4451c61a5a6229b88b94798c63ebe01d984cc19c43e4c7d4a672"
+  }
+}
