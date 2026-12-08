@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "utc": "2026-12-08T01:00:38.990874+00:00",
+  "utc": "2026-12-08T01:14:46.346331+00:00",
   "require_full_15_folds": true,
   "n_folds_detected": 15,
   "checks": {
@@ -295,7 +295,7 @@
             "self.random_state"
           ],
           [
-            "q2/q1_recipe_cross_check.py:71",
+            "q2/q1_recipe_cross_check.py:235",
             "GLOBAL_SEED + int(bid)"
           ],
           [
@@ -515,6 +515,8 @@
             "DEFECT_5_SENSORY",
             "DEFECT_MAIN_TAU",
             "GLOBAL_SEED",
+            "IDENTITY_33",
+            "LOG10_37",
             "MISSING_RATES",
             "OUTPUT_DIR",
             "OUTPUT_Q2_DIR",
@@ -1169,7 +1171,7 @@
     "q2/panel.py": "95da79c302090b34d798ab7e94e14dedfed80746986f73baf3bd4cf2601387ef",
     "q2/plot_q2_figures.py": "d8027fe28166d4a2d4618133e61f2c2b262fa543c0ab8ff5d6993eb8ef4de5d5",
     "q2/plot_round2_industrial.py": "a065c764a27fb90da1808b452790f07d741f2391f873b10a40834599617b250b",
-    "q2/q1_recipe_cross_check.py": "8ef8e2cf63f49257263524e4795f352c8bb1a42172ecccd806e4bb77b90e5d50",
+    "q2/q1_recipe_cross_check.py": "374fd9d2147fb1a6389917f78118ccaa21d5f2f68e70127bb44ed601b8b95ee4",
     "q2/round2_settings.py": "99c3dedf45441550764cdabf521e8d4e40a374e078096465b4290d6956fd4df0",
     "q2/run_q2.py": "f65b2471cc3ab73c268a40678b99c0124104e48b2c2f3c43cf5f2fd512121e2d",
     "q2/sensory_specialists.py": "0774cc80aa27bde3694157eac2b46745a548e13f0b3b035b716de240b85c8258",
