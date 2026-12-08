@@ -1,4 +1,4 @@
-"""Q1 交付件 5/5：q1_counterfactual_recipes.csv
+﻿"""Q1 交付件 5/5：q1_counterfactual_recipes.csv
 
 三款典型低/无醇样本（Beer #2 / #40 / #86）的约束优化配方，对照标杆 Beer #223。
 
@@ -32,7 +32,7 @@ sys.path.insert(0, ROOT)
 from shared.contract_config import (  # noqa: E402
     GLOBAL_SEED, LOG10_37, IDENTITY_33, CORE_40, SENS_50, LOW_NO_ALL_8, LOW_NO_BENCHMARK_BEER,
 )
-from shared import data_loader as dl  # noqa: E402
+from shared import q1_data_loader as dl  # noqa: E402
 
 OUT = os.path.join(ROOT, "outputs", "q1")
 SHARED = os.path.join(ROOT, "shared")

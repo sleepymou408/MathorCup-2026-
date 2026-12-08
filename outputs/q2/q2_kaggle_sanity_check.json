@@ -1,0 +1,300 @@
+{
+  "kaggle_file": "beer_data_set.csv",
+  "kaggle_columns": [
+    "Name",
+    "key",
+    "Style",
+    "Style Key",
+    "Brewery",
+    "Description",
+    "ABV",
+    "Ave Rating",
+    "Min IBU",
+    "Max IBU",
+    "Astringency",
+    "Body",
+    "Alcohol",
+    "Bitter",
+    "Sweet",
+    "Sour",
+    "Salty",
+    "Fruits",
+    "Hoppy",
+    "Spices",
+    "Malty"
+  ],
+  "kaggle_n": 5558,
+  "contest_n": 250,
+  "kaggle_abv": "ABV",
+  "kaggle_ibu_midpoint": [
+    "Min IBU",
+    "Max IBU"
+  ],
+  "pairs": [
+    {
+      "predictor": "ABV",
+      "local_column": "ethanol..v.v.",
+      "axis": "alcohol",
+      "kaggle_axis": "Alcohol",
+      "contest": {
+        "n": 250,
+        "rho": 0.8171474389230695,
+        "p": 2.8577636226684123e-61
+      },
+      "kaggle": {
+        "n": 5558,
+        "rho": 0.5867272823886992,
+        "p": 0.0
+      }
+    },
+    {
+      "predictor": "ABV",
+      "local_column": "ethanol..v.v.",
+      "axis": "bitternes",
+      "kaggle_axis": "Bitter",
+      "contest": {
+        "n": 250,
+        "rho": 0.506267978804431,
+        "p": 1.1163271080891563e-17
+      },
+      "kaggle": {
+        "n": 5558,
+        "rho": 0.1015408836885836,
+        "p": 3.249026715568759e-14
+      }
+    },
+    {
+      "predictor": "ABV",
+      "local_column": "ethanol..v.v.",
+      "axis": "sweetness",
+      "kaggle_axis": "Sweet",
+      "contest": {
+        "n": 250,
+        "rho": -0.029160075319778277,
+        "p": 0.646343149563815
+      },
+      "kaggle": {
+        "n": 5558,
+        "rho": 0.43134458312320656,
+        "p": 1.053856503677688e-250
+      }
+    },
+    {
+      "predictor": "ABV",
+      "local_column": "ethanol..v.v.",
+      "axis": "body",
+      "kaggle_axis": "Body",
+      "contest": {
+        "n": 250,
+        "rho": 0.7191068880476088,
+        "p": 4.390639796702856e-41
+      },
+      "kaggle": {
+        "n": 5558,
+        "rho": 0.2859697726414258,
+        "p": 4.3662251602127405e-105
+      }
+    },
+    {
+      "predictor": "ABV",
+      "local_column": "ethanol..v.v.",
+      "axis": "A_hops_all",
+      "kaggle_axis": "Hoppy",
+      "contest": {
+        "n": 250,
+        "rho": 0.35438032740238573,
+        "p": 8.249111638307402e-09
+      },
+      "kaggle": {
+        "n": 5558,
+        "rho": -0.04778687134980415,
+        "p": 0.00036546701819825813
+      }
+    },
+    {
+      "predictor": "ABV",
+      "local_column": "ethanol..v.v.",
+      "axis": "A_malt_all",
+      "kaggle_axis": "Malty",
+      "contest": {
+        "n": 250,
+        "rho": 0.3349948734932882,
+        "p": 5.7043374082413675e-08
+      },
+      "kaggle": {
+        "n": 5558,
+        "rho": 0.16533392807463865,
+        "p": 2.344630169198299e-35
+      }
+    },
+    {
+      "predictor": "ABV",
+      "local_column": "ethanol..v.v.",
+      "axis": "A_esters_all",
+      "kaggle_axis": "Fruits",
+      "contest": {
+        "n": 250,
+        "rho": 0.26807810191265774,
+        "p": 1.736376290487036e-05
+      },
+      "kaggle": {
+        "n": 5558,
+        "rho": 0.2589311880492053,
+        "p": 7.723670858031948e-86
+      }
+    },
+    {
+      "predictor": "ABV",
+      "local_column": "ethanol..v.v.",
+      "axis": "overall",
+      "kaggle_axis": "Ave Rating",
+      "contest": {
+        "n": 250,
+        "rho": 0.2647345417987013,
+        "p": 2.227742788042903e-05
+      },
+      "kaggle": {
+        "n": 5558,
+        "rho": 0.4960706865986408,
+        "p": 0.0
+      }
+    },
+    {
+      "predictor": "IBU",
+      "local_column": "bitterness",
+      "axis": "alcohol",
+      "kaggle_axis": "Alcohol",
+      "contest": {
+        "n": 250,
+        "rho": 0.3967304923769254,
+        "p": 7.486933338801107e-11
+      },
+      "kaggle": {
+        "n": 5558,
+        "rho": 0.3733768853141024,
+        "p": 2.092188672186066e-183
+      }
+    },
+    {
+      "predictor": "IBU",
+      "local_column": "bitterness",
+      "axis": "bitternes",
+      "kaggle_axis": "Bitter",
+      "contest": {
+        "n": 250,
+        "rho": 0.682166702571319,
+        "p": 1.4089547797427642e-35
+      },
+      "kaggle": {
+        "n": 5558,
+        "rho": 0.552191336611751,
+        "p": 0.0
+      }
+    },
+    {
+      "predictor": "IBU",
+      "local_column": "bitterness",
+      "axis": "sweetness",
+      "kaggle_axis": "Sweet",
+      "contest": {
+        "n": 250,
+        "rho": -0.2661399377333881,
+        "p": 2.0070221191706396e-05
+      },
+      "kaggle": {
+        "n": 5558,
+        "rho": 0.29860259069350314,
+        "p": 7.570849634578114e-115
+      }
+    },
+    {
+      "predictor": "IBU",
+      "local_column": "bitterness",
+      "axis": "body",
+      "kaggle_axis": "Body",
+      "contest": {
+        "n": 250,
+        "rho": 0.31971082768021064,
+        "p": 2.3920755291531693e-07
+      },
+      "kaggle": {
+        "n": 5558,
+        "rho": 0.38876543946807596,
+        "p": 5.598234885496127e-200
+      }
+    },
+    {
+      "predictor": "IBU",
+      "local_column": "bitterness",
+      "axis": "A_hops_all",
+      "kaggle_axis": "Hoppy",
+      "contest": {
+        "n": 250,
+        "rho": 0.3839423099446815,
+        "p": 3.327857152983244e-10
+      },
+      "kaggle": {
+        "n": 5558,
+        "rho": 0.3822315009984096,
+        "p": 7.836835420615596e-193
+      }
+    },
+    {
+      "predictor": "IBU",
+      "local_column": "bitterness",
+      "axis": "A_malt_all",
+      "kaggle_axis": "Malty",
+      "contest": {
+        "n": 250,
+        "rho": 0.19184071111821094,
+        "p": 0.002315900648222797
+      },
+      "kaggle": {
+        "n": 5558,
+        "rho": 0.3650008531478177,
+        "p": 9.327948360819968e-175
+      }
+    },
+    {
+      "predictor": "IBU",
+      "local_column": "bitterness",
+      "axis": "A_esters_all",
+      "kaggle_axis": "Fruits",
+      "contest": {
+        "n": 250,
+        "rho": -0.11184949106696139,
+        "p": 0.07753424091922917
+      },
+      "kaggle": {
+        "n": 5558,
+        "rho": 0.1624720035224448,
+        "p": 3.4726791030669778e-34
+      }
+    },
+    {
+      "predictor": "IBU",
+      "local_column": "bitterness",
+      "axis": "overall",
+      "kaggle_axis": "Ave Rating",
+      "contest": {
+        "n": 250,
+        "rho": 0.062016620173114975,
+        "p": 0.3287696567467847
+      },
+      "kaggle": {
+        "n": 5558,
+        "rho": 0.28993394503173664,
+        "p": 4.273272388430648e-108
+      }
+    }
+  ],
+  "comparable_pairs": 16,
+  "agreeing_pairs": 12,
+  "sign_agreement_rate": 0.75,
+  "vector_spearman": {
+    "n": 16,
+    "rho": 0.15882352941176472,
+    "p": 0.5568612810855391
+  },
+  "interpretation": "Separate datasets. Fruits is a proxy for ester aroma. Pairwise p values are two-sided and unadjusted (0 indicates numerical underflow). The vector comparison is descriptive because its axis pairs share variables."
+}

@@ -1,0 +1,22 @@
+# Preserve the bytes fingerprinted by the Round 2 production run.
+shared/splits_3x5.json text eol=crlf
+shared/contract_config.py text eol=lf
+shared/data_loader.py text eol=crlf
+q2/panel.py text eol=crlf
+q2/copula_imputer.py text eol=lf
+q2/eb_defect_risk.py text eol=lf
+q2/metrics_utils.py text eol=lf
+q2/conformal_engine.py text eol=crlf
+q2/run_q2.py text eol=crlf
+q2/multitask_models.py text eol=crlf
+q2/sensory_specialists.py text eol=crlf
+q2/style_specialist.py text eol=crlf
+q2/union_risk.py text eol=crlf
+q2/round2_settings.py text eol=crlf
+q2/eval_instrument_block_missing.py text eol=crlf
+# The producing file has LF internally and a single terminal CRLF.
+q2/optional_residual_mae.py -text whitespace=trailing-space,space-before-tab,cr-at-eol
+outputs/q2/q2_paper_section.md text eol=lf
+outputs/q2/q2_*.csv text eol=crlf
+outputs/q2/round2_*.csv text eol=crlf
+outputs/q2/q2_batch_demo_cases.json text eol=crlf

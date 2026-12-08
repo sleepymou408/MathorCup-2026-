@@ -1,0 +1,18 @@
+test_contract_mask_matches_independent_full_row_generation (test_q2_overnight.Q2OvernightTests.test_contract_mask_matches_independent_full_row_generation) ... ok
+test_lod_uses_training_floor_and_only_visible_cells (test_q2_overnight.Q2OvernightTests.test_lod_uses_training_floor_and_only_visible_cells) ... ok
+test_new_scale_preserves_legacy_interface_and_noncore_scale (test_q2_overnight.Q2OvernightTests.test_new_scale_preserves_legacy_interface_and_noncore_scale) ... ok
+test_target_weights_are_convex_and_target_specific (test_q2_overnight.Q2OvernightTests.test_target_weights_are_convex_and_target_specific) ... ok
+test_a3_inner_graph_receives_only_the_actual_inner_training_rows (test_q2_round2.Round2IsolationTests.test_a3_inner_graph_receives_only_the_actual_inner_training_rows) ... ok
+test_extended_expert_weights_are_valid_for_all_fifty_dimensions (test_q2_round2.Round2IsolationTests.test_extended_expert_weights_are_valid_for_all_fifty_dimensions) ... ok
+test_high_missingness_guard_preserves_quantiles_and_only_expands_sets (test_q2_round2.Round2IsolationTests.test_high_missingness_guard_preserves_quantiles_and_only_expands_sets) ... ok
+test_instrument_masks_use_fixed_exogenous_columns (test_q2_round2.Round2IsolationTests.test_instrument_masks_use_fixed_exogenous_columns) ... ok
+test_raps_can_have_quantiles_above_one_and_aps_stays_compatible (test_q2_round2.Round2IsolationTests.test_raps_can_have_quantiles_above_one_and_aps_stays_compatible) ... ok
+test_raps_tuning_uses_disjoint_beers_for_all_rates (test_q2_round2.Round2IsolationTests.test_raps_tuning_uses_disjoint_beers_for_all_rates) ... ok
+test_risk_oof_never_scores_training_beer_in_its_own_group (test_q2_round2.Round2IsolationTests.test_risk_oof_never_scores_training_beer_in_its_own_group) ... ok
+test_scale_id_split_stays_disjoint_across_reordered_masks (test_q2_round2.Round2IsolationTests.test_scale_id_split_stays_disjoint_across_reordered_masks) ... ok
+test_zero_expert_dispersion_recovers_reference_interval_and_shape_checks (test_q2_round2.Round2IsolationTests.test_zero_expert_dispersion_recovers_reference_interval_and_shape_checks) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.747s
+
+OK

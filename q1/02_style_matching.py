@@ -1,4 +1,4 @@
-"""Q1 交付件 1/5：q1_style_matching.csv
+﻿"""Q1 交付件 1/5：q1_style_matching.csv
 
 8 款 Low/No 样本的双路判别：
   1) 监督后验 P(C_g | x_base)      —— 6 粗类多项 Logistic（L2）
@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from shared.contract_config import GLOBAL_SEED, LOW_NO_ALL_8, DERIVED_5  # noqa: E402
-from shared import data_loader as dl  # noqa: E402
+from shared import q1_data_loader as dl  # noqa: E402
 
 OUT = os.path.join(ROOT, "outputs", "q1")
 os.makedirs(OUT, exist_ok=True)

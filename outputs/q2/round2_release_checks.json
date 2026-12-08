@@ -1,0 +1,101 @@
+{
+  "locked_bytes": {
+    "shared/splits_3x5.json": "f9a9c7893ca05954e4d7fe9e694c2188b04c48675c306dc613b63d1023232be7",
+    "shared/contract_config.py": "04797ce3cbfbda5efdc6ea3bb43f8774158912f869ce27af6749b72a25a8f093",
+    "outputs/q2/q2_paper_section.md": "088a742850b460e88ca60a84ed1d869782bd6a70b9171e5dd1e1e527a26d1a38"
+  },
+  "protected_branch_heads": {
+    "q2/overnight-opt": "739cfc2301463a5d80d4390d7093702bd23f7df296b81b68beaef5b3f3178375",
+    "q2/trimodal-brewguard": "c7cf2bae5892c3bac2b6ead7ca3873ac47e3c0172b3e3a1f5f53edd0f822c61c"
+  },
+  "primary_schemas": {
+    "q2_cv_metrics_by_missing_rate.csv": "unchanged",
+    "q2_conformal_calibration.csv": "unchanged",
+    "q2_style_eb_threshold_comparison.csv": "unchanged",
+    "q2_batch_demo_cases.json": "unchanged"
+  },
+  "case_ids": [
+    2,
+    40,
+    223,
+    13,
+    220
+  ],
+  "primary_fold_rows": 1440,
+  "b0_max_abs_delta": 1.6653345369377348e-16,
+  "raw_conformal_rows": 240,
+  "raw_eb_rows": 960,
+  "matched_control_max_abs_delta": 3.8191672047105385e-14,
+  "scenario_rows": 16,
+  "alpha_frontier_rows": 8,
+  "max_simplex_sum_error": 2.220446049250313e-16,
+  "evidence_archives_verified": 67,
+  "figures": {
+    "fig5_q2_architecture": {
+      "png_pixels": [
+        3900,
+        1560
+      ],
+      "png_dpi": [
+        299.9994,
+        299.9994
+      ],
+      "pdf_pages": 1
+    },
+    "fig6_q2_pdr_ablation": {
+      "png_pixels": [
+        4050,
+        2760
+      ],
+      "png_dpi": [
+        299.9994,
+        299.9994
+      ],
+      "pdf_pages": 1
+    },
+    "fig7_q2_conformal_dashboard": {
+      "png_pixels": [
+        4200,
+        2940
+      ],
+      "png_dpi": [
+        299.9994,
+        299.9994
+      ],
+      "pdf_pages": 1
+    },
+    "round2_industrial_stress": {
+      "png_pixels": [
+        3840,
+        1800
+      ],
+      "png_dpi": [
+        299.9994,
+        299.9994
+      ],
+      "pdf_pages": 1
+    }
+  },
+  "strict_audit": "6/6 PASS, 0 ERROR, 0 WARN",
+  "unittest": "13/13 OK",
+  "file_sha256": {
+    "q2_cv_metrics_by_missing_rate.csv": "206a74a66c70eb8a7dd99500bb576c75fa625e84559eaabd41cd9e9171b0f2a9",
+    "q2_conformal_calibration.csv": "01c44786bb2b96d88c9f698057af934424b7b4009a49b27847cd9d5eb2151df5",
+    "q2_style_eb_threshold_comparison.csv": "640c245fa0df6734f3a7fa8d1647dd0a6bc45346e7ab2b6ca77076f71640b851",
+    "q2_batch_demo_cases.json": "76f8a6714a818ab2059e7dd0289a0e2f07c8b79f5a1ace7efeebc319d5ca861a",
+    "q2_fold_level_records.csv": "0ebd0b12c672b69b0461d982032a5f61a83f4c139587ade8a17bf25904790839",
+    "q2_instrument_block_missing.csv": "7a9f8d7825fa8c156cebd461fcda803445fce380a6f064204acfdd44cb6c275b",
+    "q2_mondrian_alpha_frontier.csv": "76e4a2ad2d970c7cd187da4aaae9b33fc30b3e31773cd6a8a13522610d56ac02",
+    "round2_full_comparison.csv": "6fc4eb48ab57d89b239b79b5ecf1952adde3d3350782312b376124cc008716f5",
+    "round2_repeat_consistency.csv": "848b395a570e7bf2e328fa58124ec65e2369dbf67379f650ac3f040af2269f6d",
+    "round2_matched_model_controls.csv": "598dee21252670e4d16e033b90894489da7ae553b40a865c5e51911d149223ff",
+    "fig5_q2_architecture.pdf": "64daac0a7de4997471a8ef141738e7e10f5ef154cf54b4616cb46f2c9f93ed44",
+    "fig5_q2_architecture.png": "d9e43132c9c991a80010db7bd760e994ef4f069e60fa2421afa56a5ad7b038b5",
+    "fig6_q2_pdr_ablation.pdf": "e5d83fc69840fb13b6362aa6c987302164ac17e1ca7a3fd29960ccd09ac51378",
+    "fig6_q2_pdr_ablation.png": "3afadf89dd833f92d93531fcf32c40fafecec19150188805903f1e83967b00dd",
+    "fig7_q2_conformal_dashboard.pdf": "00449aa1c28e7e5da90581c46a4a99bdb44634908e8e2d7e78a929dd9464a14f",
+    "fig7_q2_conformal_dashboard.png": "b651197afb549c36df38c1d8564c3059d18b3073a13c5166f335ef0165c1690f",
+    "round2_industrial_stress.pdf": "66455c9e6a5f402d9ad737d6370a226e75d1784e9b6d348d491d8fc31e70fa82",
+    "round2_industrial_stress.png": "899c47fa46906f998dc327882f1d43e6359adad96176dfad1d0442fe5ebdf2ec"
+  }
+}

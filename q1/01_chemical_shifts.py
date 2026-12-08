@@ -21,7 +21,7 @@ sys.path.insert(0, ROOT)
 from shared.contract_config import (  # noqa: E402
     GLOBAL_SEED, LOG10_37, LOW_NO_ALL_8, LOW_NO_STRICT_6, DERIVED_5,
 )
-from shared import data_loader as dl  # noqa: E402
+from shared import q1_data_loader as dl  # noqa: E402
 
 OUT = os.path.join(ROOT, "outputs", "q1")
 SHARED = os.path.join(ROOT, "shared")
@@ -60,7 +60,7 @@ def communities():
     nodes = pd.read_csv(p)
     m = {r.field: (r.group if str(r.group).startswith("M") else "isolated")
          for r in nodes.itertuples()}
-    with open(os.path.join(SHARED, "louvain_communities_231.json"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(SHARED, "louvain_communities_q1_flat.json"), "w", encoding="utf-8") as fh:
         json.dump(m, fh, ensure_ascii=False, indent=1)
     n_com = len({v for v in m.values() if v != "isolated"})
     print(f"  社区映射：{len(m)} 字段，{n_com} 个非孤立社区，"
@@ -177,7 +177,7 @@ def main():
           .head(10)[["field", "community", "hedges_g", "hedges_g_strict6", "geometric_fold", "bh_q"]]
           .to_string(index=False, float_format=lambda x: f"{x:.4g}"))
     print(f"\nwritten: {os.path.join(OUT, 'q1_chemical_shifts.csv')}")
-    print(f"written: {os.path.join(SHARED, 'louvain_communities_231.json')}")
+    print(f"written: {os.path.join(SHARED, 'louvain_communities_q1_flat.json')}")
 
 
 if __name__ == "__main__":

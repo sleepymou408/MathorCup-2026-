@@ -31,7 +31,7 @@ sys.path.insert(0, ROOT)
 from shared.contract_config import (  # noqa: E402
     GLOBAL_SEED, LOG10_37, LOW_NO_ALL_8, RUBRIC_BLOCKS,
 )
-from shared import data_loader as dl  # noqa: E402
+from shared import q1_data_loader as dl  # noqa: E402
 
 OUT = os.path.join(ROOT, "outputs", "q1")
 SHARED = os.path.join(ROOT, "shared")
@@ -52,12 +52,29 @@ def phys(x, field):
     return 10.0 ** x if field in LOG10_37 else x
 
 
+def load_community_map(fields):
+    """社区映射：优先用 Q1 扁平版；否则从 Q2 的富结构 node_to_comm 派生。
+
+    合并 Q2 分支后，shared/louvain_communities_231.json 改为 Q2 的富元数据格式
+    （node_to_comm 以列序号为键），故此处做一层适配，保证两条线共用同一份社区划分。
+    """
+    flat = os.path.join(SHARED, "louvain_communities_q1_flat.json")
+    if os.path.exists(flat):
+        return json.load(open(flat, encoding="utf-8"))
+    rich = json.load(open(os.path.join(SHARED, "louvain_communities_231.json"), encoding="utf-8"))
+    if isinstance(rich, dict) and "node_to_comm" in rich:
+        n2c = rich["node_to_comm"]
+        return {f: (f"C{n2c[str(i)]}" if str(i) in n2c else "isolated")
+                for i, f in enumerate(fields)}
+    return rich
+
+
 def main():
     raw = dl.load_raw()
     t1, t4, t7 = raw["t1"], raw["t4"], raw["t7"]
     X, fields, tags = dl.build_matrix(t1)
     is_lna, ctl = dl.cohort(t1, "C1")
-    com = json.load(open(os.path.join(SHARED, "louvain_communities_231.json"), encoding="utf-8"))
+    com = load_community_map(fields)
 
     # 折内 eps：本脚本的"训练折"= 全醇对照 73 款
     train_idx = np.flatnonzero(ctl)
