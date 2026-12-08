@@ -1,0 +1,188 @@
+\section{问题一：低/无醇啤酒风味瓶颈诊断与锁乙醇酿造调控}
+
+在 250 款商业啤酒中，\code{Low/No alcohol} 共计 8 款（编号 \code{\#2, \#10, \#40, \#83, \#86, \#141, \#155, \#223}），其中 6 款为严苛无醇/极低醇（$\text{ABV}\le 1.1\%$，\code{\#223} 为 0.00\% ABV 标杆，\code{overall}$=-0.141$），另 2 款（\code{\#141/\#155}）为 3.3\%--3.8\% 标称低度佐餐啤。本节按“风格基底归位 $\to$ 化学偏移与 OAV 跨阈值诊断 $\to$ 双轨 SHAP 与中介归因 $\to$ 四道防线反事实凸规划与顶刊工艺落地”四个递进环节展开求解。
+
+\subsection{阶段一：基于非酒精配方骨架的真实基底粗类还原}
+若将全部 225 项去乙醇化学指标直接用于风格判别，由于低/无醇啤酒在发酵副产物上整体处于低谷，极易导致深色琥珀啤与香料小麦啤被“发酵产物缺失”牵引而全部误判入淡爽拉格组（\code{C1\_Pale\_Crisp}）。为此，我们依据假设 H1，剥离受脱醇与限酵直接支配的发酵挥发物，构建不受酒精含量左右的\textbf{非酒精配方骨架特征集}（化学色度 \code{color.EBC.}、苦度 \code{bitterness}、\code{pH} 联合麦芽/香料感官骨架 \code{orange}、\code{coriander}、\code{A\_malt\_cara}、\code{lactic}），排除 9--10\% ABV 的烈性修道院粗类 \code{C4\_Strong\_Abbey}，在其余 5 个常规商业粗类（$|\mathcal{F}_5|=196$）上执行\textbf{三路表决判别}（类别平衡 L2 多项 Logistic 后验 $P(C_k|\mathbf{z}_i)$、全局 Ledoit–Wolf 收缩协方差马氏距离 $d_{ik}$ 及 Top-5 近邻多数投票），并以纯化学零感官骨架（8 项非发酵理化与麦芽/酒花指标）及 225/226 维全特征口径作为灵敏度对照。流程见算法~\ref{fig:algo1}，匹配后验与对照结果见图~\ref{fig:q1_match} 与表~\ref{tab:q1_match}。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\textwidth]{algo1_q1_style_matching.pdf}
+  \caption{算法 1：低/无醇样酒的非酒精配方骨架匹配与三法表决流程}
+  \label{fig:algo1}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig2_q1_style_matching.pdf}
+  \caption{低/无醇样酒的非酒精配方骨架风格匹配与三法表决。(a) 非酒精配方骨架下 8 款样酒对 5 个常规商业粗类的多项 Logistic 后验热力图；(b) 纯化学骨架（空心）与非酒精配方骨架（实心）后验最大值对照，蓝/红连线分别示纯化学口径三法一致与分歧，右侧标硬归位粗类。训练集为全醇常规 5 粗类（$n=196$），待判样本 $n=8$。}
+  \label{fig:q1_match}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{8 款低/无醇样酒在非酒精配方骨架与纯化学敏感性口径下的基底归位汇总}
+  \label{tab:q1_match}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}C{1.1cm} C{2.4cm} C{1.8cm} C{1.7cm} C{2.3cm} C{1.7cm} C{1.8cm} C{1.8cm}@{}}
+    \toprule
+    酒样 & 硬归位基底粗类 & 细类原型 & 配方骨架 $P_{\max}$ & 纯化学骨架归位 & 纯化学 $P_{\max}$ & 纯化学三法一致 & 定位角色 \\
+    \midrule
+    \code{\#2}   & \code{C1\_Pale\_Crisp}   & Pils/Lager & 0.589 & \code{C1\_Pale\_Crisp}   & 0.886 & 一致 & 淡爽典型缺陷 \\
+    \code{\#10}  & \code{C2\_Wheat\_Spiced} & Wheat      & 0.979 & \code{C2\_Wheat\_Spiced} & 0.985 & 一致 & 比利时小麦型 \\
+    \code{\#40}  & \code{C2\_Wheat\_Spiced} & Blond      & 0.942 & \code{C2\_Wheat\_Spiced} & 0.673 & 分歧 & 小麦典型缺陷 \\
+    \code{\#83}  & \code{C1\_Pale\_Crisp}   & Pils/Lager & 0.754 & \code{C1\_Pale\_Crisp}   & 0.920 & 一致 & 淡爽无醇 \\
+    \code{\#86}  & \code{C3\_Amber\_Dark}   & Amber      & 0.543 & \code{C3\_Amber\_Dark}   & 0.540 & 分歧 & 琥珀典型缺陷 \\
+    \code{\#141} & \code{C1\_Pale\_Crisp}   & Pils/Lager & 0.719 & \code{C1\_Pale\_Crisp}   & 0.920 & 一致 & 低度佐餐啤 \\
+    \code{\#155} & \code{C1\_Pale\_Crisp}   & Blond      & 0.624 & \code{C1\_Pale\_Crisp}   & 0.882 & 一致 & 低度佐餐啤 \\
+    \code{\#223} & \code{C1\_Pale\_Crisp}   & Wheat      & 0.499 & \code{C1\_Pale\_Crisp}   & 0.898 & 一致 & 0.00\% 标杆 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+表~\ref{tab:q1_match} 与图~\ref{fig:q1_match} 显示，非酒精配方骨架与纯化学零感官骨架在全部 8 款酒上给出 \hl{100\% 一致的 5/2/1 硬归位分布}（\code{C1}: 5 款，\code{C2}: 2 款，\code{C3}: 1 款），纯化学口径三法一致率达 \hl{75.0\%（6/8）}，成功修正了全 225 维匹配把高色度琥珀酒 \code{\#86} 与高香料小麦酒 \code{\#10/\#40} 强塞入淡爽组的偏差。同时，针对边界样酒开展归属扰动敏感性检验（将次优距离差最小的 4 款同时改判至次优粗类），重算 230 维偏移向量与基线的 Spearman 相关仍高达 $\rho=0.9857$（Top-20 偏移重合 17/20），证实在小样本对照组中单款边界归属扰动不会动摇核心瓶颈名单。
+
+\subsection{阶段二：粗类内分层置换检验、OAV 跨阈值诊断与去掩蔽机理}
+基于还原后的基底映射 $g(i)\in\{\text{C1},\text{C2},\text{C3}\}$，我们在每个粗类内分别计算低/无醇与同粗类全醇对照的组间差，按低/无醇在各粗类的样本占比 $w_g=n_{1,g}/8$ 加权合成总体偏移 $\Delta_j = \sum_g w_g (\bar{x}_{1,gj}-\bar{x}_{0,gj})$ 与合并 Hedges' $g$，并在粗类内部执行 \hl{10,000 次向量化分层精确置换检验}及 BH-FDR 校正（剔除内标 \code{X3.methyl.2.butenal}）。为排除单位混加错误，所有物理掩蔽比值严格仅由已物理校准的 \code{LOG10\_37} 与 \code{IDENTITY\_33} 列还原计算（剔除未校准峰面积列 \code{X1.propanol}）。图~\ref{fig:q1_volcano} 与表~\ref{tab:q1_oav} 展示了核心化学偏移、社区富集与 OAV 跨阈值结果。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig3_q1_shift_volcano.pdf}
+  \caption{低/无醇相对匹配基底全醇对照的化合物系统性偏移与社区富集。(a) 235 项指标（230 非内标化合物 + 5 掩蔽比值）的分层火山图，虚线为 $|g|=0.8$ 与 $q=0.05$；(b) 契约社区（\code{C0--C8} + \code{isolated}）与比值组的中位 Hedges' $g$ 及显著项数占比。统计口径：匹配粗类内 10,000 次分层置换（seed 2026）+ BH-FDR 校正。}
+  \label{fig:q1_volcano}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{气味活度 OAV 跨感知阈值核心物质及物理校准掩蔽比值偏移汇总}
+  \label{tab:q1_oav}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}L{4.0cm} C{1.2cm} C{1.7cm} C{1.4cm} C{1.4cm} C{2.4cm} C{1.4cm} C{1.2cm}@{}}
+    \toprule
+    化合物 / 掩蔽比值 & 来源 & 中位阈值 & 对照 OAV & 低醇 OAV & 阈值跨越状态 & Hedges' $g$ & BH $q$ \\
+    \midrule
+    \code{ethanol..v.v.}      & Yeast & 1.737\%   & 3.723 & 0.222 & \hl{跌破感知阈值} & $-6.856$ & 0.0006 \\
+    \code{geraniol}（香叶醇）  & Hops  & 0.023 mg/L & 5.678 & 0.408 & \hl{跌破感知阈值} & $-1.016$ & 0.0190 \\
+    \code{isopentyl\_acetate} & Yeast & 0.600 mg/L & 3.363 & 0.593 & \hl{跌破感知阈值} & $-2.476$ & 0.0006 \\
+    \code{H2S}                & Yeast & 3.500 $\mu$g/L & 1.991 & 0.277 & \hl{跌破感知阈值} & $-1.644$ & 0.0030 \\
+    \code{DMS}                & Malt  & 19.00 $\mu$g/L & 1.473 & 0.246 & \hl{跌破感知阈值} & $-3.146$ & 0.0006 \\
+    \code{glycerol}（甘油）    & Yeast & 2.000 g/L  & 1.198 & 0.398 & \hl{跌破感知阈值} & $-3.525$ & 0.0006 \\
+    \code{GFS}（单双糖残糖）   & Malt  & 2.900 g/L  & 0.054 & 1.033 & \warn{反向突破阈值} & $+1.706$ & 0.0006 \\
+    \midrule
+    \code{ratio\_residual\_sugar\_to\_ethanol} & Ratio & — & — & — & 几何倍数 \warn{321.2$\times$} & $+3.178$ & 0.0005 \\
+    \code{ratio\_fusel\_to\_ester}             & Ratio & — & — & — & 几何倍数 \warn{2.91$\times$}  & $+2.754$ & 0.0005 \\
+    \code{ratio\_acetaldehyde\_to\_acetate}    & Ratio & — & — & — & 几何倍数 1.83$\times$ ($n{=}6$ 显著) & $+0.770$ & 0.0985 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+定量诊断揭示了低/无醇风味劣化的三重化学本质：
+\begin{enumerate}
+  \item \textbf{高度不对称的社区级“抽空”}：230 项非内标化合物中有 \hl{81 项显著偏移}（$|g|\ge 0.8,\, q<0.05$），其中 \hl{76 项剧烈下调、仅 5 项上调}（含 2 项显著比值合计 83/235 项）。契约社区 \hl{C3（主发酵醇/酯/硫社区，即初赛 M4）中位 $g=-2.651$}（$n=6$ 严苛无醇达 $-2.977$，23/25 项显著），显著超出其余全部社区（次之为 C8 $-1.102$、C6 $-0.817$）；下调居首者依次为乙醇（$-6.86$）、乙酸乙酯（$-5.79$，降至全醇的 6.7\%）、乙酸异丁酯（$-4.65$）、己酸乙酯（$-4.38$）、辛酸乙酯（$-4.31$）、甘油（$-3.53$）与异戊醇（$-3.42$）。多口径灵敏度校验显示，分层粗类偏移向量与统一 C1 对照高度一致（$\rho=0.9634$），与 $n=6$ 严苛无醇高度一致（$\rho=0.9269$）。
+  \item \textbf{“6 失声 + 1 反破”的 OAV 感知坍塌}：43 项带权威阈值的风味物质中，6 项赋予啤酒果香、花香与圆润口感的骨干物质（乙醇、香叶醇、乙酸异戊酯、$\mathrm{H_2S}$、DMS、甘油）几何均值 OAV 全面跌破 1.0 而彻底“失声”；唯独麦汁未发酵单双糖 \code{GFS} 反向飙升 19.1 倍、从不可感知（0.054）突破阈值至 1.033，直接造成甜腻单调。
+  \item \textbf{比值失衡驱动的“去掩蔽效应”}：尽管低/无醇的绝对杂醇油与乙醛浓度有所下降，但酯类崩塌更快，导致高级醇/总酯比升至 2.91 倍（$q=0.0005$）、残糖/乙醇比暴涨 321.2 倍（$q=0.0005$）、乙醛/乙酸酯比在 $n=6$ 严苛无醇中 $g=+2.35$。乙醇与果香酯的“香气屏障”丧失后，原本隐蔽的麦汁醛与氧化醛被放大感知——独立大众论坛 \code{7.csv} 的 183 维全扫描实证了这一机理：低/无醇酒的纸板氧化味（\code{aroma\_cardboard} $+3.81\text{ SD},\ p=0.0001$）、生麦汁谷物感（\code{palate\_grainy} $+3.14\text{ SD},\ p=0.0143$）与卷心菜硫味（\code{taste\_cabbage} $+2.91\text{ SD},\ p=0.0032$）均发生剧烈飙升。
+\end{enumerate}
+
+\subsection{阶段三：双轨 SHAP 失分账本、模型边界与物理校准中介分解}
+为精确量化各化学社区及代谢路径对感官失分的贡献，我们在锁定 $3\times 5$ 折划分上执行严格折内预处理（折内拟合 $\varepsilon_j$、中位数插补与标准化），同口径对比 5 类回归模型（基线 Ridge/ElasticNet vs 主模型 PLS 及强正则浅层 LightGBM/XGBoost），并并行计算 C1 线性闭式 Shapley 与全库 15 折折外 TreeSHAP 双轨归因及修复量纲后的 5 路径 Bootstrap 中介分解（算法~\ref{fig:algo2}，结果见图~\ref{fig:q1_shap} 与表~\ref{tab:q1_cv_med}）。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\textwidth]{algo2_q1_shap_mediation.pdf}
+  \caption{算法 2：双轨 SHAP 失分账本与物理量纲一致的多路径乘积系数中介分解}
+  \label{fig:algo2}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig4_q1_shap_mediation.pdf}
+  \caption{社区层闭式 Shapley 失分账本、物理校准五路径中介分解与 $3\times 5$ 折多模型预测对比。(a) 契约社区在 4 项核心感官上的闭式 SHAP 占比（\code{C1\_Pale\_Crisp\_linear\_shapley} 单一口径）；(b) 修复量纲后的 5 条路径中介比例与 95\% Bootstrap CI（实心示间接效应 CI 严格不含 0）；(c) 锁定 $3\times 5$ 折四类模型在 6 个核心专家与消费者感官维度上的 CV $R^2$ 对比。}
+  \label{fig:q1_shap}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{锁定 $3\times 5$ 折 5 模型 CV $R^2$ 对比（上）与物理校准五路径 Bootstrap 中介分解（下）}
+  \label{tab:q1_cv_med}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}L{4.2cm} C{1.5cm} C{1.6cm} C{1.4cm} C{1.5cm} C{1.5cm} C{2.6cm}@{}}
+    \toprule
+    \multicolumn{7}{l}{\textbf{(A) 锁定 $3\times 5$ 折同口径 CV $R^2$（含低/无醇分层插值口径；注：外推边界见正文）}} \\
+    \midrule
+    感官维度（数据源） & Ridge & ElasticNet & PLS & LGBM & XGB & 优势模型族 \\
+    \midrule
+    \code{bitternes}（\code{4.csv}） & 0.593 & 0.593 & 0.584 & 0.629 & \hl{0.635} & 树族略优（+0.042） \\
+    \code{body}（\code{4.csv}）      & 0.540 & \hl{0.554} & 0.515 & 0.513 & 0.515 & 线性族占优 \\
+    \code{aftertaste}（\code{4.csv}）& 0.490 & 0.457 & 0.461 & 0.489 & \hl{0.494} & 线性/树族持平 \\
+    \code{sweetness}（\code{4.csv}） & 0.237 & 0.235 & 0.203 & \hl{0.412} & 0.390 & 树族大优（+0.175） \\
+    \code{aroma\_cardboard}（\code{7.csv}） & 0.260 & 0.192 & 0.163 & \hl{0.306} & 0.296 & 树族占优（+0.046） \\
+    \code{A\_esters\_all}（\code{4.csv}）   & 0.192 & 0.171 & 0.114 & \hl{0.227} & 0.225 & 树族占优（+0.035） \\
+    \code{overall}（\code{4.csv}）   & 0.111 & 0.133 & $-0.129$ & 0.121 & \hl{0.141} & 整体高噪弱信号 \\
+    \midrule
+    \multicolumn{7}{l}{\textbf{(B) 物理量纲一致五路径乘积系数中介分析（$B=2{,}000$ 次分层 Bootstrap）}} \\
+    \midrule
+    机理路径（中介物 $\to$ 感官） & 间接效应 $ab$ & \multicolumn{2}{c}{间接效应 95\% CI} & 中介比例 $\pi$ & 比例 95\% CI & 统计显著性 \\
+    \midrule
+    总酯（mg/L）$\to$ \code{aftertaste} & $-1.0217$ & \multicolumn{2}{c}{\hl{$[-1.8025,\,-0.5423]$}} & \hl{63.3\%} & $[34.9\%,108.5\%]$ & \hl{显著（不含 0）} \\
+    总酯（OAV）$\to$ \code{aftertaste}  & $-0.5734$ & \multicolumn{2}{c}{\hl{$[-1.1602,\,-0.0314]$}} & \hl{35.5\%} & $[2.1\%,68.3\%]$   & \hl{显著（不含 0）} \\
+    校准醇-甘油 $\to$ \code{body}       & $-0.6583$ & \multicolumn{2}{c}{\hl{$[-1.1907,\,-0.3424]$}} & \hl{59.7\%} & $[32.0\%,111.5\%]$ & \hl{显著（不含 0）} \\
+    残糖 GFS $\to$ \code{sweetness}     & $+0.1564$ & \multicolumn{2}{c}{$[-0.1185,\,+0.4051]$}      & 30.8\%      & $[-36.9\%,130.2\%]$ & 方向性证据 \\
+    总酸 OAV $\to$ \code{acidity}       & $-0.1671$ & \multicolumn{2}{c}{$[-0.4553,\,+0.0320]$}      & 56.8\%      & $[-13.6\%,150.8\%]$ & 方向性证据 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+从归因、交互与模型边界可得出四项关键结论：
+\begin{itemize}
+  \item \textbf{严分插值与外推边界}：在包含低/无醇的分层 5 折插值评估中，强正则浅层 GBDT 在 \code{sweetness}（$+0.175$）、\code{aroma\_cardboard}（$+0.046$）、\code{bitternes}（$+0.042$）上优于线性基线，说明此类维度存在非线性阈值饱和与交互效应（XGBoost 二阶 TreeSHAP 交互检出 \code{protein}$\times$\code{ethanol} 为 \code{body} 首位交互、\code{phenethyl\_acetate}$\times$\code{ethanol} 与 \code{ethyl\_isovalerate}$\times$\code{bitterness} 为 \code{aftertaste} 首位交互）。但若切换至“仅用 242 款全醇训练、外推预测 8 款低/无醇”的外推协议（见团队独立复核 \code{fix1\_interpolation\_vs\_extrapolation.csv}），分段常数性质使树模型在 \code{body}、\code{aftertaste}、\code{bitternes}、\code{A\_esters\_all} 上预测标准差压缩至真值的 0.18--0.72 倍，线性 RidgeCV 在 4/6 维度反超树模型（如 \code{body} MAE 0.393 vs 0.639/0.796），树模型仅在 \code{sweetness} 与 \code{overall} 保留外推优势。因此后续反事实优化采用“线性集成驱动凸规划 + 树族模型独立交叉裁判”的互补范式。
+  \item \textbf{双轨社区归因与外部一致性}：无论采用 C1 闭式 Shapley（\code{body} 55.75\%、\code{aftertaste} 48.72\%、\code{overall} 43.91\%、\code{A\_esters\_all} 48.49\%）还是全库 15 折折外 TreeSHAP（59.52\% / 42.94\% / 36.18\% / 32.07\%），\hl{C3 酯/硫社区均稳居全部核心维度失分首位}。此外，我方 15 折折外 TreeSHAP（\code{overall}）与附件 8 外部官方基准 GBM $\Delta\text{SHAP}$ 呈高度显著正相关（Spearman $\rho=0.3445,\ p=7.78\times 10^{-8}$），从独立模型层面验证了归因可靠性。
+  \item \textbf{物理量纲校准后的双主导中介路径}：修复原表未校准峰面积混加与癸酸乙酯漏项后，\hl{物理总酯（mg/L）与总酯 OAV 解释了 35.5\%--63.3\% 的余味失分}，\hl{校准高级醇-甘油路径解释了 59.7\% 的醇厚度失分}，三条路径间接效应 95\% CI 均严格不含 0（需诚实注明：由于暴露分组与乙醇几乎完全可分，比例 CI 上界可略超 100\%，故以间接效应区间为核心判据）。
+\end{itemize}
+
+\subsection{阶段四：四道防线锁乙醇稀疏反事实凸规划与顶刊工艺落地}
+针对三款对应不同真实基底的典型缺陷低/无醇啤酒——\code{Beer \#2}（\code{C1} 淡爽，\code{overall}$=-1.529$）、\code{Beer \#40}（\code{C2} 小麦，\code{overall}$=-1.736$）与 \code{Beer \#86}（\code{C3} 琥珀，\code{overall}$=-0.995$）——我们设计了\textbf{四道防线稀疏反事实凸规划模型}（算法~\ref{fig:algo3}），严格规避工业伪配方与逆向对抗过拟合：
+\begin{equation}
+  \max_{\mathbf{d}\in\mathbb{R}^{14}}\; \sum_{t\in\{\text{body},\text{aftertaste},\text{overall}\}} \alpha_t\,\hat{\mathbf{w}}_t^{\top}\!\big(\Phi(\mathbf{x}_0+\mathbf{P}_{\mathcal{J}}\mathbf{d})-\mathbf{x}_0\big) - \lambda\sum_{k=1}^{14}\left(\frac{d_k}{\sigma_{\text{ctl},k}}\right)^2
+  \label{eq:q1_opt}
+\end{equation}
+其中 $\alpha=(0.40,0.40,0.20)$，权重 $\hat{\mathbf{w}}_t$ 取自 $3\times 5$ 折折外集成 Ridge+PLS，$\Phi(\cdot)$ 为同步更新 4 项物理汇总列（\code{esters\_sum}、\code{aroma\_hops\_sum}、\code{sulfur\_sum}、\code{kcalperc}）的闭环算子，$\lambda=0.004$，并施加四道硬防线：
+\begin{enumerate}
+  \item \textbf{防线 1（乙醇硬锁与零缺陷添加）}：强制 $\Delta x_{\text{EtOH}}\equiv 0$；14 项可控杠杆白名单 $\mathcal{J}$ 彻底剔除 DMS、双乙酰、4VG、反式-2-壬烯醛与乙醛等一切异味缺陷物（全部锁定只压不升且低于感官阈值），严禁出现“往酒里添加煮玉米味 DMS”的违背常识伪解。
+  \item \textbf{防线 2（工艺可行盒约束与防过量封顶）}：各杠杆限定于对应匹配基底全醇 $[P_{10},P_{90}]$；解除有益果香酯/单萜醇的错误 $\text{OAV}\le 1$ 封顶，但对乙酸乙酯设 $\le 23.0\text{ mg/L}$ 防洗甲水溶剂味硬封顶，香叶醇 $\le 0.50\text{ mg/L}$ 防过量皂香，残糖 GFS 只减不增。
+  \item \textbf{防线 3（马氏流形单调收缩与全库椭球约束）}：约束优化后配方向量至同基底全醇均值的收缩马氏距离平方单调递减 $D_M^2(\mathbf{x}',\boldsymbol{\mu}_{\text{ctl}})\le D_M^2(\mathbf{x}_0,\boldsymbol{\mu}_{\text{ctl}})$，且落在全库 250 款真实啤酒 95\% 置信椭球内，杜绝逆向 OOD 外推。
+  \item \textbf{防线 4（稀疏 Top-$K\le 8$ 与 5 初值全局验证）}：两阶段 SLSQP 筛选标准化变动最大的 8 项核心杠杆，在稀疏子空间内以 5 组随机初值重解验证全局最优唯一性（三款酒目标极差依次为 $3.0\times 10^{-14},\, 9.6\times 10^{-11},\, 2.0\times 10^{-10}$），再交由未参与优化的独立 LightGBM 与 XGBoost 折外模型交叉裁判。
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\textwidth]{algo3_q1_recipe_optimize.pdf}
+  \caption{算法 3：四道防线锁乙醇的稀疏反事实凸规划配方优选流程}
+  \label{fig:algo3}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig5_q1_counterfactual_recipe.pdf}
+  \caption{四道防线锁乙醇稀疏反事实配方与跨四族模型方向共识。(a) Ridge / PLS / LGBM / XGB 四族折外模型在 6 项核心感官上的三款酒平均预测增益 $\Delta\hat{y}$（前 5 维四族 100\% 方向正增益共识，同步披露线性与树族幅度离散度）；(b) 典型缺陷酒 \code{\#2 (C1)}、\code{\#40 (C2)}、\code{\#86 (C3)} 预测 \code{overall} 提升与落差缩小比例；(c) 24 项零 DMS 合规杠杆按工序与证据等级构成。}
+  \label{fig:q1_recipe}
+\end{figure}
+
+优化求解结果（图~\ref{fig:q1_recipe}、表~\ref{tab:q1_recipe}）显示：三款酒共 24 项安全与流形护栏 \hl{24/24 全部通过}，全醇马氏距离$^2$ 全部单调收缩（\code{\#2}: $159.5\!\to\!147.4$，\code{\#40}: $265.7\!\to\!265.3$，\code{\#86}: $273.7\!\to\!245.1$），到 0.00\% 标杆 \code{Beer \#223} 的 231 维标准化欧氏距离亦全部平稳拉近（$34.62\!\to\!34.11$ / $39.71\!\to\!38.54$ / $36.35\!\to\!35.28$）。跨四族模型验算在 \code{bitternes}（$+0.215$--$+0.257$）、\code{aftertaste}（$+0.169$--$+0.220$）、\code{body}（$+0.028$--$+0.263$）、\code{overall}（$+0.071$--$+0.167$）与 \code{A\_esters\_all}（$+0.049$--$+0.080$）五项核心维度上均实现 \hl{100\% 方向正增益共识}；同时必须诚实披露：\code{body} 上线性族均值（$+0.259$）显著高于树族（$+0.033$），反映了树模型在低醇外推端的阶梯压缩效应，故该共识支持“调控方向高度稳健”，而幅度仍需中试品评校准；\code{sweetness} 上 Ridge 略降（$-0.030$）而树族微升，属正常甜苦平衡分歧。
+
+\begin{table}[htbp]
+  \centering
+  \caption{三款典型低/无醇酒核心定量靶点与基于真实 DOI 文献的五大工序酿造落地方案}
+  \label{tab:q1_recipe}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}C{1.1cm} L{2.8cm} L{4.1cm} L{4.8cm} C{2.1cm}@{}}
+    \toprule
+    工序 & 关键化学靶点 & 典型样酒定量调整（现状 $\to$ 目标） & 可落地酿造工艺调控举措 & 证据 / 文献 \\
+    \midrule
+    糖化 & 不可发酵糊精 \code{unfermentables}；抑残糖 \code{GFS} & \code{\#40 (C2)}: $6.52\!\to\!36.16\text{ g/L}$ ($5.55\times$)；GFS 严格不增 & 采用 $75\text{--}78^\circ\text{C}$ 高温等温糖化失活 $\beta$-淀粉酶，富集低甜度大分子糊精重构酒体与口腔饱满度，同时抑制麦芽糖/葡萄糖单双糖过剩 & L2 文献实证~\cite{jib2024,foodhyd2024} \\
+    原料 & $\beta$-葡聚糖 / 阿拉伯木聚糖 & 基底护栏（辅以高胶体麦芽配比） & 适量配比燕麦麦芽或小麦麦芽，借非淀粉多糖协同提升黏度与泡沫持久性，补偿乙醇缺失引发的水感 & L2 文献实证~\cite{foodhyd2024} \\
+    发酵 & 己酸/辛酸/癸酸乙酯、乙酸乙酯、甘油、异戊醇 & \code{\#2}: 辛酸乙酯 $0.030\!\to\!0.096\text{ mg/L}$、甘油 $0.635\!\to\!1.161\text{ g/L}$；\code{\#86}: 癸酸乙酯 $0.018\!\to\!0.076\text{ mg/L}$、异戊醇 $1.87\!\to\!3.38\text{ mg/L}$；乙酸乙酯均 $\le 2.41\text{ mg/L}$ & （1）选用麦芽糖阴性非酿酒酵母（如 \emph{Pichia kluyveri} / \emph{Saccharomycodes ludwigii}）共发酵或生物强化高产果香酯与甘油；（2）对物理脱醇酒采用渗透汽化膜分离回收中长链酯并回填，同时严格锁死乙醇不变 & L2--L3 实证~\cite{schreurs2024,piornos2023,olmo2014,zhao2020,asbc2021} \\
+    后处理 & 香叶醇 \code{geraniol}、芳樟醇 \code{linalool}、苦度 \code{bitterness} & \code{\#2}: 香叶醇 $0.020\!\to\!0.500$、芳樟醇 $0.055\!\to\!0.634\text{ mg/L}$、苦度 $13.2\!\to\!42.1\text{ IBU}$；\code{\#86}: 香叶醇 $0.018\!\to\!0.391\text{ mg/L}$ & 低温冷端干投高单萜醇酒花或提取物重建柑橘花香掩蔽屏障，并热端校准 IBU 平衡残糖甜腻；严禁任何含硫前体或 DMS 回补 & L1/L3 实证~\cite{piornos2023,asbc2021} \\
+    包装 & 纸板氧化醛 \code{t2n}、$\mathrm{CO_2}$ & 全部 5 项缺陷硬锁不增且低于阈值 & 强化脱氧水稀释、低溶氧隔氧灌装与低温冷链，精准抑制 \code{\#40} 等高风险批次的反式-2-壬烯醛氧化纸板异味 & 工艺保质护栏~\cite{piornos2023} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}

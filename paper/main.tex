@@ -1,0 +1,84 @@
+\documentclass[11pt,a4paper]{article}
+
+% ==================== 字体与中文排版（XeLaTeX，与 PaperFig 像素级统一） ====================
+\usepackage[fontset=none]{ctex}
+\setCJKmainfont{simsun.ttc}[Path=C:/Windows/Fonts/,BoldFont=simhei.ttf,ItalicFont=simkai.ttf]
+\setCJKsansfont{simhei.ttf}[Path=C:/Windows/Fonts/]
+\setCJKmonofont{simsun.ttc}[Path=C:/Windows/Fonts/]
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+
+% ==================== 页面版式与页眉页脚 ====================
+\usepackage[top=2.3cm,bottom=2.2cm,left=2.3cm,right=2.3cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.22}
+\setlength{\parskip}{0.25em}
+\setlength{\parindent}{2em}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{SlateGray} 2026 MathorCup 大数据挑战赛 · 赛道 A 复赛}
+\fancyhead[R]{\footnotesize\color{SlateGray} 低/无醇风味诊断与多源融合共形预警}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ==================== 颜色（严格复用全局锁定 PALETTE） ====================
+\usepackage[dvipsnames,table]{xcolor}
+\definecolor{NavyPrimary}{HTML}{243B53}
+\definecolor{TealAccent}{HTML}{17616B}
+\definecolor{AmberAccent}{HTML}{B45309}
+\definecolor{AlertRed}{HTML}{B91C1C}
+\definecolor{SlateGray}{HTML}{4A5568}
+\definecolor{SoftTint}{HTML}{F4F7FA}
+
+% ==================== 标题与图表样式 ====================
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{NavyPrimary}}{\chinese{section}、}{0em}{}
+\titlespacing*{\section}{0pt}{10pt}{5pt}
+\titleformat{\subsection}{\normalsize\bfseries\color{NavyPrimary}}{\thesubsection\ }{0em}{}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{TealAccent}}{\thesubsubsection\ }{0em}{}
+\titlespacing*{\subsubsection}{0pt}{5pt}{2pt}
+
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf,color=NavyPrimary},labelsep=quad,skip=4pt}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=bottom}
+
+\usepackage{enumitem}
+\setlist[itemize]{nosep,leftmargin=1.8em,topsep=2pt,partopsep=0pt}
+\setlist[enumerate]{nosep,leftmargin=1.8em,topsep=2pt,partopsep=0pt}
+
+\usepackage[colorlinks=true,linkcolor=NavyPrimary,citecolor=TealAccent,urlcolor=TealAccent]{hyperref}
+
+% 紧凑表格辅助宏
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcommand{\code}[1]{{\footnotesize\rmfamily\color{NavyPrimary}#1}}
+\newcommand{\hl}[1]{\textbf{\color{NavyPrimary}#1}}
+\newcommand{\warn}[1]{\textbf{\color{AlertRed}#1}}
+
+\begin{document}
+
+% 第 1 页：无页眉页码的标题与摘要页
+\input{sec0_abstract}
+\clearpage
+\setcounter{page}{1}
+
+% 正文各章
+\input{sec1_intro_prep}
+\input{sec2_q1}
+\input{sec3_q2}
+\input{sec4_eval_refs}
+
+\end{document}
