@@ -77,3 +77,4 @@
 |[R2-57 robustblend](round2_evidence/R2-57_robustblend.zip)|KEEP|core40_r2_mean，0.2829/0.2644/0.2827/0.2443|全 50 维使用平滑 MAE 与 MSE 混合后，感官四端均升，部分缺陷排序略降。只将新损失用于 Core-40，保留其余十项的 MSE。|
 |[R2-58 condblend](round2_evidence/R2-58_condblend.zip)|REVERT|core40_r2_mean，0.2821/0.2642/0.2819/0.2443|分缺失档拟合凸组合对 A3 70% 有微小帮助，完整谱 R² 轻微回落，额外分档收益不足。|
 |[R2-59 aug72](round2_evidence/R2-59_aug72.zip)|REVERT|core40_r2_mean，0.2820/0.2643/0.2819/0.2449|仅向两个新专家增加 72% 遮挡训练。高缺失 MAE 略降，完整谱 R² 没有同步提高，需重复训练更多专家。|
+|[R2-60 final0](round2_evidence/R2-60_final0.zip)|KEEP|core40_r2_mean，0.2822/0.2641/0.2821/0.2440|在同一五折重跑双空间混合原型、两感官专家、Full-50、五稀疏概率、三元尺度和 RAPS 的整套组合。阶段参照。|
