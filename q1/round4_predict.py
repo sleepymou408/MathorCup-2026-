@@ -7,6 +7,7 @@ from q1.round4_model import predict,FAMILIES
 from q1.r4_experiment import D
 def predict_profiles(frame,ids,seed_repeat=0):
  x,y,cols=raw();ids=np.asarray(ids);old=baseline(frame,ids,seed_repeat)
+ if (D/'acceptance.json').exists() and json.loads((D/'acceptance.json').read_text())['decision']!='KEEP':return old
  z,_=predict(x[ids-1],y[ids-1],frame[cols].to_numpy(),cols)
  for j,(t,b) in enumerate(zip(TARGETS,[json.loads((D/'lock.json').read_text())['models'][t] for t in TARGETS])):
     if b!='r3':

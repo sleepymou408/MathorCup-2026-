@@ -11,8 +11,8 @@ def main():
     h=p.groupby(['beer','recipe'])[['union_logit','x4vg','stale']].mean().unstack()
     diff=h.xs('candidate',axis=1,level=1)-h.xs('r3',axis=1,level=1)
     n=int(b[b.recipe=='candidate'].groupby(['beer','target']).gain.min().gt(0).sum())
-    checks=pd.read_csv(d/'q1_counterfactual_recipes.csv');gu=checks[checks.record_type=='guard']
-    stable=bool((b.converged==5).all() and b.spread.max()<1e-5 and b.step_range_sd.max()<.02 and b.manifold_slack.min()>=-1e-6)
+    checks=pd.read_csv(d/'q1_counterfactual_recipes.csv');gu=checks[checks.record_type=='guardrails']
+    stable=bool(len(gu)==24 and gu.groupby('beer').size().eq(8).all() and gu.note.str.contains('✓通过',regex=False).all() and (b.converged==5).all() and b.spread.max()<1e-5 and b.step_range_sd.max()<.02 and b.manifold_slack.min()>=-1e-6)
     rows.append(dict(policy=name,consensus=n,all_numeric_starts=stable,mean_union_difference=diff.union_logit.mean(),nine_proxy_improvements=int((diff<0).sum().sum()),eligible=n>=16 and stable and (diff<0).all().all()))
  best=min([r for r in rows if r['eligible']],key=lambda v:v['mean_union_difference'])['policy'] if any(v['eligible'] for v in rows) else 'consensus'
  for r in rows:r['decision']='KEEP' if r['policy']==best else 'REVERT'

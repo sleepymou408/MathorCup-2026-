@@ -244,15 +244,15 @@ def plot_fig3():
 
     # All nine endpoints, including the floor-heavy cabbage descriptor.
     from pathlib import Path
-    comp=pd.read_csv(Path(OUT)/'round3/before_after.csv').sort_values('new_r2')
+    comp=pd.read_csv(Path(OUT)/'round4/comparison.csv').rename(columns={'r3_r2':'historical_r2','r4_r2':'new_r2'}).sort_values('new_r2')
     ax=axes[0]
     names={'bitternes':'苦度','body':'酒体','aftertaste':'余味','sweetness':'甜感',
         'aroma_cardboard':'纸板气味*','A_esters_all':'总酯香','taste_apple':'苹果味*',
         'overall':'总评','taste_cabbage':'卷心菜味*'}
     yy=np.arange(len(comp))
     ax.hlines(yy,comp.historical_r2,comp.new_r2,color=C_LIGHT,lw=2.5)
-    ax.scatter(comp.historical_r2,yy,s=36,facecolor="white",edgecolors=C_PRI,label="历史最优单模型",zorder=3)
-    ax.scatter(comp.new_r2,yy,s=22,c=C_TEAL,label="本轮锁定模型",zorder=4)
+    ax.scatter(comp.historical_r2,yy,s=36,facecolor="white",edgecolors=C_PRI,label="Round 3",zorder=3)
+    ax.scatter(comp.new_r2,yy,s=22,c=C_TEAL,label="Round 4",zorder=4)
     for row,ypos in zip(comp.itertuples(),yy):
         ax.text(row.new_r2+.015,ypos,f"{row.new_r2:.3f}",va="center",fontsize=8.0)
     ax.set_yticks(yy,[names[t] for t in comp.target]);ax.set_xlim(0,.82)

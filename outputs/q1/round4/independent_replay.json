@@ -1,0 +1,9 @@
+{
+  "point_bitwise_equal": true,
+  "max_point_difference": 0.0,
+  "max_interval_difference": 0.0,
+  "interval_bitwise_equal": true,
+  "n_beers": 250,
+  "endpoints": 9,
+  "folds": 5
+}

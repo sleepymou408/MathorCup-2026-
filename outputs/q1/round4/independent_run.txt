@@ -1,0 +1,5 @@
+independent Q1 Rep-2 0
+independent Q1 Rep-2 1
+independent Q1 Rep-2 2
+independent Q1 Rep-2 3
+independent Q1 Rep-2 4
