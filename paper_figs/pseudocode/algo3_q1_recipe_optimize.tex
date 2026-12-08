@@ -8,25 +8,17 @@
 \begin{document}
 \begin{minipage}{15.6cm}
 \begin{algorithm}[H]
-\caption{四重护栏下的稀疏杠杆反事实配方优选}
-\KwIn{样酒 $\mathbf x_0\in\mathbb{R}^{231}$；线性代理权重 $\mathbf B=\partial\hat y/\partial z_j$；同风格 P5--P95 界 $[\ell_j,h_j]$；
-      缺陷上限（DMS、双乙酰、4VG，$t2n$ 取不增）；气味阈值 $\tau_j$（11 项酯与醇）；
-      杠杆白名单 $\mathcal J$（18 项）；稀疏上限 $K=8$；罚参数网格 $\Lambda$}
-\KwOut{杠杆集 $\mathcal S$、调整量 $\mathbf u$、护栏报告与落差缩小比例}
-锁定乙醇索引 $j_{\rm EtOH}$：$\ell_{j}=h_{j}=x_{0,j}$，即不可增亦不可减\;
-\For{$\lambda\in\Lambda$（升序）}{
-  $\mathbf u\gets\mathbf 0$，$\mathcal S\gets\varnothing$，$\mathbf x\gets\mathbf x_0$\;
-  \For{$k=1$ \KwTo $K$}{
-    对每个 $j\in\mathcal J\setminus\mathcal S$ 取可行的物理上界
-    $h_j'=\min\{h_j,\mathrm{cap}_j,\tau_j\}$（$\hat B_j<0$ 时用下界 $\ell_j$），步长 $\Delta u_j=(h_j'-x_j)/\sigma_j$\;
-    增益 $g_j=\lambda\hat B_j\,\Delta u_j-\tfrac12\Delta u_j^{2}$；若 $\max_j g_j\le 0$ 则跳出本层\;
-    $j^{\star}=\arg\max_j g_j$，更新 $\mathbf u_{j^{\star}}$、$\mathbf x_{j^{\star}}$ 并入 $\mathcal S$\;
-  }
-  若 $|\mathcal S|\ge 6$，记录本轮为候选，并以满足该条件的最小 $\lambda$ 定稿\;
-}
-复核 30 项护栏（缺陷 4、气味 11、乙醇锁定、同风格区间），任一项越界即回退对应杠杆\;
-以观测落差归一计算感官收益 $100\,\Delta\hat y/(-\Delta y)$\;
-\KwRet{$\mathcal S$、$\mathbf u$、护栏报告与三款样酒的落差缩小比例}
+\caption{四道防线锁乙醇的稀疏反事实凸规划配方优选}
+\KwIn{样酒 $\mathbf x_0\in\mathbb{R}^{231}$ 及其匹配基底全醇对照；折外集成权重（Ridge+PLS）与独立树裁判（LGBM+XGB）；
+      14 项合规工艺杠杆集 $\mathcal J$（严禁含乙醇及 DMS/双乙酰/4VG/$t2n$/乙醛）；稀疏上限 $K=8$；惩罚 $\lambda=0.004$}
+\KwOut{稀疏杠杆集 $\mathcal S$、物理浓度靶点 $\mathbf x^\star$、四族模型方向共识与 24 项护栏报告}
+硬锁乙醇 $\Delta x_{\rm EtOH}=0$ 且锁定全部 5 项缺陷物只压不升；置盒约束 $\mathbf d\in[\ell,h]$（同基底 $[P_{10},P_{90}]$，乙酸乙酯 $\le 23\text{ mg/L}$，GFS 只减不增）\;
+构造物理汇总联动算子 $\Phi(\mathbf x_0+\mathbf d)$（同步更新 esters\_sum、aroma\_hops\_sum、sulfur\_sum、kcalperc）\;
+\textbf{阶段一（全 14 维凸松弛）}：求解 SLSQP 最大化加权综合效用 $U(\mathbf d)-\lambda\sum_{j\in\mathcal J}(d_j/\sigma_j)^2$，
+受限于同基底马氏距离单调收缩 $D_M^2(\mathbf x',\boldsymbol\mu_{\rm ctl})\le D_M^2(\mathbf x_0,\boldsymbol\mu_{\rm ctl})$ 与全库 95\% 置信椭球\;
+\textbf{阶段二（稀疏 Top-$K$ 精化）}：按标准化变动 $|d_j|/\sigma_j$ 取前 $K\le 8$ 项活跃杠杆 $\mathcal S$，在 $\mathcal S$ 上用 5 组随机初值重解 SLSQP 验证全局收敛（极差 $<10^{-9}$）\;
+复核全部护栏（乙醇锁死、5 缺陷不增且低于阈值、乙酸乙酯防溶剂味、马氏流形收缩，共 24/24 项），并由 Ridge/PLS/LGBM/XGB 四族折外模型独立验算感官增益方向与幅度离散度\;
+\KwRet{稀疏杠杆靶点 $\mathcal S$、231 维新配方向量 $\mathbf x^\star$（供 Q2 跨模型校验）与护栏/共识报告}
 \end{algorithm}
 \end{minipage}
 \end{document}

@@ -56,7 +56,7 @@ c1 = f.box("c1", "Copula 补全\n解析方差 σ²\n（折内）", x=CX[1], y=R1
 c2 = f.box("c2", "缺失率分桶\n+ 逐维 SVR\n**6** 组树模型", x=CX[1], y=R2, w=2.20, h=BH, fs=NFS)
 c3 = f.box("c3", "**6** 语义块\nOOF 岭校正\n父–子门控", x=CX[1], y=R3, w=2.20, h=BH, fs=NFS)
 
-e1 = f.box("e1", "风格专家\nSoftmax 后验\n（**6** 类）", x=CX[2], y=R1, w=2.20, h=BH, fs=NFS)
+e1 = f.box("e1", "风格专家\n**7→22** 层次\n校准后验", x=CX[2], y=R1, w=2.20, h=BH, fs=NFS)
 e2 = f.box("e2", "感官专家\nCore-40\n多输出回归", x=CX[2], y=R2, w=2.20, h=BH, fs=NFS)
 e3 = f.box("e3", "缺陷专家\nNoisy-OR\n并集概率", x=CX[2], y=R3, w=2.20, h=BH, fs=NFS)
 

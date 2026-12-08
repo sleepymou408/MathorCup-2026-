@@ -1,0 +1,262 @@
+{
+  "body": [
+    {
+      "feat1": "protein.g.L.",
+      "feat2": "ethanol..v.v.",
+      "mean_abs_interaction": 0.006788308322429657
+    },
+    {
+      "feat1": "ethanol..v.v.",
+      "feat2": "car.3.en.2.one",
+      "mean_abs_interaction": 0.005114448606967926
+    },
+    {
+      "feat1": "ethanol..v.v.",
+      "feat2": "kcalperc",
+      "mean_abs_interaction": 0.004610249876976013
+    },
+    {
+      "feat1": "MeSH",
+      "feat2": "kcalperc",
+      "mean_abs_interaction": 0.004181280702352524
+    },
+    {
+      "feat1": "isobutanol",
+      "feat2": "ethanol..v.v.",
+      "mean_abs_interaction": 0.003638576030731201
+    },
+    {
+      "feat1": "isobutanol",
+      "feat2": "kcalperc",
+      "mean_abs_interaction": 0.0035601396560668947
+    },
+    {
+      "feat1": "pH",
+      "feat2": "kcalperc",
+      "mean_abs_interaction": 0.0033173060715198516
+    },
+    {
+      "feat1": "ethanol..v.v.",
+      "feat2": "esters_sum",
+      "mean_abs_interaction": 0.0031424996256828306
+    },
+    {
+      "feat1": "ethanol..v.v.",
+      "feat2": "manool.oxide",
+      "mean_abs_interaction": 0.002888624742627144
+    },
+    {
+      "feat1": "color.EBC.",
+      "feat2": "ethanol..v.v.",
+      "mean_abs_interaction": 0.0027551121711730958
+    }
+  ],
+  "aftertaste": [
+    {
+      "feat1": "phenethyl_acetate",
+      "feat2": "ethanol..v.v.",
+      "mean_abs_interaction": 0.006650597304105759
+    },
+    {
+      "feat1": "ethyl_isovalerate",
+      "feat2": "bitterness",
+      "mean_abs_interaction": 0.005570735365152359
+    },
+    {
+      "feat1": "ethyl_decanoate",
+      "feat2": "ethyl_isovalerate",
+      "mean_abs_interaction": 0.005382217049598694
+    },
+    {
+      "feat1": "ethyl_isovalerate",
+      "feat2": "ethanol..v.v.",
+      "mean_abs_interaction": 0.005074147075414657
+    },
+    {
+      "feat1": "ethyl_octanoate",
+      "feat2": "X5.methylfurfural",
+      "mean_abs_interaction": 0.004946476340293884
+    },
+    {
+      "feat1": "ethyl_octanoate",
+      "feat2": "pH",
+      "mean_abs_interaction": 0.003963622450828552
+    },
+    {
+      "feat1": "ethyl_octanoate",
+      "feat2": "X2.ethyl.3.methylpyrazine",
+      "mean_abs_interaction": 0.0038570634424686433
+    },
+    {
+      "feat1": "ethyl_decanoate",
+      "feat2": "ethanol..v.v.",
+      "mean_abs_interaction": 0.0036718435287475585
+    },
+    {
+      "feat1": "ethanol..v.v.",
+      "feat2": "X.E..2.nonenal",
+      "mean_abs_interaction": 0.0035626983642578127
+    },
+    {
+      "feat1": "ethanol..v.v.",
+      "feat2": "germacrene.D",
+      "mean_abs_interaction": 0.0034674901366233825
+    }
+  ],
+  "overall": [
+    {
+      "feat1": "cis.linalool.oxide",
+      "feat2": "methyl.para.anisate",
+      "mean_abs_interaction": 0.003654584527015686
+    },
+    {
+      "feat1": "DMS",
+      "feat2": "delta.terpinyl.acetate",
+      "mean_abs_interaction": 0.0031281781792640686
+    },
+    {
+      "feat1": "ethyl_acetate",
+      "feat2": "X.E..alpha.ionone",
+      "mean_abs_interaction": 0.0025628936886787413
+    },
+    {
+      "feat1": "pH",
+      "feat2": "trans.dihydro.beta.terpineol",
+      "mean_abs_interaction": 0.0024585966765880585
+    },
+    {
+      "feat1": "pH",
+      "feat2": "X.E..2.nonenal",
+      "mean_abs_interaction": 0.002443768426775932
+    },
+    {
+      "feat1": "cis.linalool.oxide",
+      "feat2": "foeniculin",
+      "mean_abs_interaction": 0.002282855749130249
+    },
+    {
+      "feat1": "methyl.para.anisate",
+      "feat2": "X.Z..dihydro.apofarnesal",
+      "mean_abs_interaction": 0.002279872626066208
+    },
+    {
+      "feat1": "DMS",
+      "feat2": "octyl_acetate",
+      "mean_abs_interaction": 0.002278901219367981
+    },
+    {
+      "feat1": "unfermentables",
+      "feat2": "prenyl.isobutyrate",
+      "mean_abs_interaction": 0.0022095994353294375
+    },
+    {
+      "feat1": "ethyl_acetate",
+      "feat2": "nonan.2.ol",
+      "mean_abs_interaction": 0.0021948870345950126
+    }
+  ],
+  "aroma_cardboard": [
+    {
+      "feat1": "lactic_acid.mg.L.",
+      "feat2": "vinyl.caprylate",
+      "mean_abs_interaction": 0.006382177472114563
+    },
+    {
+      "feat1": "lactic_acid.mg.L.",
+      "feat2": "E.ocimenone",
+      "mean_abs_interaction": 0.0034622152894735335
+    },
+    {
+      "feat1": "hexyl.acetate",
+      "feat2": "germacrene.D",
+      "mean_abs_interaction": 0.0028740852773189544
+    },
+    {
+      "feat1": "SO2.mg.L.",
+      "feat2": "styrene",
+      "mean_abs_interaction": 0.0027812321186065675
+    },
+    {
+      "feat1": "ethyl.hex..3E..enoate",
+      "feat2": "X.E..2.nonenal",
+      "mean_abs_interaction": 0.0024252361506223678
+    },
+    {
+      "feat1": "eugenol",
+      "feat2": "X2.methylbutyl.octanoate",
+      "mean_abs_interaction": 0.0023545098304748537
+    },
+    {
+      "feat1": "ethyl.isobutyrate",
+      "feat2": "ethyl.hydrocinnamate",
+      "mean_abs_interaction": 0.002325481057167053
+    },
+    {
+      "feat1": "ethyl.hex..3E..enoate",
+      "feat2": "germacrene.D",
+      "mean_abs_interaction": 0.0023084135949611663
+    },
+    {
+      "feat1": "eugenol",
+      "feat2": "X.E..ortho.methoxy.cinnamaldehyde",
+      "mean_abs_interaction": 0.0022593140602111816
+    },
+    {
+      "feat1": "ethyl.hex..3E..enoate",
+      "feat2": "methyl.geranate",
+      "mean_abs_interaction": 0.0018581199049949647
+    }
+  ],
+  "taste_apple": [
+    {
+      "feat1": "lactic_acid.mg.L.",
+      "feat2": "alloaromadendrene.epoxide",
+      "mean_abs_interaction": 0.007996010899543762
+    },
+    {
+      "feat1": "pH",
+      "feat2": "ethyl.furoate",
+      "mean_abs_interaction": 0.0035635679960250854
+    },
+    {
+      "feat1": "X.E..beta.ocimene",
+      "feat2": "acids_sum",
+      "mean_abs_interaction": 0.0030298079699277876
+    },
+    {
+      "feat1": "ethyl_decanoate",
+      "feat2": "pH",
+      "mean_abs_interaction": 0.0029247328415513037
+    },
+    {
+      "feat1": "X2.methyltetrahydrofuran.3.one",
+      "feat2": "X2.6.dimethyl.pyrazine",
+      "mean_abs_interaction": 0.002513130307197571
+    },
+    {
+      "feat1": "pH",
+      "feat2": "ethyl..E..linalool",
+      "mean_abs_interaction": 0.0024674797654151916
+    },
+    {
+      "feat1": "ethyl_acetate",
+      "feat2": "pH",
+      "mean_abs_interaction": 0.0024144999235868455
+    },
+    {
+      "feat1": "acetaldehyde",
+      "feat2": "pH",
+      "mean_abs_interaction": 0.002298875033855438
+    },
+    {
+      "feat1": "pH",
+      "feat2": "X5.methylfurfural",
+      "mean_abs_interaction": 0.0021156383231282234
+    },
+    {
+      "feat1": "pH",
+      "feat2": "X3.furanmethanol",
+      "mean_abs_interaction": 0.002003928780555725
+    }
+  ]
+}
