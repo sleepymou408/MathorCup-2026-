@@ -134,13 +134,13 @@ def update_physical_summaries(x_vec, idx_map, eps_map):
 def main(policy=None, out_dir=None):
     global OUT
     if policy is None:
-        with open(os.path.join(ROOT,'outputs','q1','round3','lock.json'),encoding='utf8') as h:
+        with open(os.path.join(ROOT,'outputs','q1','round4','lock.json'),encoding='utf8') as h:
             policy=json.load(h)['recipe']
     OUT=str(out_dir or os.path.join(ROOT,'outputs','q1'))
     os.makedirs(OUT,exist_ok=True)
     from q1.round3_cv import Transform
     # The comparison uses the frozen historical recipe as a *query*, never as training data.
-    baseline_vectors=pd.read_csv(os.path.join(ROOT,'outputs','q1','round3','legacy','q1_counterfactual_vectors_231.csv'))
+    baseline_vectors=pd.read_csv(os.path.join(ROOT,'outputs','q1','round4','control','q1_counterfactual_vectors_231.csv'))
     diagnostics=[]
 
     raw = dl.load_raw()
@@ -240,6 +240,17 @@ def main(policy=None, out_dir=None):
             fitted[t]["LGBM"].append(ml)
             fitted[t]["XGB"].append(mx)
 
+    # The low/no alcohol sources never enter any proxy fit, preprocessing or threshold.
+    from sklearn.linear_model import LogisticRegression,Ridge
+    proxy=[];proxy_rows=[]
+    marks=['X4vg','stale_hops','t2n','dms','diacetyl']
+    for tr,tf in transforms:
+        xt=tf.apply(t1[fields].to_numpy()[tr])[1]; yy=t4.iloc[tr][marks].to_numpy()
+        binary=(yy>1).any(1).astype(int)
+        lr=LogisticRegression(C=.035,max_iter=600).fit(xt,binary)
+        severity=Ridge(alpha=230.).fit(xt,yy[:,:2])
+        proxy.append(np.vstack([lr.coef_,severity.coef_])/tf.sd)
+    proxy_coef=np.mean(proxy,axis=0)
     # 预提取折外集成 Ridge + PLS 的精确等价原尺度权重向量（使凸规划极速精确收敛）
     eff_w_by_t = {}
     for t in TRAIN_TARGETS:
@@ -340,7 +351,7 @@ def main(policy=None, out_dir=None):
             diff = (x0_S + d_s) - mu_all_S
             return float(diff @ cov_all_inv @ diff)
 
-        if policy=='consensus':
+        if policy=='consensus' or policy.startswith('risk'):
             base_eval=eval_u_fast
             def eval_u_fast(d_s):
                 xn=x0.copy();xn[lev_idx]=x0_S+d_s
@@ -351,6 +362,15 @@ def main(policy=None, out_dir=None):
                         co=np.mean([e.coef_.ravel()/sd for _,sd,e in fitted[target][fam]],axis=0)
                         penalty+=max(0.,.045-float(co@delta))**2
                 return base_eval(d_s)-2.5*penalty
+        if policy.startswith('risk'):
+            strength={'risk_micro':.035,'risk_mild':.075,'risk_low':.16,'risk_medium':.48,'risk_high':1.1}[policy]
+            sensory_obj=eval_u_fast
+            co_by=np.array([np.mean([e.coef_.ravel()/sd for _,sd,e in fitted[target][fam]],axis=0)
+                    for target in EVAL_TARGETS for fam in ('Ridge','PLS')])
+            def eval_u_fast(d_s):
+                v=x0.copy();v[lev_idx]=x0_S+d_s;delta=update_physical_summaries(v,idx_map,eps_map)-x0
+                dr=proxy_coef@delta
+                return sensory_obj(d_s)-strength*(.32*dr[0]+.38*dr[1]+.30*dr[2]+2.*np.maximum(dr,0)@np.maximum(dr,0))-1.1*np.square(np.maximum(0.,.018-co_by@delta)).sum()
         lam_pen = 0.004
         cons = [
             {"type": "ineq", "fun": lambda d: dm_ctl_0 - dm_ctl(d)},         # 全醇流形单调收缩
@@ -414,6 +434,10 @@ def main(policy=None, out_dir=None):
                     diagnostics.append(dict(beer=beer,target=t,model=mt,policy=policy,recipe=group,
                         gain=gain.mean(),sd=gain.std(),converged=len(init_vals),spread=np.ptp(init_vals),step_range_sd=np.ptp(init_vecs,axis=0).max(),
                         movement=np.linalg.norm(d_opt/sd_ctl_S),manifold_slack=dm_ctl_0-dm_ctl_after))
+        for tag,v in [('r3',ref),('candidate',x_opt)]:
+            for jj,co in enumerate(proxy):
+                dd=co@(v-x0)
+                proxy_rows.append(dict(beer=beer,recipe=tag,fold=jj,union_logit=dd[0],x4vg=dd[1],stale=dd[2]))
         # 1) compound_targets 记录
         for k_i in active_k:
             f = LEVERS[k_i]
@@ -522,6 +546,7 @@ def main(policy=None, out_dir=None):
     out_df = pd.DataFrame(rows + sensory_rows + guard_rows + bench_rows + plan_rows)
     out_df.to_csv(os.path.join(OUT, "q1_counterfactual_recipes.csv"), index=False, encoding="utf-8-sig")
     pd.DataFrame(vec_rows).to_csv(os.path.join(OUT, "q1_counterfactual_vectors_231.csv"), index=False, encoding="utf-8-sig")
+    pd.DataFrame(proxy_rows).to_csv(os.path.join(OUT,"recipe_proxy.csv"),index=False)
     cons_df = pd.DataFrame(consensus_rows)
     cons_df.to_csv(os.path.join(OUT, "q1_counterfactual_consensus.csv"), index=False, encoding="utf-8-sig")
 
@@ -534,7 +559,7 @@ def main(policy=None, out_dir=None):
 if __name__ == "__main__":
     import argparse
     ap=argparse.ArgumentParser()
-    ap.add_argument('--policy',choices=['control','balanced','fault_aware','consensus'])
+    ap.add_argument('--policy',choices=['control','balanced','fault_aware','consensus','risk_micro','risk_mild','risk_low','risk_medium','risk_high'])
     ap.add_argument('--out-dir')
     args=ap.parse_args()
     main(args.policy,args.out_dir)

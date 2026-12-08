@@ -1,0 +1,93 @@
+Traceback (most recent call last):
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\scope.py", line 231, in resolve
+    return self.scope[key]
+           ~~~~~~~~~~^^^^^
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\collections\__init__.py", line 1028, in __getitem__
+    return self.__missing__(key)            # support subclasses that define __missing__
+           ~~~~~~~~~~~~~~~~^^^^^
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\collections\__init__.py", line 1020, in __missing__
+    raise KeyError(key)
+KeyError: 'f'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\scope.py", line 246, in resolve
+    return self.temps[key]
+           ~~~~~~~~~~^^^^^
+KeyError: 'f'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\shell\.codex\worktrees\q1-opt-round4\Mathorcup26_2\q1\r4_experiment.py", line 54, in <module>
+    ap=argparse.ArgumentParser();ap.add_argument('phase',choices=['dev','formal']);a=ap.parse_args();d=go(a.phase)
+                                                                                                       ~~^^^^^^^^^
+  File "C:\Users\shell\.codex\worktrees\q1-opt-round4\Mathorcup26_2\q1\r4_experiment.py", line 23, in go
+    old=np.column_stack([ref(j) for j in TARGETS])
+                         ~~~^^^
+  File "C:\Users\shell\.codex\worktrees\q1-opt-round4\Mathorcup26_2\q1\r4_experiment.py", line 22, in ref
+    m=base[j];return archive.query('fold==@f and target==@j and model==@m').set_index('beer').loc[te+1,'pred']
+                     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\frame.py", line 5227, in query
+    res = self.eval(
+        expr,
+    ...<6 lines>...
+        resolvers=query_resolvers,
+    )
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\frame.py", line 5437, in eval
+    return _eval(expr, inplace=inplace, **kwargs)
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\eval.py", line 416, in eval
+    parsed_expr = Expr(expr, engine=engine, parser=parser, env=env)
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\expr.py", line 848, in __init__
+    self.terms = self.parse()
+                 ~~~~~~~~~~^^
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\expr.py", line 867, in parse
+    return self._visitor.visit(self.expr)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\expr.py", line 420, in visit
+    return visitor(node, **kwargs)
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\expr.py", line 426, in visit_Module
+    return self.visit(expr, **kwargs)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\expr.py", line 420, in visit
+    return visitor(node, **kwargs)
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\expr.py", line 429, in visit_Expr
+    return self.visit(node.value, **kwargs)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\expr.py", line 420, in visit
+    return visitor(node, **kwargs)
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\expr.py", line 785, in visit_BoolOp
+    return reduce(visitor, operands)
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\expr.py", line 778, in visitor
+    lhs = self._try_visit_binop(x)
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\expr.py", line 774, in _try_visit_binop
+    return self.visit(bop)
+           ~~~~~~~~~~^^^^^
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\expr.py", line 420, in visit
+    return visitor(node, **kwargs)
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\expr.py", line 758, in visit_Compare
+    return self.visit(binop)
+           ~~~~~~~~~~^^^^^^^
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\expr.py", line 420, in visit
+    return visitor(node, **kwargs)
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\expr.py", line 541, in visit_BinOp
+    op, op_class, left, right = self._maybe_transform_eq_ne(node)
+                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\expr.py", line 462, in _maybe_transform_eq_ne
+    right = self.visit(node.right, side="right")
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\expr.py", line 420, in visit
+    return visitor(node, **kwargs)
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\expr.py", line 551, in visit_Name
+    return self.term_type(node.id, self.env, **kwargs)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\ops.py", line 95, in __init__
+    self._value = self._resolve_name()
+                  ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\ops.py", line 121, in _resolve_name
+    res = self.env.resolve(local_name, is_local=is_local)
+  File "C:\Users\shell\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\computation\scope.py", line 248, in resolve
+    raise UndefinedVariableError(key, is_local) from err
+pandas.errors.UndefinedVariableError: local variable 'f' is not defined
