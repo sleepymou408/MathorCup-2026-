@@ -1,0 +1,44 @@
+=== [1/3] 复用 splits_3x5.json 训练 4 族异构折外集成评估器（Ridge / PLS / LGBM / XGB） ===
+=== [2/3] 针对典型缺陷酒 Beer #2 / #40 / #86 执行四道防线稀疏凸规划 ===
+
+Beer #2 (匹配基底: C1_Pale_Crisp) | 活跃杠杆 8 个 | 马氏² 159.5->133.3 | 多初值极差 4.1e-10
+    [发酵 ] ethyl_acetate     :   0.7336 ->   1.6206 mg/L  (×2.21) [L3]
+    [发酵 ] isopentyl_acetate :   0.1549 ->   0.4498 mg/L  (×2.90) [L2]
+    [发酵 ] ethyl_hexanoate   :   0.0074 ->   0.0177 mg/L  (×2.39) [L3]
+    [发酵 ] ethyl_octanoate   :   0.0300 ->   0.0544 mg/L  (×1.81) [L3]
+    [发酵 ] glycerol          :   0.6350 ->   1.0200 g/L   (×1.61) [L2/新检索文献]
+    [后处理] bitterness        :  13.2190 ->  24.8603 IBU   (×1.88) [L3]
+    [后处理] geraniol          :   0.0200 ->   0.5000 mg/L  (×24.99) [L1]
+    [后处理] linalool          :   0.0549 ->   0.1963 mg/L  (×3.58) [L1]
+
+Beer #40 (匹配基底: C2_Wheat_Spiced) | 活跃杠杆 8 个 | 马氏² 265.7->254.2 | 多初值极差 2.9e-12
+    [糖化 ] unfermentables    :   6.5200 ->  36.1580 g/L   (×5.55) [L2/新检索文献]
+    [发酵 ] ethyl_acetate     :   1.6134 ->   2.9535 mg/L  (×1.83) [L3]
+    [发酵 ] isopentyl_acetate :   0.2956 ->   0.3881 mg/L  (×1.31) [L2]
+    [发酵 ] ethyl_hexanoate   :   0.0149 ->   0.0349 mg/L  (×2.35) [L3]
+    [发酵 ] ethyl_octanoate   :   0.0174 ->   0.1116 mg/L  (×6.43) [L3]
+    [发酵 ] ethyl_decanoate   :   0.0194 ->   0.0966 mg/L  (×4.99) [L3]
+    [发酵 ] glycerol          :   0.2600 ->   0.3150 g/L   (×1.21) [L2/新检索文献]
+    [后处理] bitterness        :   1.4265 ->   1.7735 IBU   (×1.24) [L3]
+
+Beer #86 (匹配基底: C3_Amber_Dark) | 活跃杠杆 8 个 | 马氏² 273.7->229.2 | 多初值极差 4.7e-10
+    [发酵 ] ethyl_acetate     :   0.3110 ->   0.4968 mg/L  (×1.60) [L3]
+    [发酵 ] isopentyl_acetate :   0.1442 ->   0.2908 mg/L  (×2.02) [L2]
+    [发酵 ] ethyl_hexanoate   :   0.0067 ->   0.0185 mg/L  (×2.78) [L3]
+    [发酵 ] ethyl_octanoate   :   0.0218 ->   0.0351 mg/L  (×1.61) [L3]
+    [发酵 ] isoamyl_alcohol   :   1.8677 ->   2.4271 mg/L  (×1.30) [L2]
+    [发酵 ] glycerol          :   0.1600 ->   0.2300 g/L   (×1.44) [L2/新检索文献]
+    [后处理] geraniol          :   0.0175 ->   0.4287 mg/L  (×24.55) [L1]
+    [后处理] linalool          :   0.0685 ->   0.1890 mg/L  (×2.76) [L1]
+
+=== [3/3] 跨 4 族异构模型折外共识增益汇总（3 款缺陷酒均值） ===
+model          Ridge     PLS    LGBM     XGB
+target                                      
+A_esters_all  0.0866  0.1044  0.0264  0.0364
+aftertaste    0.1187  0.1265  0.0126  0.0081
+bitternes     0.1503  0.1477  0.1079  0.0940
+body          0.1946  0.2365  0.0025  0.0054
+overall       0.1038  0.1594  0.0536  0.0527
+sweetness     0.0196  0.0621  0.0674  0.0514
+
+written: q1_counterfactual_recipes.csv, q1_counterfactual_vectors_231.csv, q1_counterfactual_consensus.csv

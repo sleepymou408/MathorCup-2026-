@@ -1,0 +1,24 @@
+{
+  "selected": {
+    "taste_cabbage": "focused",
+    "overall": "tree_boost",
+    "taste_apple": "tree_kernel",
+    "A_esters_all": "tree_boost",
+    "aroma_cardboard": "panel",
+    "sweetness": "LGBM",
+    "aftertaste": "focused",
+    "body": "adaptive",
+    "bitternes": "panel"
+  },
+  "anchor": {
+    "taste_cabbage": "Ridge",
+    "overall": "XGB",
+    "taste_apple": "Ridge",
+    "A_esters_all": "LGBM",
+    "aroma_cardboard": "XGB",
+    "sweetness": "LGBM",
+    "aftertaste": "LGBM",
+    "body": "ElasticNet",
+    "bitternes": "XGB"
+  }
+}

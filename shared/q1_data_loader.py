@@ -7,18 +7,19 @@
 - 折内预处理：插补、标准化、eps_j、阈值、共形分位数一律在当前训练折内拟合
 """
 import os
+import json
 
 import numpy as np
 import pandas as pd
 
 from shared.contract_config import (
-    LOG10_37, IDENTITY_33, DERIVED_5, LOD_GLOBAL_FLOOR,
+    DATA_DIR, SHARED_DIR, LOG10_37, IDENTITY_33, DERIVED_5, LOD_GLOBAL_FLOOR,
     COARSE_MAP_Q2_22, LOW_NO_ALL_8, LOW_NO_STRICT_6,
     CORE_40, SENS_50, AF_30,
 )
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA = os.path.join(ROOT, "附件")
+DATA = DATA_DIR
 DROP_7 = ["palate_acetaldehyde", "palate_acetate", "palate_dentist"]
 
 
@@ -126,3 +127,32 @@ def cohort(t1, kind="C1"):
 def sensory(t4, which="core40"):
     cols = {"core40": CORE_40, "full50": SENS_50, "af30": AF_30}[which]
     return t4[cols].to_numpy(float), cols
+
+
+def q1_splits():
+    """Present the locked Q2 index arrays in Q1's original one-based convention."""
+    records = json.loads((SHARED_DIR / "splits_3x5.json").read_text(encoding="utf-8"))["splits"]
+    result = []
+    for record in records:
+        train = [i + 1 for i in record["train_idx"]]
+        test = [i + 1 for i in record["test_idx"]]
+        if test != record["test_beers"]:
+            raise ValueError("Locked beer IDs and row positions disagree")
+        result.append(dict(repeat=record["repeat"] + 1, fold=record["fold"] + 1, train=train, test=test))
+    return result
+
+
+def community_map():
+    """Use the contract graph's named members and its explicit isolated indices."""
+    graph = json.loads((SHARED_DIR / "louvain_communities_231.json").read_text(encoding="utf-8"))
+    isolated = set(graph["isolated_indices"])
+    mapping = dict(zip(graph["isolated_columns"], ["isolated"] * len(isolated), strict=True))
+    for group in graph["communities"]:
+        label = group["community_id"]
+        for i, name in zip(group["indices"], group["columns"], strict=True):
+            if i in isolated or name in mapping or "C" + str(graph["node_to_comm"][str(i)]) != label:
+                raise ValueError("Conflicting chemical community assignments")
+            mapping[name] = label
+    if len(mapping) != len(graph["node_to_comm"]):
+        raise ValueError("Incomplete chemical community assignments")
+    return mapping

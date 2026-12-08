@@ -1,0 +1,22 @@
+{
+  "interpreter": "C:\\Users\\shell\\Documents\\Study\\Mathorcup26_2\\.venv\\Scripts\\python.exe",
+  "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+  "versions": {
+    "numpy": "2.5.3",
+    "pandas": "3.1.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "xgboost": "3.4.1",
+    "matplotlib": "3.11.2"
+  },
+  "hashes": {
+    "shared\\contract_config.py": "9c009a35f10d6f276cf46f9b8056bfbecd5ff8c96b7378e02651b144ad391292",
+    "shared\\data_loader.py": "e193c44dc3cd9ce34f5846d5ab6e606078b104967c76c5096a6878d0d0cc84b6",
+    "shared\\splits_3x5.json": "91934c46c14ddd9f37d6a179c6b50f9214226911c60375cb74e6d5cc6fe7c554",
+    "附件\\1.csv": "419849227a02e0c792cd405e6865035b7f58af1a92efa362dbb68a7ca2882f69",
+    "附件\\4.csv": "43a7b38682ed81ce64d97ebc1874c09dffac023ade4877f34e3c83ef7d42dc1c",
+    "附件\\7.csv": "2083138df46640e20b46f7e76ec32cf9b380fd34e019269afd819edeb546ff5e",
+    "outputs\\q1\\round3\\lock.json": "e5877a5b17ec874ccc9f811e75c4993b03688a6badea6a017444469f7d5d4953"
+  }
+}

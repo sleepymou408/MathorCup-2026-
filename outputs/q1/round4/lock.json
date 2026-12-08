@@ -1,0 +1,19 @@
+{
+  "baseline": "597aaa1",
+  "development": "Rep-0 only",
+  "models": {
+    "A_esters_all": "r3",
+    "aftertaste": "r3",
+    "aroma_cardboard": "r3",
+    "bitternes": "smooth_0.65",
+    "body": "r3",
+    "overall": "r3",
+    "sweetness": "masking_0.35",
+    "taste_apple": "smooth_0.65",
+    "taste_cabbage": "smooth_0.35"
+  },
+  "recipe": "risk_mild",
+  "calibration": "preserve locked R3 band and extend to contain new point",
+  "model_screen": "delta R2 >=.003, delta MAE <-.0005, 3/5 lower MSE, cabbage above-floor bias change >=-.05",
+  "reject_entire_q1_if": "Any chemical guard, source exclusion, five-start stability, same-ID replay or calibration pooled coverage >=.90 fails; or paired mean R2 across 9 endpoints <=0 in either confirmation repeat. No endpoint reselection after lock."
+}
