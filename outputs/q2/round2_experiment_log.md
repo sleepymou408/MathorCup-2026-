@@ -72,3 +72,4 @@
 |[R2-52 rfullhalf](round2_evidence/R2-52_rfullhalf.zip)|REVERT|mean_set_size，4.8920/5.0840|全质量校准加半质量预测产生大集合，未达到压缩目标。|
 |[R2-53 rraw](round2_evidence/R2-53_rraw.zip)|REVERT|mean_set_size，4.0440/4.3053|仅使用未调温风格概率的 40/160 对照，保持覆盖但平均集合较大。|
 |[R2-54 rtemp0](round2_evidence/R2-54_rtemp0.zip)|REVERT|mean_set_size，3.9560/4.3800|同一 40 个 ID 独立调温，预测取零质量时相对保守。|
+|[R2-55 rtempered](round2_evidence/R2-55_rtempered.zip)|KEEP|mean_set_size，3.8120/4.2867|独立调温、40/160 及 .20 边界在全部缺失档有足够覆盖，保留为较保守的预先验证对照。|
