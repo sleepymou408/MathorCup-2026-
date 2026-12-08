@@ -1,0 +1,154 @@
+% =====================================================================
+%  图 3  问题二 三模态融合的批次级质量预警 · 建模与求解流程
+%  参考版式：图像资源最终调整依据/图5（编号阶段卡 → 三交付 → 评价 → 验证支线）
+%  行 1：① 折内补全 ② 联合专家 ③ 融合与证据约束 ④ 共形与判定
+%  行 2：砖红判定门（联合覆盖 / 绿区 FNR，≤ 3 轮重校准）
+%  行 3：三项交付（风格集 / 三色分诊 / 区间与补测）
+%  行 4：⑤ 评价（6 模型 × 4 档 MCAR）
+%  行 5：虚线验证支线   行 6：产出条
+%  成品：16.00 cm × 11.12 cm
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmpalette_muted.tex}
+\xeCJKDeclareCharClass{CJK}{"2460 -> "24FF}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+
+  \useasboundingbox (0,0.07) rectangle (15.86,11.05);
+
+  \tikzset{
+    card/.style={mmBody, text width=3.10cm, font=\scriptsize},
+    dlv/.style={mmBody, text width=4.45cm, font=\scriptsize},
+    valbox/.style={mmBody, text width=6.70cm, font=\scriptsize},
+  }
+
+  % ================= 共享数据口径 =================
+  \mmBar{0.62}{9.80}{15.56}{10.75}{sNeu}{fNeu}
+  \node[font=\scriptsize, text=mmInk, text width=14.30cm] at (8.09,10.36)
+    {共享数据口径｜$250\times231$ 化学 $+$ $231\times231$ Spearman 图 $+$ 附件 3 评分卡（52 评分位，6$\rightarrow$24 父子门控）；三模态一律以 beer 对齐\\
+     缺失掩码与全部预处理只在训练折内拟合；数据侧 LOD 左删失 6807 处、真实缺失 73 格；评估档 0 / 30 / 50 / 70\% MCAR};
+
+  % ================= 四个阶段卡 =================
+  \mmCard{0.620}{7.15}{4.055}{9.55}{0.36}{sQtwo}{fQtwo}{bQtwo}
+  \mmCard{4.455}{7.15}{7.890}{9.55}{0.36}{sQtwo}{fQtwo}{bQtwo}
+  \mmCard{8.290}{7.15}{11.725}{9.55}{0.36}{sQtwo}{fQtwo}{bQtwo}
+  \mmCard{12.125}{7.15}{15.560}{9.55}{0.36}{sQtwo}{fQtwo}{bQtwo}
+
+  \node[mmHeadTxt, text=sQtwo] at (2.338,9.36) {折内补全};
+  \node[mmHeadTxt, text=sQtwo] at (6.173,9.36) {联合专家};
+  \node[mmHeadTxt, text=sQtwo] at (10.008,9.36) {融合与证据约束};
+  \node[mmHeadTxt, text=sQtwo] at (13.843,9.36) {共形与判定};
+
+  \node[card] at (2.338,8.24)
+    {非参数高斯 Copula\\[1pt]
+     闭式补全 + 解析方差\\
+     Winsorized 边际 $+$ 分位映射\\
+     9 社区均值 + 3 全局诊断\\
+     缺失率路由 $\beta(m)$ 四档};
+  \node[card] at (6.173,8.24)
+    {风格 7 粗 $\rightarrow$ 22 细 $+$ RAPS\\[1pt]
+     感官 8 成员凸组合\\
+     6 语义块岭校正\\
+     缺陷 5 项稀疏 ElasticNet\\
+     Noisy-OR $+$ 分层 EB};
+  \node[card] at (10.008,8.24)
+    {双空间拼接 $+$ EB 收缩\\[1pt]
+     9 社区 $\cdot$ 102 条规则\\
+     报告 / 运营分流解耦\\
+     报告分排序 / 运营分分流\\
+     权重与阈值折内锁定};
+  \node[card] at (13.843,8.24)
+    {三元局部尺度 $+$ 联合带\\[1pt]
+     RAPS $\alpha=0.10$\\
+     区间覆盖 90.5--91.1\%\\
+     绿区 FNR 1.6--3.1\%\\
+     \textcolor{sCon}{判定：$\ge90\%$ 且 $\le3\%$}};
+
+  % 数据底座 -> 四卡
+  \foreach \x in {2.338,6.173,10.008,13.843}
+    {\draw[mmFlow] (\x,9.80) -- (\x,9.55);}
+
+  % 阶段间箭头
+  \foreach \x in {4.055,7.890,11.725}
+    {\draw[mmFlowQ2] (\x,8.25) -- (\x+0.40,8.25);}
+
+  % 阶段徽章
+  \foreach \x/\nn in {0.740/1,4.575/2,8.410/3,12.245/4}
+    {\node[mmBadgeQ2, draw=white, line width=0.6pt] at (\x,9.55) {\nn};}
+
+  % ================= 判定门（砖红） =================
+  \mmBar{0.62}{6.50}{15.56}{7.05}{sCon}{fCon}
+  \node[font=\scriptsize, text=mmInk, align=center] at (8.09,6.885)
+    {\textbf{判定}｜联合覆盖率 $\ge90\%$ 且绿区 FNR $\le3\%$（逐外层折折外）};
+  \node[font=\scriptsize, text=mmInk, align=center] at (8.09,6.635)
+    {不达标 $\Rightarrow$ 扩大 $\alpha$ 重回融合层重校准（$\le3$ 轮），用尽则报未校准、转人工};
+
+  % ================= 三项交付 =================
+  \mmCard{0.62}{4.85}{5.40}{6.25}{0.32}{sQone}{fQone}{bQone}
+  \mmCard{5.70}{4.85}{10.48}{6.25}{0.32}{sVal}{fVal}{bVal}
+  \mmCard{10.78}{4.85}{15.56}{6.25}{0.32}{sPri}{fPri}{bPri}
+
+  \node[mmHeadTxt, text=sQone] at (3.01,6.085) {交付 1｜RAPS 风格集合};
+  \node[mmHeadTxt, text=sVal] at (8.09,6.085) {交付 2｜Mondrian 三色分诊};
+  \node[mmHeadTxt, text=sPri] at (13.17,6.085) {交付 3｜批次区间与 Top-3 补测};
+
+  \node[dlv] at (3.01,5.46)
+    {$\alpha=0.10$；集合大小 3.63--4.57\\
+     集合覆盖率 92.2--93.5\%\\
+     原酒标签始终在集合内};
+  \node[dlv] at (8.09,5.46)
+    {绿 3--5\% $\cdot$ 黄 70--73\% $\cdot$ 红 23--27\%\\
+     绿区 FNR 1.6--3.1\%；红区精度 33--34\%\\
+     黄灯承担绝大部分复检量};
+  \node[dlv] at (13.17,5.46)
+    {边际 PIW 1.386 $\rightarrow$ 1.407\\
+     边际 / 联合覆盖同步守住 90\%\\
+     补测建议 15/15 命中缺失位置};
+
+  % 判定 -> 交付
+  \foreach \x in {3.01,8.09,13.17}
+    {\draw[mmFlowCon] (\x,6.50) -- (\x,6.25);}
+
+  % ================= ⑤ 评价 =================
+  \mmCard{0.62}{3.45}{15.56}{4.60}{0.33}{sVal}{fVal}{bVal}
+  \node[mmBadgeVal, draw=white, line width=0.6pt] at (0.95,4.435) {5};
+  \node[mmHeadTxt, text=sVal] at (8.09,4.435) {评价｜缺失压测、消融与共形校准};
+  \node[mmBody, text width=14.20cm] at (8.09,3.94)
+    {6 模型 $\times$ 4 档 MCAR 缺失压测：Full 相对退化 \textbf{8.4 / 1.5 / 6.6 / 1.3\%}，
+     B0 为 \textbf{50.4 / 12.9 / 63.3 / 5.8\%}\\
+     覆盖 90.5--91.1\% $\cdot$ RAPS 集合 92.2--93.5\% $\cdot$ 绿区 FNR 1.6--3.1\%
+     $\cdot$ Full$-$A3 差值随缺失率单调扩大};
+
+  % 交付 -> 评价 -> 验证 -> 产出（竖向主轴）
+  \draw[mmFlow] (8.09,4.85) -- (8.09,4.60);
+  \draw[mmFlow] (8.09,3.45) -- (8.09,3.20);
+
+  % ================= 验证支线（虚线） =================
+  \draw[mmGroupVal] (0.62,1.75) rectangle (15.56,3.20);
+  \node[font=\scriptsize\bfseries, text=sVal, anchor=west] at (0.82,3.075)
+    {验证｜独立于外层 CV 的稳定性与合规核查};
+  \node[font=\tiny, text=mmLine, anchor=east] at (15.36,3.075)
+    {读图：①$\rightarrow$②$\rightarrow$③$\rightarrow$④ 依次执行；红色为判定门，虚线框为独立验证支线};
+
+  \node[mmBoxVals, text width=6.70cm, minimum height=1.10cm] at (4.36,2.40) {};
+  \node[valbox] at (4.36,2.40)
+    {\textbf{70\% 缺失 $\times$ 5 次 MCAR $+$ 仪器整块失效}\\
+     A3 每折自建图对照；Full 相对 A3 优势随缺失率扩大\\
+     5 个演示批次 50 个区间 44/50 覆盖盲评};
+  \node[mmBoxVals, text width=6.70cm, minimum height=1.10cm] at (11.82,2.40) {};
+  \node[valbox] at (11.82,2.40)
+    {\textbf{折隔离金丝雀 $+$ 六项机审}\\
+     6 类折内训练参数扰动后最大绝对差 0.0；15/15 外折全检出\\
+     六项机审 0 ERROR / 0 WARN；13 项回归单测全过};
+
+  \draw[mmFlow] (8.09,1.75) -- (8.09,1.50);
+
+  % ================= 产出 =================
+  \mmBar{0.62}{0.80}{15.56}{1.50}{sPri}{fPri}
+  \node[font=\scriptsize, text=mmInk, text width=14.30cm] at (8.09,1.15)
+    {\textbf{产出}｜4 类输出（22 细类风格 / 40 维感官 / 5 项缺陷并集 / 共形区间）$\times$ 4 档缺失
+     $+$ 三色分诊 $+$ Top-3 补测清单};
+
+\end{tikzpicture}
+\end{document}

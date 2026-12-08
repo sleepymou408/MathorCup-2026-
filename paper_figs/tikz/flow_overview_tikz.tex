@@ -1,0 +1,119 @@
+% =====================================================================
+%  图 1  复赛两问总体技术路线（总览）· 参考版式：图像资源最终调整依据/图1
+%  版式：左侧竖排层轴（输入层/方法层/评价层）；
+%        数据底座一条通栏标题带 + 四列要点；
+%        方法层两问并行卡片（标题带 + 方法三行 + 产出）；
+%        跨问调用两条琥珀通道，评价层一条橄榄绿通栏；
+%        底部配色图例。
+%  编译：powershell -File paper_figs\build_algo.ps1 -Src paper_figs\tikz\flow_overview_tikz.tex
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\input{../mmpalette_muted.tex}
+\xeCJKDeclareCharClass{CJK}{"2460 -> "24FF}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+
+  % 画布：16.00 cm × 9.30 cm（含 2pt 边框）；内容四边留白 0.30 cm
+  \useasboundingbox (0,0.07) rectangle (15.86,9.23);
+
+  % ================= 层轴 =================
+  \node[font=\footnotesize\bfseries, text=sNeu, rotate=90] at (0.40,8.045) {输入层};
+  \node[font=\footnotesize\bfseries, text=sNeu, rotate=90] at (0.40,5.455) {方法层};
+  \node[font=\footnotesize\bfseries, text=sNeu, rotate=90] at (0.40,1.255) {评价层};
+
+  % ================= 输入层：数据底座 =================
+  \mmCard{0.62}{7.16}{15.56}{8.93}{0.43}{sNeu}{fNeu}{bNeu}
+  \node[mmHeadTxt, text=sNeu] at (8.09,8.715)
+    {数据底座｜附件 1/2/3/4/7 一律以 beer 编号对齐，两问共享同一字段字典与尺度审计台账};
+
+  \foreach \xx in {4.355,8.09,11.825}
+    {\draw[draw=sNeu!45, line width=0.4pt] (\xx,7.26) -- (\xx,8.40);}
+
+  \node[mmBody, text width=3.46cm, anchor=north] at (2.4875,8.40)
+    {\textbf{附件 1}｜$250\times231$ 测量项\\
+     化学与理化测量\\
+     \textbf{73} 个真实缺失、\textbf{6807} 处 LOD\\
+     占全部输入 $0.1264\%$};
+
+  \node[mmBody, text width=3.46cm, anchor=north] at (6.2225,8.40)
+    {\textbf{附件 3}｜\textbf{52} 个评分位\\
+     \textbf{附件 4}｜$250\times50$ 感官观测\\
+     \textbf{2} 项乙醛无标签 $\rightarrow$ NA\\
+     Core-40 主报 / Full-50 兼报};
+
+  \node[mmBody, text width=3.46cm, anchor=north] at (9.9575,8.40)
+    {\textbf{附件 2}｜$231\times231$ 共表达图\\
+     复算证为 Spearman 秩相关\\
+     与题给矩阵最大绝对偏差\\
+     仅 $6.66\times10^{-16}$};
+
+  \node[mmBody, text width=3.46cm, anchor=north] at (13.6925,8.40)
+    {\textbf{附件 7}｜\textbf{22} 类细分风格标签\\
+     tasting\_category\_fine\\
+     另有 $250\times186$ 描述字段\\
+     （问题一机理佐证）};
+
+  % ================= 方法层：两问并行 =================
+  \mmCard{0.62}{4.18}{7.87}{6.73}{0.43}{sQone}{fQone}{bQone}
+  \mmCard{8.31}{4.18}{15.56}{6.73}{0.43}{sQtwo}{fQtwo}{bQtwo}
+
+  \node[mmHeadTxt, text=sQone] at (4.245,6.515) {问题一｜低/无醇化合物–风味瓶颈诊断};
+  \node[mmHeadTxt, text=sQtwo] at (11.935,6.515) {问题二｜三模态融合的批次级质量预警};
+
+  \node[mmBody, text width=6.55cm] at (4.245,5.32)
+    {8 款低/无醇 vs C1 同风格 73 款\\
+     Hedges' $g$ + 2000 次置换 $\rightarrow$ 81 项显著偏移\\
+     闭式 Shapley + 乘积系数中介\\[5pt]
+     \textcolor{sQone}{\rule{6.10cm}{0.3pt}}\\[5pt]
+     \textbf{产出}：3 款反事实配方（30/30 护栏通过）};
+
+  \node[mmBody, text width=6.55cm] at (11.935,5.32)
+    {三模态 $\rightarrow$ Copula 补全 $\rightarrow$ 三专家\\
+     EB 收缩 + 证据约束融合\\
+     RAPS / Mondrian 共形三色分诊\\[5pt]
+     \textcolor{sQtwo}{\rule{6.10cm}{0.3pt}}\\[5pt]
+     \textbf{产出}：4 类输出 $\times$ 4 档缺失预警（15 折全检）};
+
+  % 数据底座 -> 两问
+  \draw[mmFlow] (4.245,7.16) -- (4.245,6.73);
+  \draw[mmFlow] (11.935,7.16) -- (11.935,6.73);
+
+  % ================= 跨问调用（琥珀通道） =================
+  \draw[mmArrowPri] (3.00,4.18) -- (3.00,2.58) -- (10.70,2.58) -- (10.70,4.18);
+  \draw[mmArrowPri] (11.40,4.18) -- (11.40,3.30) -- (3.60,3.30) -- (3.60,4.18);
+  \node[mmCapM, text=sPri, align=center, anchor=south] at (6.90,2.66)
+    {调控配方（3 款）$\rightarrow$ 缺陷风险复核};
+  \node[mmCapM, text=sPri, align=center, anchor=south] at (7.50,3.38)
+    {风险 $\Delta$ 与三色分流 $\rightarrow$ 配方安全定级};
+
+  % ================= 评价层：统一验证 =================
+  \mmCard{0.62}{0.68}{15.56}{1.83}{0.35}{sVal}{fVal}{bVal}
+  \node[mmHeadTxt, text=sVal] at (8.09,1.655)
+    {统一验证｜两问共用同一评价口径与防泄漏协议};
+  \node[mmBody, text width=14.30cm] at (8.09,1.12)
+    {3 次重复 5 折外层交叉验证 $\cdot$ 2000 次置换 / 2000 次 Bootstrap $\cdot$
+     4 档 MCAR 缺失压测（0/30/50/70\%）\\
+     折内拟合、折外预测 $\cdot$ 两问共用同一防泄漏口径 $\cdot$ 六项机审 PASS $\cdot$
+     跨题监督留一核验（$n=249$）};
+
+  % 两问下行（走两侧，给中间两条跨问通道让位）
+  \draw[mmFlow] (1.35,4.18) -- (1.35,1.83);
+  \draw[mmFlow] (14.83,4.18) -- (14.83,1.83);
+
+  % ================= 配色图例 =================
+  \node[mmLegendTxt, text=sNeu] at (3.95,0.40) {\textbf{配色图例}};
+  \filldraw[fill=fQone, draw=sQone, line width=0.45pt, rounded corners=0.8pt]
+    (4.72,0.325) rectangle (5.08,0.475);
+  \node[mmLegendTxt, anchor=west] at (5.13,0.40) {问题一};
+  \filldraw[fill=fQtwo, draw=sQtwo, line width=0.45pt, rounded corners=0.8pt]
+    (6.55,0.325) rectangle (6.91,0.475);
+  \node[mmLegendTxt, anchor=west] at (6.96,0.40) {问题二};
+  \filldraw[fill=fVal, draw=sVal, line width=0.45pt, rounded corners=0.8pt]
+    (8.40,0.325) rectangle (8.76,0.475);
+  \node[mmLegendTxt, anchor=west] at (8.81,0.40) {统一验证};
+  \draw[mmArrowPri] (10.55,0.40) -- (10.99,0.40);
+  \node[mmLegendTxt, anchor=west] at (11.04,0.40) {跨问调用};
+
+\end{tikzpicture}
+\end{document}
