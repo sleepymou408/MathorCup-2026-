@@ -8,7 +8,7 @@ from threadpoolctl import threadpool_limits
 from shared.contract_config import COARSE_MAP_Q2_22, CONFORMAL_ALPHA, DEFECT_MAIN_TAU, GLOBAL_SEED, MISSING_RATES
 from shared.data_loader import apply_mask, generate_mcar_mask, get_or_create_louvain_communities, get_or_create_splits, load_raw_dataset
 from q2.run_q2 import CORE_40_IDX, DEF5_IDX
-from q2.conformal_engine import MaskConditionalConformalRegressor
+from q2.round2_settings import regression_calibrator
 from q2.eb_defect_risk import HierarchicalEBStyleThreshold
 from q2.multitask_models import fit_fold_pipeline, predict_fold_bundle
 
@@ -30,7 +30,7 @@ def diagnose(beer_id=57):
     oof = {r: dict(y_true=b["y_sens_true"], y_pred=b["y_sens_pred"], var_imp=b["var_imp"],
                    sample_id=np.arange(len(tr)), **({"sd_ens": b["sd_ens"]} if "sd_ens" in b else {}))
            for r,b in bundle.inner_oof_by_rate.items()}
-    cp = MaskConditionalConformalRegressor(seed=seed, use_intensity=True).fit(oof,bundle.W_sens,alpha=CONFORMAL_ALPHA,core_idx=CORE_40_IDX)
+    cp = regression_calibrator(seed).fit(oof,bundle.W_sens,alpha=CONFORMAL_ALPHA,core_idx=CORE_40_IDX)
     k = d.Y_sens.columns.get_loc("X4vg")
     dk = list(DEF5_IDX).index(k)
     case = dict(beer_id=beer_id, split=sp["split_id"], true_style=d.y_fine[row], true_4vg=float(y[row,k]),

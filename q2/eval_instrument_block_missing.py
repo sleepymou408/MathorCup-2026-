@@ -84,6 +84,7 @@ class SupplementalEvaluation:
         self.path=Path(out_dir)
         self.stress,self.front,self.beers=[],[],[]
         self.definitions=None
+        self.parameters=[]
 
     def start_frontier(self, policies):
         self.triage={(policy,a):MondrianRiskTriage().fit(b,alpha_safe=a,alpha_defect=a)
@@ -98,7 +99,7 @@ class SupplementalEvaluation:
             self.front.append(dict(split_id=sp["split_id"],repeat=sp["repeat"],fold=sp["fold"],
                        missing_rate=r,mcar_rep=mrep,policy=policy,alpha_safe=a,alpha_defect=a,**m))
 
-    def fold(self, ds, sp, mode, bundle, seed, fine, coarse, global_graph, noisy_or, risk_head, cp, cp_options):
+    def fold(self, ds, sp, mode, bundle, seed, fine, coarse, global_graph, noisy_or, risk_head, cp, cp_options, aps=None, comparison_head=None):
         if mode not in MODES: return
         tr,te=(np.asarray(sp[k]) for k in ("train_idx","test_idx"))
         masks=instrument_masks(ds.chem_cols,global_graph)
@@ -107,6 +108,16 @@ class SupplementalEvaluation:
             b=reg_oof(bundle) if bundle.inner_oof_by_rate else _baseline_oof(ds,tr,mode,seed,fine,coarse,global_graph)
             opts=cp_options if "sd_ens" in next(iter(b.values())) else {"use_intensity":True}
             cp=MaskConditionalConformalRegressor(seed=seed,**opts).fit(b,bundle.W_sens,alpha=CONFORMAL_ALPHA,core_idx=CORE_40_IDX)
+        self.parameters.append(dict(split_id=sp["split_id"],model=mode,n_train=len(tr),n_test=len(te),
+            cp_quantile_ids_per_bucket=cp.n_cal_[0.],cp_scale_ids=len(tr)-cp.n_cal_[0.],
+            cp_joint_mix=getattr(cp,"joint_mix",0),cp_disagreement_penalty=getattr(cp,"sd_penalty",None),
+            raps_tuning_ids=len(aps.tune_ids_) if aps is not None and aps.raps else None,
+            raps_quantile_ids=len(aps.cal_ids_) if aps is not None and aps.raps else None,
+            raps_k=getattr(aps,"k_reg_",None),raps_lambda=getattr(aps,"lambda_",None),
+            raps_temperature=getattr(aps,"raps_temperature_",None),
+            direct_fusion_weight=comparison_head.models_[-1] if comparison_head is not None else None,
+            sensory_expert_count=bundle.blend_weights.shape[-1] if bundle.blend_weights is not None else None,
+            sensory_sum_error=float(np.abs(bundle.blend_weights.sum(1)-1).max()) if bundle.blend_weights is not None else None))
         yi=np.array([fine.index(j) for j in ds.y_fine[te]])
         y=ds.Y_sens.to_numpy()[te]
         for scenario,drop in masks.items():
@@ -130,7 +141,15 @@ class SupplementalEvaluation:
         pd.DataFrame(self.stress).to_csv(p/STRESS_RAW,index=False,encoding="utf-8-sig")
         pd.DataFrame(self.front).to_csv(p/FRONT_RAW,index=False,encoding="utf-8-sig")
         root=PROJECT_ROOT
-        manifest=dict(dropped_columns=self.definitions,heldout_folds=self.beers,
+        pd.DataFrame(self.parameters).to_csv(p/"round2_fitted_parameters.csv",index=False,encoding="utf-8-sig")
+        names=("panel.py","copula_imputer.py","eb_defect_risk.py","optional_residual_mae.py","metrics_utils.py","run_q2.py","multitask_models.py","sensory_specialists.py","style_specialist.py",
+               "conformal_engine.py","union_risk.py","round2_settings.py","eval_instrument_block_missing.py")
+        sources=Path(__file__).resolve().parent
+        from importlib.metadata import version
+        versions={n:version(n) for n in ("numpy","scipy","scikit-learn","pandas","torch")}
+        manifest=dict(library_versions=versions,
+            shared_sha256={n:digest(root/"shared"/n) for n in ("data_loader.py","contract_config.py")},
+            model_code_sha256={n:digest(sources/n) for n in names},dropped_columns=self.definitions,heldout_folds=self.beers,
             splits_sha256=digest(root/"shared/splits_3x5.json"),
             captured_sha256={n:digest(p/n) for n in [STRESS_RAW,FRONT_RAW]},
             calibration="Frozen MCAR quantiles, nearest nominal rate, empirical OOD coverage only.",
@@ -143,6 +162,11 @@ def aggregate(path, *, expected_folds=15):
     meta=json.loads((path/MANIFEST).read_text(encoding="utf8"))
     root=PROJECT_ROOT
     if digest(root/"shared/splits_3x5.json")!=meta["splits_sha256"]:raise ValueError("Split hash mismatch")
+    sources=Path(__file__).resolve().parent
+    if any(digest(root/"shared"/n)!=v for n,v in meta["shared_sha256"].items()):
+        raise ValueError("Shared input code differs from the producing version")
+    if any(digest(sources/n)!=v for n,v in meta["model_code_sha256"].items()):
+        raise ValueError("Model source differs from the producing version. Rebuild records or use its commit.")
     if any(digest(path/n)!=v for n,v in meta["captured_sha256"].items()):raise ValueError("Captured record hash mismatch")
     splits=json.loads((root/"shared/splits_3x5.json").read_text(encoding="utf-8"))
     splits=splits["splits"] if isinstance(splits,dict) else splits
@@ -183,8 +207,28 @@ def aggregate(path, *, expected_folds=15):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out-dir",type=Path,default=OUTPUT_Q2_DIR)
+    parser.add_argument("--rebuild",action="store_true",help="Rebuild all live folds into a temporary area, preserving the primary release files")
     args=parser.parse_args()
-    table,front=aggregate(args.out_dir)
+    if args.rebuild:
+        from tempfile import TemporaryDirectory
+        from shutil import copy2
+        from q2.run_q2 import run_experiments
+        args.out_dir.mkdir(parents=True,exist_ok=True)
+        with TemporaryDirectory(prefix="q2-blocks-") as tmp:
+            work=Path(tmp)
+            run_experiments(modes=MODES,out_dir=work,supplemental=SupplementalEvaluation(work))
+            table,front=aggregate(work)
+            # Check consistency with the release primary table, when present.
+            primary=args.out_dir/"q2_conformal_calibration.csv"
+            if primary.is_file():
+                a=pd.read_csv(primary); b=pd.read_csv(work/primary.name)
+                if list(a)!=list(b) or not np.allclose(a,b,equal_nan=True):
+                    raise ValueError("Rebuilt calibration disagrees with the current release")
+            for name in (STRESS_RAW,FRONT_RAW,MANIFEST,"round2_fitted_parameters.csv",
+                         "q2_instrument_block_missing.csv","q2_mondrian_alpha_frontier.csv","round2_triage_policy_comparison.csv"):
+                copy2(work/name,args.out_dir/name)
+    else:
+        table,front=aggregate(args.out_dir)
     print(f"Verified {len(table)} instrument rows and {len(front)} frontier rows across 15 fixed folds.")
 
 

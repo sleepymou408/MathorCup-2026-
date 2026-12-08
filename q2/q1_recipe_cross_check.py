@@ -38,6 +38,7 @@ from q2.conformal_engine import (
     MaskConditionalConformalRegressor,
     MondrianRiskTriage,
 )
+from q2.round2_settings import regression_calibrator, production_risk
 from q2.eb_defect_risk import GeneralizedNoisyOR, HierarchicalEBStyleThreshold
 from q2.metrics_utils import CORE_40_IDX
 from q2.multitask_models import fit_fold_pipeline, predict_fold_bundle
@@ -84,9 +85,7 @@ def evaluate_counterfactual_profiles(
             build_inner_oof=True,
         )
 
-        P_oof_def5 = np.vstack([bundle.inner_oof_by_rate[r]["p_def5"] for r in (0.0, 0.5)])
         y_oof_u = np.concatenate([ds.y_defect_union[tr], ds.y_defect_union[tr]])
-        noisy_or = GeneralizedNoisyOR(l2=0.05).fit(P_oof_def5, y_oof_u)
 
         eb_model = HierarchicalEBStyleThreshold(match_global_rate=True).fit(
             Y_sens_all[tr][:, DEF5_IDX],
@@ -103,6 +102,7 @@ def evaluate_counterfactual_profiles(
                 "y_pred": bundle.inner_oof_by_rate[r]["y_sens_pred"],
                 "var_imp": bundle.inner_oof_by_rate[r]["var_imp"],
                 "sample_id": sample_ids,
+                "sd_ens":bundle.inner_oof_by_rate[r]["sd_ens"],
             }
             for r in MISSING_RATES
         }
@@ -117,15 +117,16 @@ def evaluate_counterfactual_profiles(
             }
             for r in MISSING_RATES
         }
-        cp_reg = MaskConditionalConformalRegressor(mode="local", use_intensity=True, seed=GLOBAL_SEED + int(bid)).fit(
+        cp_reg = regression_calibrator(GLOBAL_SEED + int(bid)).fit(
             oof_reg, bundle.W_sens, alpha=CONFORMAL_ALPHA, core_idx=CORE_40_IDX
         )
         triage = MondrianRiskTriage().fit(oof_tri, alpha_safe=0.10, alpha_defect=0.10)
 
         X_pair = np.vstack([ds.X_raw[[pos]], X_after_raw[[k_i]]])
         out = predict_fold_bundle(bundle, X_pair)
-        p_u = noisy_or.predict_proba(out["p_def5"])
-        itv = cp_reg.predict_intervals(out["y_sens"], out["var_imp"], 0.0)
+        risk=production_risk(bundle,ds.y_defect_union[tr],ds.chem_cols,GLOBAL_SEED+int(bid))
+        p_u=risk.predict(out)[0]
+        itv = cp_reg.predict_intervals(out["y_sens"], out["var_imp"], 0.0, sd_ens=out["sd_ens"])
         s_def = np.maximum(itv["scale"][:, DEF5_IDX], 0.15)
         eb_out = eb_model.predict_exceedance(out["p_fine"], out["y_sens"][:, DEF5_IDX], s_def)
         tri = triage.predict_triage(triage_or.predict_proba(out["p_def5_base"]), 0.0)

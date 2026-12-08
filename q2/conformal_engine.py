@@ -62,11 +62,14 @@ def _weights(x):
 
 
 class MaskConditionalConformalRegressor:
-    def __init__(self, mode="local", seed=2026, *, use_intensity=False):
+    def __init__(self, mode="local", seed=2026, *, use_intensity=False, sd_penalty=None, joint_mix=0.):
         if mode not in ("plain", "local"):
             raise ValueError("Unknown mode")
         self.mode, self.seed = mode, seed
         self.use_intensity = use_intensity
+        self.sd_penalty,self.joint_mix=sd_penalty,joint_mix
+        if (sd_penalty is not None and (not use_intensity or sd_penalty<0)) or not 0<=joint_mix<=1:
+            raise ValueError("Invalid disagreement scale options")
 
     def fit(self, oof_by_rate, W_feat, alpha=0.10, core_idx=None):
         """Reserve roughly one third of distinct IDs for NNLS, the rest for both CP methods."""
@@ -74,6 +77,7 @@ class MaskConditionalConformalRegressor:
         d = len(w)
         core = _indices(range(min(40, d)) if core_idx is None else core_idx, d)
         rs, us, rates, ids, predictions = [], [], [], [], []
+        disagreements=[]
         for rate, b in oof_by_rate.items():
             y, p = _arr(b["y_true"], 2), _arr(b["y_pred"], 2)
             v = _arr(b["var_imp"], 2, True)
@@ -85,19 +89,26 @@ class MaskConditionalConformalRegressor:
             ids.extend(keys.tolist())
             if self.use_intensity:
                 predictions.append(p)
+            if self.sd_penalty is not None:
+                sd=_arr(b["sd_ens"],2,True)
+                if sd.shape!=p.shape: raise ValueError("Misaligned expert dispersion")
+                disagreements.append(sd)
             rs.append(abs(y - p))
             us.append(np.sqrt(v @ w.T))
             rates.extend([_bucket(rate)] * len(y))
         if not rs:
             raise ValueError("Empty OOF mapping")
         r, u, rates = np.vstack(rs), np.vstack(us), np.asarray(rates)
-        _, inv = np.unique(ids, return_inverse=True)
+        beers, inv = np.unique(ids, return_inverse=True)
         n = inv.max() + 1
         perm = np.random.default_rng(self.seed).permutation(n)
+        self.scale_ids_,self.quantile_ids_ = beers[perm[:n // 3]],beers[perm[n // 3:]]
         tune = np.isin(inv, perm[:n // 3])
         a, k = np.ones(d), np.zeros(d)
         self.intensity_coef_ = np.zeros(d)
         intensity = np.maximum(np.vstack(predictions), 0.0) if self.use_intensity else None
+        dispersion=np.vstack(disagreements) if disagreements else None
+        self.sd_coef_=np.zeros(d)
         a_joint, k_joint = a.copy(), k.copy()
         if self.mode == "local" and tune.any():
             for j in range(d):
@@ -112,7 +123,17 @@ class MaskConditionalConformalRegressor:
                 if self.use_intensity and j in core:
                     # Stronger predicted sensations can have larger absolute panel errors.
                     design = np.column_stack((np.ones(len(x)), x, intensity[tune, j]))
-                    coef, _ = nnls(design, target - EPS)
+                    response=target-EPS
+                    if dispersion is not None:
+                        sd=dispersion[tune,j]
+                        design=np.column_stack((design,sd))
+                        # A single ridge pseudo-observation penalizes the sd slope on its own scale.
+                        reg=np.zeros(4)
+                        reg[-1]=np.sqrt(len(sd)*self.sd_penalty)*max(sd.std(),EPS)
+                        design=np.vstack((design,reg))
+                        response=np.r_[response,0.]
+                    coef, _ = nnls(design, response)
+                    if dispersion is not None: self.sd_coef_[j]=coef[3]
                     a[j], k[j], self.intensity_coef_[j] = EPS + coef[0], coef[1], coef[2]
         self.joint_coef_ = a_joint, k_joint
         cal = ~tune
@@ -124,8 +145,10 @@ class MaskConditionalConformalRegressor:
             scale = a + k * u
             if self.use_intensity:
                 scale = scale + self.intensity_coef_ * intensity
+            if dispersion is not None: scale=scale+self.sd_coef_*dispersion
             score = r / scale
-            joint_scores = r / (a_joint + k_joint * u)
+            joint_scale=(1-self.joint_mix)*(a_joint+k_joint*u)+self.joint_mix*scale
+            joint_scores = r / joint_scale
             qs = {}
             for b in np.unique(rates):
                 rows = cal & (rates == b)
@@ -138,7 +161,7 @@ class MaskConditionalConformalRegressor:
         self.n_cal_ = {b: int((cal & (rates == b)).sum()) for b in RATES}
         return self
 
-    def predict_intervals(self, y_pred, var_imp, miss_rate):
+    def predict_intervals(self, y_pred, var_imp, miss_rate, *, sd_ens=None):
         p, v = _arr(y_pred, 2), _arr(var_imp, 2, True)
         if p.shape[1] != len(self.W_feat_) or v.shape != (len(p), 231):
             raise ValueError("Misaligned prediction arrays")
@@ -150,16 +173,20 @@ class MaskConditionalConformalRegressor:
         s = self.sigma0_ + self.kappa_ * uncertainty
         if self.use_intensity:
             s = s + self.intensity_coef_ * np.maximum(p, 0.0)
+        if self.sd_penalty is not None:
+            sd=_arr(sd_ens,2,True)
+            if sd.shape!=p.shape: raise ValueError("Misaligned expert dispersion")
+            s=s+self.sd_coef_*sd
         aj, kj = self.joint_coef_
-        sj = aj + kj * uncertainty
+        sj = (1-self.joint_mix)*(aj + kj * uncertainty)+self.joint_mix*s
         h, hj = s * q, sj[:, self.core_idx_] * joint
         hj = np.maximum(hj, h[:, self.core_idx_])
         c = p[:, self.core_idx_]
         return dict(lower=p-h, upper=p+h, scale=s, width=2*h, joint_lower=c-hj,
                     joint_upper=c+hj, joint_width=2*hj)
 
-    def evaluate(self, y_true, y_pred, var_imp, miss_rate, core_idx):
-        z = self.predict_intervals(y_pred, var_imp, miss_rate)
+    def evaluate(self, y_true, y_pred, var_imp, miss_rate, core_idx, *, sd_ens=None):
+        z = self.predict_intervals(y_pred, var_imp, miss_rate, sd_ens=sd_ens)
         y, p = _arr(y_true, 2), _arr(y_pred, 2)
         if y.shape != p.shape:
             raise ValueError("Truth and predictions must align")
@@ -201,10 +228,102 @@ def _ordered(probs):
 
 class APSStyleConformal:
     """Randomized calibration score; deterministic sets retain the crossing class."""
-    def __init__(self, seed=2026):
-        self.seed = seed
+    def __init__(self, seed=2026, *, raps=False, position=.5, grid=None, prediction_position=None, tune_divisor=3, tune_temperature=False, high_rate_position=None):
+        self.seed,self.raps,self.position=seed,raps,position
+        self.prediction_position=(position if prediction_position is None else prediction_position)
+        self.tune_divisor=tune_divisor
+        self.tune_temperature=tune_temperature
+        self.high_rate_position=high_rate_position
+        if high_rate_position is not None and (self.prediction_position is None or
+                not 0<=high_rate_position<=self.prediction_position):
+            raise ValueError("High-missingness guard must expand the deterministic set")
+        self.raps_temperature_=1.
+        if tune_divisor<2 or (self.prediction_position is not None and not 0<=self.prediction_position<=1):
+            raise ValueError("Invalid RAPS tuning or set parameters")
+        self.grid=([(k,v) for k in (2,3,4,5) for v in (0.,.01,.03,.08,.15)] if grid is None else grid)
+        if position is not None and not 0 <= position <= 1: raise ValueError("Invalid score position")
+        if not self.grid or any(k<1 or lam<0 for k,lam in self.grid): raise ValueError("Invalid RAPS grid")
+
+
+    def _tempered_mass(self,mass):
+        scaled=np.power(mass,1/self.raps_temperature_)
+        scaled/=scaled.sum(axis=1,keepdims=True)
+        return np.column_stack((np.zeros(len(mass)),np.cumsum(scaled[:,:-1],axis=1))),scaled
+
+    def _fit_raps(self, oof_by_rate, alpha):
+        # The tuning partition is shared across all masks of one beer. The other
+        # IDs have no influence on the penalty search and supply final quantiles.
+        rng = np.random.default_rng(self.seed)
+        buckets = {}
+        pool = []
+        for rate, b in sorted(oof_by_rate.items()):
+            order, before, mass = _ordered(b["probs"])
+            n,c = order.shape
+            y = _labels(b["y_true_idx"], n, c)
+            ids = np.asarray(b.get("sample_id",np.arange(n)))
+            if ids.shape != (n,) or len(np.unique(ids)) != n:
+                raise ValueError("Expected one distinct beer per rate and row")
+            if buckets and c != self.n_classes_:
+                raise ValueError("Class counts differ between buckets")
+            self.n_classes_ = c
+            pool.extend(ids.tolist())
+            buckets[_bucket(rate)] = (ids, order, before, mass, (order == y[:,None]).argmax(1), rng.random(n))
+        if not buckets:
+            raise ValueError("Empty RAPS OOF mapping")
+        perm = rng.permutation(np.unique(pool))
+        tune = perm[:len(perm)//self.tune_divisor]
+        if len(tune)<6:
+            raise ValueError("Insufficient independent tuning beers")
+        self.tune_ids_, self.cal_ids_ = tune.copy(),perm[len(tune):].copy()
+        if self.tune_temperature:
+            from scipy.optimize import minimize_scalar
+            from scipy.special import logsumexp
+            ids,_,_,mass,pos,_ = buckets[0.]
+            mask=np.isin(ids,tune)
+            logits=np.log(mass[mask])
+            def nll(t):
+                z=logits/t
+                return (logsumexp(z,axis=1)-z[np.arange(len(z)),pos[mask]]).mean()
+            self.raps_temperature_=float(minimize_scalar(nll,bounds=(.45,2.5),method="bounded").x)
+            for r,(ids,o,b,m,pos,u) in list(buckets.items()):
+                b,m=self._tempered_mass(m)
+                buckets[r]=(ids,o,b,m,pos,u)
+        folds = np.array_split(tune, 3)
+        def scores(before,mass,k,lam,u):
+            rank=np.arange(1,mass.shape[1]+1)
+            return before + u*mass + lam*np.maximum(rank-k,0)
+        best = None
+        for k,lam in self.grid:
+            sizes=[]; hits=[]
+            for ids,order,before,mass,pos,uniform in buckets.values():
+                u = uniform[:,None] if self.position is None else self.position
+                vals=scores(before,mass,k,lam,u)
+                testvals=scores(before,mass,k,lam,0. if self.prediction_position is None else self.prediction_position)
+                true=vals[np.arange(len(ids)),pos]
+                for fold in folds:
+                    a=np.isin(ids,tune) & ~np.isin(ids,fold); v=np.isin(ids,fold)
+                    if not a.any() or not v.any():
+                        raise ValueError("RAPS tuning bucket lacks held-out beers")
+                    q=_q(true[a],alpha,1+lam*max(0,self.n_classes_-k))
+                    mask=testvals[v]<=q; mask[:,0]=True
+                    sizes.extend(mask.sum(1)); hits.extend(mask[np.arange(v.sum()),pos[v]])
+            miss=max(0.,1-alpha-np.mean(hits))
+            key=(round(miss,12),np.mean(sizes),lam,k)
+            if best is None or key<best[0]: best=(key,k,lam)
+        _,self.k_reg_,self.lambda_=best
+        self.q_aps={}
+        for r,(ids,order,before,mass,pos,uniform) in buckets.items():
+            vals=scores(before,mass,self.k_reg_,self.lambda_,uniform[:,None] if self.position is None else self.position)
+            sel=np.isin(ids,self.cal_ids_)
+            self.q_aps[r]=float(_q(vals[np.arange(len(ids)),pos][sel],alpha,1+self.lambda_*max(0,self.n_classes_-self.k_reg_)))
+        self.rng_=rng
+        return self
+
+
 
     def fit(self, oof_by_rate, alpha=0.10):
+        if self.raps:
+            return self._fit_raps(oof_by_rate,alpha)
         if not oof_by_rate:
             raise ValueError("Empty APS OOF mapping")
         rng = np.random.default_rng(self.seed)
@@ -230,7 +349,15 @@ class APSStyleConformal:
             raise ValueError("Unexpected class count")
         q = self.q_aps[_bucket(miss_rate)]
         u = self.rng_.random((len(order), 1)) if randomized else 0.
-        keep = np.minimum(1., before + u*mass) <= q
+        if self.raps:
+            if self.tune_temperature: before,mass=self._tempered_mass(mass)
+            rank=np.arange(1,self.n_classes_+1)
+            u=u if self.prediction_position is None else self.prediction_position
+            if self.high_rate_position is not None and _bucket(miss_rate)==.7:
+                u=self.high_rate_position
+            keep=before+u*mass+self.lambda_*np.maximum(rank-self.k_reg_,0) <= q
+        else:
+            keep = np.minimum(1., before + u*mass) <= q
         keep[:, 0] = True
         return dict(sets=[o[k].tolist() for o, k in zip(order, keep)],
                     set_sizes=keep.sum(1), q_hat=q)
