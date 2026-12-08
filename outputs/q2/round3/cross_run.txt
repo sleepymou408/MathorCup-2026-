@@ -1,0 +1,13 @@
+q2_generation q1_generation  beer  beer_id   before    after     delta  eb_delta triage_before triage_after  n_sens_up  mean_sens_delta  mean_interval_iou  n_faults_up
+   strict_old           new     2        2 0.345483 0.257033 -0.088450 -0.002081        YELLOW       YELLOW          8         0.112003           0.919957            2
+   strict_old           old     2        2 0.345483 0.253075 -0.092408  0.001753        YELLOW       YELLOW          8         0.202846           0.822097            2
+   strict_old           new    40       40 0.439765 0.426743 -0.013022  0.002398           RED          RED          8         0.071768           0.907265            2
+   strict_old           old    40       40 0.439765 0.404410 -0.035355  0.001854           RED          RED          8         0.072432           0.908475            2
+   strict_old           new    86       86 0.307383 0.231177 -0.076206 -0.004632        YELLOW       YELLOW          8         0.068953           0.938995            3
+   strict_old           old    86       86 0.307383 0.233900 -0.073484 -0.003131        YELLOW       YELLOW          8         0.109019           0.876137            3
+          new           new     2        2 0.352244 0.259730 -0.092515 -0.001878        YELLOW       YELLOW          8         0.111745           0.922766            2
+          new           old     2        2 0.352244 0.255652 -0.096592  0.001614        YELLOW       YELLOW          8         0.202811           0.827683            2
+          new           new    40       40 0.427880 0.416417 -0.011463  0.003828           RED          RED          8         0.073190           0.910061            3
+          new           old    40       40 0.427880 0.394043 -0.033837  0.007011           RED          RED          8         0.073621           0.911278            2
+          new           new    86       86 0.313781 0.238332 -0.075448 -0.004897        YELLOW       YELLOW          8         0.069431           0.941060            3
+          new           old    86       86 0.313781 0.241672 -0.072108 -0.002283        YELLOW       YELLOW          8         0.109973           0.880564            3

@@ -1,0 +1,8 @@
+page,figure,px_width,px_height,dpi_x,dpi_y,vector_paths,font_objects,raster_images
+1,fig3_q1_shap_mediation_kaggle,4920,1590,299.9994,299.9994,160,2,0
+2,fig4_q1_counterfactual_radar,3961,1702,299.9994,299.9994,55,2,0
+3,fig5_q2_architecture,3900,1560,299.9994,299.9994,36,6,0
+4,fig6_q2_pdr_ablation,4050,2760,299.9994,299.9994,602,4,0
+5,fig7_q2_conformal_dashboard,4200,2940,299.9994,299.9994,158,4,0
+6,round2_industrial_stress,3840,1800,299.9994,299.9994,67,4,0
+7,cross_risk,3690,1290,299.9994,299.9994,77,3,0

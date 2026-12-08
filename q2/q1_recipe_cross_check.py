@@ -184,6 +184,8 @@ def reconstruct_raw_profiles_from_q1(
                             raise ValueError(
                                 f"Refusing to apply log-space vector delta to linear IDENTITY_33 column `{col}`."
                             )
+                        if col not in ("esters_sum","aroma_hops_sum","acids_sum","sulfur_sum","kcalperc"):
+                            raise ValueError(f"Unexplained change outside derived summaries: {col}")
                         j = chem_to_idx[col]
                         if np.isfinite(x_base[j]):
                             x_new[j] = x_base[j] + delta
@@ -209,108 +211,80 @@ def reconstruct_raw_profiles_from_q1(
     return beer_ids, np.vstack(rows_after), meta_map
 
 
+def guard_profiles(pair,columns):
+    if pair.shape!=(2,len(columns)):raise ValueError("Expected one before/after pair")
+    if not np.array_equal(np.isfinite(pair[0]),np.isfinite(pair[1])):
+        raise ValueError("A recipe cannot fill a missing measurement")
+    levers={"betaglucan.mg.L.","unfermentables","GFS","ethyl_acetate","isopentyl_acetate",
+            "ethyl_hexanoate","ethyl_octanoate","ethyl_decanoate","phenethyl_acetate","isoamyl_alcohol",
+            "glycerol","bitterness","geraniol","linalool"}
+    derived={"esters_sum","aroma_hops_sum","acids_sum","sulfur_sum","kcalperc"}
+    defects={"DMS","X2.3.butanedione","X4VG","X.E..2.nonenal","acetaldehyde"}
+    other=[i for i,n in enumerate(columns) if n not in levers|derived|defects]
+    if not np.allclose(pair[0,other],pair[1,other],rtol=0,atol=1e-12,equal_nan=True):
+        raise ValueError("A non-lever measurement changed")
+    eth=columns.index("ethanol..v.v.")
+    if pair[0,eth]!=pair[1,eth]:raise ValueError("Ethanol changed")
+    for c in ("DMS","X2.3.butanedione","X4VG","X.E..2.nonenal","acetaldehyde"):
+        j=columns.index(c)
+        if pair[1,j]>pair[0,j]+1e-12:raise ValueError(f"Defect increase: {c}")
+
+
 def evaluate_counterfactual_profiles(
     beer_ids_target: List[int],
     X_after_raw: np.ndarray,
     out_path: Optional[Path] = None,
     recipe_meta: Optional[Dict[int, Dict]] = None,
+    generation: str = "new",
+    variants=None,
 ) -> Dict:
     """
     Compare original vs counterfactual 231-dim chemical profiles using leave-one-out
     (excluding the evaluated beer from training) Full TriModal-BrewGuard Lite models.
     """
-    ds = load_raw_dataset()
-    louv = get_or_create_louvain_communities(ds.R2_spearman, ds.chem_cols)
-    fine_classes = sorted(set(ds.y_fine))
-    coarse_classes = sorted(set(ds.y_coarse))
-    f2i = {c: i for i, c in enumerate(fine_classes)}
-    y_fine_idx_all = np.array([f2i[s] for s in ds.y_fine], dtype=int)
-    Y_sens_all = ds.Y_sens.to_numpy(dtype=np.float64)
-
-    results = []
-    for k_i, bid in enumerate(beer_ids_target):
-        pos = int(np.where(ds.beer_ids == int(bid))[0][0])
-        tr = np.array([i for i in range(len(ds.beer_ids)) if i != pos], dtype=int)
-
-        bundle = fit_fold_pipeline(
-            ds.X_raw[tr],
-            ds.M_orig[tr],
-            Y_sens_all[tr],
-            ds.y_fine[tr],
-            ds.Y_defect_5[tr],
-            ds.chem_cols,
-            fine_classes,
-            coarse_classes,
-            ds.R2_spearman,
-            louv,
-            mode="Full",
-            eval_rates=MISSING_RATES,
-            seed=GLOBAL_SEED + int(bid),
-            build_inner_oof=True,
-        )
-
-        y_oof_u = np.concatenate([ds.y_defect_union[tr], ds.y_defect_union[tr]])
-
-        eb_model = HierarchicalEBStyleThreshold(match_global_rate=True).fit(
-            Y_sens_all[tr][:, DEF5_IDX],
-            ds.y_fine[tr],
-            COARSE_MAP_Q2_22,
-            fine_classes,
-            match_tau=DEFECT_MAIN_TAU,
-        )
-
-        sample_ids = np.arange(len(tr), dtype=int)
-        oof_reg = {
-            r: {
-                "y_true": bundle.inner_oof_by_rate[r]["y_sens_true"],
-                "y_pred": bundle.inner_oof_by_rate[r]["y_sens_pred"],
-                "var_imp": bundle.inner_oof_by_rate[r]["var_imp"],
-                "sample_id": sample_ids,
-                "sd_ens": bundle.inner_oof_by_rate[r]["sd_ens"],
-            }
-            for r in MISSING_RATES
-        }
-        oof_aps = {
-            r: {
-                "y_true_idx": y_fine_idx_all[tr],
-                "probs": bundle.inner_oof_by_rate[r]["p_fine_raw"],
-                "sample_id": sample_ids,
-            }
-            for r in MISSING_RATES
-        }
-        triage_or = GeneralizedNoisyOR(l2=0.05).fit(
-            np.vstack([bundle.inner_oof_by_rate[r]["p_def5_base"] for r in (0.0, 0.5)]),
-            y_oof_u,
-        )
-        oof_tri = {
-            r: {
-                "y_true": ds.y_defect_union[tr],
-                "p_oof": triage_or.predict_proba(bundle.inner_oof_by_rate[r]["p_def5_base"]),
-            }
-            for r in MISSING_RATES
-        }
-        cp_reg = regression_calibrator(GLOBAL_SEED + int(bid)).fit(
-            oof_reg, bundle.W_sens, alpha=CONFORMAL_ALPHA, core_idx=CORE_40_IDX
-        )
-        aps_cls = style_calibrator(GLOBAL_SEED + int(bid)).fit(oof_aps, alpha=CONFORMAL_ALPHA)
-        triage = MondrianRiskTriage().fit(oof_tri, alpha_safe=0.10, alpha_defect=0.10)
-
-        X_pair = np.vstack([ds.X_raw[[pos]], X_after_raw[[k_i]]])
-        out = predict_fold_bundle(bundle, X_pair)
-        risk = production_risk(bundle, ds.y_defect_union[tr], ds.chem_cols, GLOBAL_SEED + int(bid))
-        p_u, _, p5 = risk.predict(out)
-        itv = cp_reg.predict_intervals(out["y_sens"], out["var_imp"], 0.0, sd_ens=out["sd_ens"])
-        s_def = np.maximum(itv["scale"][:, DEF5_IDX], 0.15)
-        eb_out = eb_model.predict_exceedance(out["p_fine"], out["y_sens"][:, DEF5_IDX], s_def)
-        p_tri_pair = triage_or.predict_proba(out["p_def5_base"])
-        tri = triage.predict_triage(p_tri_pair, 0.0)
-
-        set_probs = untempered_style_probs(out["p_fine"], bundle.style_clean.temperature_)
-        raps_out = aps_cls.predict_sets(set_probs, 0.0, randomized=False)
-
+    from q2.r3_honest import HonestCalibration,graph
+    from q2.round3_release import Release,spec
+    if generation not in ("strict_old","new"):raise ValueError("Unknown Q2 generation")
+    ds=load_raw_dataset(verify_spearman=False)
+    fine_classes=sorted(COARSE_MAP_Q2_22);coarse_classes=sorted(set(COARSE_MAP_Q2_22.values()))
+    y_fine_idx_all=np.array([fine_classes.index(c) for c in ds.y_fine])
+    Y_sens_all=ds.Y_sens.to_numpy()
+    results=[];last=None
+    for k_i,bid in enumerate(beer_ids_target):
+        pos=int(np.flatnonzero(ds.beer_ids==bid)[0])
+        seed=GLOBAL_SEED+int(bid)
+        if last!=bid:
+            tr=np.flatnonzero(ds.beer_ids!=bid)
+            r,g=graph(ds.X_raw[tr],ds.chem_cols,seed)
+            bundle=fit_fold_pipeline(ds.X_raw[tr],ds.M_orig[tr],Y_sens_all[tr],ds.y_fine[tr],ds.Y_defect_5[tr],
+                ds.chem_cols,fine_classes,coarse_classes,r,g,mode="A3",seed=seed,
+                spectral=generation=="new" and spec()['spectral'])
+            eb_model=HierarchicalEBStyleThreshold(match_global_rate=True).fit(Y_sens_all[tr][:,DEF5_IDX],ds.y_fine[tr],
+                COARSE_MAP_Q2_22,fine_classes,match_tau=DEFECT_MAIN_TAU)
+            head=production_risk(bundle,ds.y_defect_union[tr],ds.chem_cols,seed)
+            rel=None
+            if generation=="new":
+                rel=Release().fit(ds.X_raw[tr],Y_sens_all[tr],ds.y_fine[tr],ds.chem_cols,bundle,head,seed)
+                honest=rel.honest
+            else:
+                # The archived graph and reused calibration beers cannot be part of
+                # a zero-leakage LOO comparator. Preserve the old point heads.
+                honest=HonestCalibration().fit(ds.X_raw[tr],Y_sens_all[tr],ds.y_fine[tr],ds.chem_cols,seed,marginal=1.,joint=1.)
+            last=bid
+        X_pair=np.vstack([ds.X_raw[pos],X_after_raw[k_i]])
+        guard_profiles(X_pair,ds.chem_cols)
+        out=predict_fold_bundle(bundle,X_pair)
+        if rel is None:
+            p_u,_,p5=head.predict(out)
+        else:
+            out,p_u,_,p5=rel.point(X_pair,out)
+        itv,raps_out,p_tri_pair,_,_=honest.predict(X_pair,out,0.)
+        s_def=np.maximum(itv["scale"][:,DEF5_IDX],.15)
+        eb_out=eb_model.predict_exceedance(out["p_fine"],out["y_sens"][:,DEF5_IDX],s_def)
+        tri=honest.tri.predict_triage(p_tri_pair,0.)
         def _top3(p_row: np.ndarray) -> List[Dict[str, object]]:
             idx = np.argsort(-p_row)[:3]
-            return [{"style": fine_classes[int(i)], "prob": round(float(p_row[i]), 4)} for i in idx]
+            return [{"style": fine_classes[int(i)], "prob": float(p_row[i])} for i in idx]
 
         true_idx = int(y_fine_idx_all[pos])
         raps_before = [fine_classes[int(i)] for i in raps_out["sets"][0]]
@@ -322,34 +296,40 @@ def evaluate_counterfactual_profiles(
             b_val = float(out["y_sens"][0, j_d])
             a_val = float(out["y_sens"][1, j_d])
             delta_sens[d] = {
-                "observed_true": round(float(Y_sens_all[pos, j_d]), 4),
-                "before": round(b_val, 4),
-                "after": round(a_val, 4),
-                "delta": round(a_val - b_val, 4),
-                "ci90_before": [round(float(itv["lower"][0, j_d]), 4), round(float(itv["upper"][0, j_d]), 4)],
-                "ci90_after": [round(float(itv["lower"][1, j_d]), 4), round(float(itv["upper"][1, j_d]), 4)],
+                "observed_true": float(Y_sens_all[pos, j_d]),
+                "before": b_val,
+                "after": a_val,
+                "delta": float(a_val-b_val),
+                "ci90_before": [float(itv["lower"][0, j_d]), float(itv["upper"][0, j_d])],
+                "ci90_after": [float(itv["lower"][1, j_d]), float(itv["upper"][1, j_d])],
             }
 
         rec_entry: Dict[str, object] = {
+            "beer": int(ds.beer_ids[pos]),
             "beer_id": int(bid),
+            "q2_generation": generation,
+            "q1_generation": variants[k_i] if variants is not None else "supplied",
+            "fit_beers":ds.beer_ids[tr].tolist(),
+            "proper_ids":ds.beer_ids[tr[honest.fit_ids_]].tolist(),
+            "calibration_ids":ds.beer_ids[tr[honest.cal_ids_]].tolist(),
             "true_fine_style": str(ds.y_fine[pos]),
             "true_coarse_style": str(ds.y_coarse[pos]),
             "true_defect_union": int(ds.y_defect_union[pos]),
-            "defect_risk_before": round(float(p_u[0]), 4),
-            "defect_risk_after": round(float(p_u[1]), 4),
-            "defect_risk_delta": round(float(p_u[1] - p_u[0]), 4),
-            "triage_score_before": round(float(p_tri_pair[0]), 4),
-            "triage_score_after": round(float(p_tri_pair[1]), 4),
-            "eb_risk_before": round(float(eb_out["p_union"][0]), 4),
-            "eb_risk_after": round(float(eb_out["p_union"][1]), 4),
-            "eb_risk_delta": round(float(eb_out["p_union"][1] - eb_out["p_union"][0]), 4),
+            "defect_risk_before": float(p_u[0]),
+            "defect_risk_after": float(p_u[1]),
+            "defect_risk_delta": float(p_u[1] - p_u[0]),
+            "triage_score_before": float(p_tri_pair[0]),
+            "triage_score_after": float(p_tri_pair[1]),
+            "eb_risk_before": float(eb_out["p_union"][0]),
+            "eb_risk_after": float(eb_out["p_union"][1]),
+            "eb_risk_delta": float(eb_out["p_union"][1] - eb_out["p_union"][0]),
             "triage_before": str(tri["triage"][0]),
             "triage_after": str(tri["triage"][1]),
             "per_defect_prob_before": {
-                DEFECT_5_SENSORY[m]: round(float(p5[0, m]), 4) for m in range(len(DEFECT_5_SENSORY))
+                DEFECT_5_SENSORY[m]: float(p5[0, m]) for m in range(len(DEFECT_5_SENSORY))
             },
             "per_defect_prob_after": {
-                DEFECT_5_SENSORY[m]: round(float(p5[1, m]), 4) for m in range(len(DEFECT_5_SENSORY))
+                DEFECT_5_SENSORY[m]: float(p5[1, m]) for m in range(len(DEFECT_5_SENSORY))
             },
             "style_top3_before": _top3(out["p_fine"][0]),
             "style_top3_after": _top3(out["p_fine"][1]),
@@ -361,12 +341,13 @@ def evaluate_counterfactual_profiles(
             "true_style_in_raps_after": bool(true_idx in raps_out["sets"][1]),
             "sensory_shifts": delta_sens,
         }
-        if recipe_meta is not None and int(bid) in recipe_meta:
+        if isinstance(recipe_meta,list):rec_entry["recipe_meta"]=recipe_meta[k_i]
+        elif recipe_meta is not None and int(bid) in recipe_meta:
             rec_entry["recipe_meta"] = recipe_meta[int(bid)]
         results.append(rec_entry)
 
     payload = {
-        "evaluation_protocol": "Leave-One-Out (n_train=249) Full TriModal-BrewGuard Lite Round-2",
+        "evaluation_protocol": "LOO with 249 unique training beers; all graphs are refit within the training set, thresholds use disjoint calibration beers.",
         "n_recipes_checked": len(results),
         "results": results,
     }

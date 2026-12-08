@@ -12,18 +12,21 @@
   },
   "model_code_sha256": {
     "panel.py": "95da79c302090b34d798ab7e94e14dedfed80746986f73baf3bd4cf2601387ef",
-    "copula_imputer.py": "f075c49ee069133de4039926037892cb28ff58d3526b6fa4be64443016bab4cc",
+    "copula_imputer.py": "8b65669252ecc992660c3abe09f9f22207d4afcb0887c5cf375cd2e420f24240",
     "eb_defect_risk.py": "3c0ffb2ab4d3dc97850483e7068618a5707cb2f1b69390e901560f26f8eba23f",
-    "optional_residual_mae.py": "4ebe3a12ab264dceeb144eb0f87e810b0e8782725a47ed438f5368e14e1712c3",
+    "optional_residual_mae.py": "e6dfb219eb49a77f6d906872dbffdf5182bca01d037f9e2bd4977b02d6ebd241",
     "metrics_utils.py": "ce18d931ef7ec716a38d0d4180aa958f30c0bbd632052916fee212c63e947ec1",
-    "run_q2.py": "f65b2471cc3ab73c268a40678b99c0124104e48b2c2f3c43cf5f2fd512121e2d",
-    "multitask_models.py": "c0c7f76ab553bda699ee9fd51bb2c62bbf52e4e76cb76cc3365b995c3672864f",
+    "run_q2.py": "2b5750e2feddb225d360a39085aa61048bcbada8433eee3406b6f93a9d81e0b4",
+    "multitask_models.py": "5977e3c6bb7bb7fb5f8ac8c75daf703dfb60aa7eecf517c6be89b2074c2d9907",
     "sensory_specialists.py": "0774cc80aa27bde3694157eac2b46745a548e13f0b3b035b716de240b85c8258",
     "style_specialist.py": "053f43c89a7bb9371049b201b74ccc8b8ac33bc59d4a4cfb5f3999d7a4227890",
     "conformal_engine.py": "e4b4da610932bfc17bead6fb6593ff6078c4448e0fb96ca5dc103e55d39ecd6b",
     "union_risk.py": "bd47cf18e42be51c8a08433212fe23d2d819517a22507f3c3359cf74be91b27d",
     "round2_settings.py": "99c3dedf45441550764cdabf521e8d4e40a374e078096465b4290d6956fd4df0",
-    "eval_instrument_block_missing.py": "5533884db1732ec614ecb1b13b349e6d5c1622f5906b5a43c146a91e0751544a"
+    "eval_instrument_block_missing.py": "76ca23bb84727ade97df2256d3207fc0cbe3ea287e2ffac4b32b87c64e12033c",
+    "r3_honest.py": "c4acb9ae6dfe8e7b8a21641561729cdf3ec48832e917a22ae1159f8534c38ce9",
+    "round3_heads.py": "c348469471287b66c029177047a9d314e637881885d03f2b166499e2b93a10cf",
+    "round3_release.py": "0c612adc78cedb88c7080962bc8f187d30b2afed65572aace2878dc47b53d077"
   },
   "dropped_columns": {
     "Basic_Lab_Only": [
@@ -1162,9 +1165,10 @@
   ],
   "splits_sha256": "f9a9c7893ca05954e4d7fe9e694c2188b04c48675c306dc613b63d1023232be7",
   "captured_sha256": {
-    "q2_instrument_block_fold_records.csv": "643011f37766d48f3c6047f1cc5c371f0010e2519f7335270aa0b147b31173b8",
-    "q2_mondrian_frontier_fold_records.csv": "a4be685ff2ad175f30308a45533d451edf621ae87394595ffd7a34c48cc8d4da"
+    "q2_instrument_block_fold_records.csv": "fe761628fcd3a11a04bc65a26db7c0871bcdaf1cc2aad91a788a467ae604d61d",
+    "q2_mondrian_frontier_fold_records.csv": "bedeba8905eec1334290bcb2702c99e357b6b93f966a339eb8d685317aecb083"
   },
-  "calibration": "Frozen MCAR quantiles, nearest nominal rate, empirical OOD coverage only.",
-  "baseline_intervals": "Auxiliary inner OOF for each original B0 and A1. Outer point predictors are reused."
+  "calibration": "Full uses held-out calibration beers, including an instrument-matched Basic Lab bucket. Other blocks use the nearest MCAR bucket.",
+  "baseline_intervals": "Auxiliary inner OOF for each original B0 and A1. Outer point predictors are reused.",
+  "round3_lock_sha256": "de2469a70c312c1489fa952a56cab379b0c138fad3c86eb87e0bc015ec3aeb3c"
 }

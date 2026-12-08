@@ -228,10 +228,10 @@ def architecture(demo):
         ax.text(x,4.14,label,fontsize=12,weight="bold",color=TEAL)
     ys = [3.27,2.00,.72]
     inputs = ["模态 1  ·  附件 1\n231 维谱 + 折内 LOD 标记",
-              "模态 2  ·  附件 2\n231×231 Spearman 图 + 9 社区",
+              "折内化学相关结构\n231×231 Spearman 图与 Louvain 社区",
               "模态 3  ·  附件 3\n6→24 父子评分卡拓扑"]
     blocks = ["非参数高斯 Copula 补全\n与解析方差 $\\sigma^2_{\\mathrm{imp}}$",
-              "双空间风格与收缩原型\n逐维 SVR、六组树模型与 Full-50 组合\n五项稀疏缺陷概率 + Noisy-OR",
+              "折内秩核与多感官预测\n按实测可用通道融合缺陷风险\n全谱与基础化验分开处理",
               "附件 3  ·  6 语义块\n父子门控 OOF 岭校正"]
     for i,y in enumerate(ys):
         box(.02,y-.44,3.25,.88,GRAY,inputs[i])
@@ -243,8 +243,8 @@ def architecture(demo):
     arrow((3.48,ys[0]-.20),(3.76,ys[0]-.20))
     arrow((5.80,ys[0]-.45),(5.80,ys[1]+.56))
     arrow((5.80,ys[1]-.56),(5.80,ys[2]+.45))
-    outs = ["①  RAPS 风格预测集","②  感官强度校准边际区间\n     Core-40 联合预测带",
-            "③  五缺陷并集 / EB 风险\n     五缺陷归因与 OAV 溯源","④  独立 Mondrian 三色分流\n     黄灯 Top-3 补测推荐"]
+    outs = ["①  独立校准的 RAPS 风格集","②  独立校准的边际区间\n     Core-40 联合预测带",
+            "③  缺陷并集与 EB 风险\n     分量归因与 OAV 对照","④  独立 Mondrian 三色分流\n     黄灯 Top-3 补测推荐"]
     yo = [3.52,2.56,1.60,.64]
     # Collect the multitask heads and sensory correction before branching.
     for y in ys[1:]:
@@ -296,20 +296,10 @@ def ablation(cv, models, demo):
         vals = row[PDR].to_numpy(dtype=float)
         bars = ax.bar(np.arange(4)+(i-(len(models)-1)/2)*w,vals,width=.94*w,
                       facecolor=mpl.colors.to_rgba(c,.78),edgecolor=c,hatch=hatch,lw=.65)
-        for b,key,v in zip(bars,PDR,vals):
-            if m == "B0" or key not in PVAL:
-                continue
-            p = row[PVAL[key]]
-            s = ("?" if pd.isna(p) else "***" if p < .001 else "**" if p < .01
-                 else "*" if p < .05 else "")
-            ax.annotate(s,(b.get_x()+b.get_width()/2,v),xytext=(0,2 if v>=0 else -2),
-                        textcoords="offset points",ha="center",va="bottom" if v>=0 else "top",
-                        fontsize=8,rotation=90,weight="bold",color=c)
     ax.margins(y=.19)
     ax.axhline(0,color=GRAY,lw=.7)
     ax.set(xticks=range(4), xticklabels=["风格 Top-1","感官 MAE","感官 R²","缺陷 AUC"],ylabel="PDR（%）")
-    fig.text(.048,.048,"PDR 正值表示退化。各组柱序同上方图例。星号为 70% 档该指标相对 B0 的配对 Wilcoxon 检验，"
-             "* p < 0.05，** p < 0.01，*** p < 0.001。R² 未提供检验。? 表示 p 值缺失。",fontsize=9,color=GRAY)
+    fig.text(.048,.048,"PDR 正值表示退化。柱序与图例一致。三次重复及缺失视图共用同一批酒，各指标的确认方向见分重复对照表。",fontsize=9,color=GRAY)
     return fig
 
 
@@ -367,7 +357,7 @@ def dashboard(cal, eb, batch, demo):
             ax.text(i,y,number(value,".1%"),transform=ax.get_xaxis_transform(),ha="center",va="center",fontsize=9)
     case_panel(fig, batch, eb)
     fig.text(.048,.048,"覆盖率与分流占比按缺失率分档。区间宽度以附件4标准化评分单位计。"
-             "绿灯 FNR 为真实缺陷批次中分流至绿灯的比例。破折号表示指标未定义。",fontsize=9,color=GRAY)
+             "绿灯 FNR 为各折阳性酒被分至绿灯的比例，再对折取均值。破折号表示指标未定义。",fontsize=9,color=GRAY)
     return fig
 
 

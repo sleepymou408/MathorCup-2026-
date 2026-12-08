@@ -19,8 +19,8 @@ def run_one(i):
         run_experiments(out_dir=path,supplemental=SupplementalEvaluation(path),fold_indices=range(5*i,5*i+5))
         (path/'complete.json').write_text(json.dumps(dict(rep=i,lock=digest(SPEC))))
     return i
-def merge():
-    dirs=[WORK/f'rep{i}' for i in range(3)]
+def assemble_shards(dirs=None):
+    dirs=dirs or [WORK/f'rep{i}' for i in range(3)]
     for i,p in enumerate(dirs):
         if json.loads((p/'complete.json').read_text())!=dict(rep=i,lock=digest(SPEC)):raise RuntimeError('Incomplete shard')
     target=OUTPUT_Q2_DIR
@@ -57,4 +57,4 @@ if __name__=='__main__':
     if not a.merge_only:
         with ProcessPoolExecutor(max_workers=a.workers) as e:
             for i in e.map(run_one,a.repeats):print('Finished rep',i,flush=True)
-    merge()
+    assemble_shards()

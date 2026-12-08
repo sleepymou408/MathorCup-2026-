@@ -1,0 +1,618 @@
+{
+  "evaluation_protocol": "Leave-One-Out (n_train=249) Full TriModal-BrewGuard Lite Round-2",
+  "n_recipes_checked": 3,
+  "results": [
+    {
+      "beer_id": 2,
+      "true_fine_style": "Low/No alcohol",
+      "true_coarse_style": "C0_Low_No",
+      "true_defect_union": 0,
+      "defect_risk_before": 0.3189,
+      "defect_risk_after": 0.238,
+      "defect_risk_delta": -0.0809,
+      "triage_score_before": 0.3374,
+      "triage_score_after": 0.2604,
+      "eb_risk_before": 0.0368,
+      "eb_risk_after": 0.0353,
+      "eb_risk_delta": -0.0015,
+      "triage_before": "RED",
+      "triage_after": "YELLOW",
+      "per_defect_prob_before": {
+        "dms": 0.0565,
+        "diacetyl": 0.1889,
+        "X4vg": 0.0189,
+        "t2n": 0.0565,
+        "stale_hops": 0.0179
+      },
+      "per_defect_prob_after": {
+        "dms": 0.0529,
+        "diacetyl": 0.1039,
+        "X4vg": 0.0447,
+        "t2n": 0.0227,
+        "stale_hops": 0.0251
+      },
+      "style_top3_before": [
+        {
+          "style": "Low/No alcohol",
+          "prob": 0.9776
+        },
+        {
+          "style": "Pils/Lager",
+          "prob": 0.0071
+        },
+        {
+          "style": "Fruitbeer",
+          "prob": 0.0036
+        }
+      ],
+      "style_top3_after": [
+        {
+          "style": "Low/No alcohol",
+          "prob": 0.9701
+        },
+        {
+          "style": "Pils/Lager",
+          "prob": 0.0122
+        },
+        {
+          "style": "Blond",
+          "prob": 0.0033
+        }
+      ],
+      "raps_set_size_before": 1,
+      "raps_set_size_after": 1,
+      "raps_set_before": [
+        "Low/No alcohol"
+      ],
+      "raps_set_after": [
+        "Low/No alcohol"
+      ],
+      "true_style_in_raps_before": true,
+      "true_style_in_raps_after": true,
+      "sensory_shifts": {
+        "A_esters_all": {
+          "observed_true": -1.2518,
+          "before": -0.6594,
+          "after": -0.5919,
+          "delta": 0.0676,
+          "ci90_before": [
+            -1.4791,
+            0.1602
+          ],
+          "ci90_after": [
+            -1.3753,
+            0.1916
+          ]
+        },
+        "F_esters_all": {
+          "observed_true": -0.9183,
+          "before": -0.4221,
+          "after": -0.3106,
+          "delta": 0.1115,
+          "ci90_before": [
+            -1.1154,
+            0.2711
+          ],
+          "ci90_after": [
+            -0.9715,
+            0.3504
+          ]
+        },
+        "A_hops_all": {
+          "observed_true": -1.192,
+          "before": -0.5848,
+          "after": -0.3848,
+          "delta": 0.2,
+          "ci90_before": [
+            -1.3749,
+            0.2052
+          ],
+          "ci90_after": [
+            -1.1749,
+            0.4053
+          ]
+        },
+        "F_hops_all": {
+          "observed_true": -0.912,
+          "before": -0.6144,
+          "after": -0.3382,
+          "delta": 0.2762,
+          "ci90_before": [
+            -1.4453,
+            0.2164
+          ],
+          "ci90_after": [
+            -1.1521,
+            0.4757
+          ]
+        },
+        "bitternes": {
+          "observed_true": -0.813,
+          "before": -1.0758,
+          "after": -0.7392,
+          "delta": 0.3366,
+          "ci90_before": [
+            -1.7013,
+            -0.4503
+          ],
+          "ci90_after": [
+            -1.3647,
+            -0.1137
+          ]
+        },
+        "body": {
+          "observed_true": -1.1698,
+          "before": -1.1313,
+          "after": -0.9688,
+          "delta": 0.1625,
+          "ci90_before": [
+            -1.8637,
+            -0.3989
+          ],
+          "ci90_after": [
+            -1.6991,
+            -0.2385
+          ]
+        },
+        "aftertaste": {
+          "observed_true": -1.6471,
+          "before": -1.4071,
+          "after": -1.1296,
+          "delta": 0.2775,
+          "ci90_before": [
+            -2.11,
+            -0.7043
+          ],
+          "ci90_after": [
+            -1.8244,
+            -0.4348
+          ]
+        },
+        "overall": {
+          "observed_true": -1.5285,
+          "before": -0.7778,
+          "after": -0.6618,
+          "delta": 0.116,
+          "ci90_before": [
+            -1.7329,
+            0.1772
+          ],
+          "ci90_after": [
+            -1.6168,
+            0.2932
+          ]
+        }
+      },
+      "recipe_meta": {
+        "source_format": "q1_fused_long_scale_safe",
+        "role": "C1_Pale_Crisp",
+        "n_direct_levers": 8,
+        "direct_levers": [
+          "ethyl_acetate",
+          "ethyl_hexanoate",
+          "ethyl_octanoate",
+          "ethyl_decanoate",
+          "glycerol",
+          "bitterness",
+          "geraniol",
+          "linalool"
+        ],
+        "propagated_derived_deltas": {
+          "esters_sum": 0.185818,
+          "aroma_hops_sum": 1.064978
+        },
+        "max_current_rel_err": 1.734e-16,
+        "ethanol_locked": true
+      }
+    },
+    {
+      "beer_id": 40,
+      "true_fine_style": "Low/No alcohol",
+      "true_coarse_style": "C0_Low_No",
+      "true_defect_union": 1,
+      "defect_risk_before": 0.4481,
+      "defect_risk_after": 0.407,
+      "defect_risk_delta": -0.0411,
+      "triage_score_before": 0.3907,
+      "triage_score_after": 0.3508,
+      "eb_risk_before": 0.081,
+      "eb_risk_after": 0.078,
+      "eb_risk_delta": -0.003,
+      "triage_before": "RED",
+      "triage_after": "RED",
+      "per_defect_prob_before": {
+        "dms": 0.0762,
+        "diacetyl": 0.1348,
+        "X4vg": 0.032,
+        "t2n": 0.2299,
+        "stale_hops": 0.0459
+      },
+      "per_defect_prob_after": {
+        "dms": 0.0729,
+        "diacetyl": 0.1213,
+        "X4vg": 0.0361,
+        "t2n": 0.1801,
+        "stale_hops": 0.0553
+      },
+      "style_top3_before": [
+        {
+          "style": "Pils/Lager",
+          "prob": 0.7308
+        },
+        {
+          "style": "Low/No alcohol",
+          "prob": 0.1988
+        },
+        {
+          "style": "Blond",
+          "prob": 0.0253
+        }
+      ],
+      "style_top3_after": [
+        {
+          "style": "Pils/Lager",
+          "prob": 0.7067
+        },
+        {
+          "style": "Low/No alcohol",
+          "prob": 0.1861
+        },
+        {
+          "style": "Blond",
+          "prob": 0.0591
+        }
+      ],
+      "raps_set_size_before": 2,
+      "raps_set_size_after": 2,
+      "raps_set_before": [
+        "Pils/Lager",
+        "Low/No alcohol"
+      ],
+      "raps_set_after": [
+        "Pils/Lager",
+        "Low/No alcohol"
+      ],
+      "true_style_in_raps_before": true,
+      "true_style_in_raps_after": true,
+      "sensory_shifts": {
+        "A_esters_all": {
+          "observed_true": -1.5079,
+          "before": -0.791,
+          "after": -0.7324,
+          "delta": 0.0586,
+          "ci90_before": [
+            -1.7826,
+            0.2007
+          ],
+          "ci90_after": [
+            -1.6913,
+            0.2265
+          ]
+        },
+        "F_esters_all": {
+          "observed_true": -1.2085,
+          "before": -0.842,
+          "after": -0.8041,
+          "delta": 0.0379,
+          "ci90_before": [
+            -1.7758,
+            0.0918
+          ],
+          "ci90_after": [
+            -1.6188,
+            0.0106
+          ]
+        },
+        "A_hops_all": {
+          "observed_true": -0.4984,
+          "before": -0.8167,
+          "after": -0.7148,
+          "delta": 0.102,
+          "ci90_before": [
+            -1.6029,
+            -0.0306
+          ],
+          "ci90_after": [
+            -1.5009,
+            0.0713
+          ]
+        },
+        "F_hops_all": {
+          "observed_true": -1.1386,
+          "before": -0.7597,
+          "after": -0.6919,
+          "delta": 0.0678,
+          "ci90_before": [
+            -1.5373,
+            0.0179
+          ],
+          "ci90_after": [
+            -1.4695,
+            0.0857
+          ]
+        },
+        "bitternes": {
+          "observed_true": -1.5395,
+          "before": -0.7777,
+          "after": -0.7004,
+          "delta": 0.0774,
+          "ci90_before": [
+            -1.5689,
+            0.0135
+          ],
+          "ci90_after": [
+            -1.409,
+            0.0083
+          ]
+        },
+        "body": {
+          "observed_true": -1.8623,
+          "before": -1.1527,
+          "after": -1.0177,
+          "delta": 0.1349,
+          "ci90_before": [
+            -1.8303,
+            -0.475
+          ],
+          "ci90_after": [
+            -1.6954,
+            -0.3401
+          ]
+        },
+        "aftertaste": {
+          "observed_true": -2.1003,
+          "before": -1.2551,
+          "after": -1.2009,
+          "delta": 0.0542,
+          "ci90_before": [
+            -1.9845,
+            -0.5257
+          ],
+          "ci90_after": [
+            -1.9136,
+            -0.4883
+          ]
+        },
+        "overall": {
+          "observed_true": -1.736,
+          "before": -0.7208,
+          "after": -0.6145,
+          "delta": 0.1063,
+          "ci90_before": [
+            -1.5921,
+            0.1505
+          ],
+          "ci90_after": [
+            -1.4858,
+            0.2568
+          ]
+        }
+      },
+      "recipe_meta": {
+        "source_format": "q1_fused_long_scale_safe",
+        "role": "C2_Wheat_Spiced",
+        "n_direct_levers": 8,
+        "direct_levers": [
+          "unfermentables",
+          "ethyl_acetate",
+          "ethyl_hexanoate",
+          "ethyl_octanoate",
+          "ethyl_decanoate",
+          "glycerol",
+          "bitterness",
+          "linalool"
+        ],
+        "propagated_derived_deltas": {
+          "kcalperc": 0.365246,
+          "esters_sum": 0.16789,
+          "aroma_hops_sum": 0.533246
+        },
+        "max_current_rel_err": 1.316e-16,
+        "ethanol_locked": true
+      }
+    },
+    {
+      "beer_id": 86,
+      "true_fine_style": "Low/No alcohol",
+      "true_coarse_style": "C0_Low_No",
+      "true_defect_union": 1,
+      "defect_risk_before": 0.3013,
+      "defect_risk_after": 0.2282,
+      "defect_risk_delta": -0.0731,
+      "triage_score_before": 0.1598,
+      "triage_score_after": 0.1435,
+      "eb_risk_before": 0.0222,
+      "eb_risk_after": 0.0183,
+      "eb_risk_delta": -0.0038,
+      "triage_before": "YELLOW",
+      "triage_after": "YELLOW",
+      "per_defect_prob_before": {
+        "dms": 0.018,
+        "diacetyl": 0.1379,
+        "X4vg": 0.0782,
+        "t2n": 0.0653,
+        "stale_hops": 0.0298
+      },
+      "per_defect_prob_after": {
+        "dms": 0.0182,
+        "diacetyl": 0.0581,
+        "X4vg": 0.0978,
+        "t2n": 0.0355,
+        "stale_hops": 0.0362
+      },
+      "style_top3_before": [
+        {
+          "style": "Low/No alcohol",
+          "prob": 0.9351
+        },
+        {
+          "style": "Amber",
+          "prob": 0.0145
+        },
+        {
+          "style": "Pils/Lager",
+          "prob": 0.0108
+        }
+      ],
+      "style_top3_after": [
+        {
+          "style": "Low/No alcohol",
+          "prob": 0.9288
+        },
+        {
+          "style": "Amber",
+          "prob": 0.0156
+        },
+        {
+          "style": "Pils/Lager",
+          "prob": 0.0091
+        }
+      ],
+      "raps_set_size_before": 1,
+      "raps_set_size_after": 1,
+      "raps_set_before": [
+        "Low/No alcohol"
+      ],
+      "raps_set_after": [
+        "Low/No alcohol"
+      ],
+      "true_style_in_raps_before": true,
+      "true_style_in_raps_after": true,
+      "sensory_shifts": {
+        "A_esters_all": {
+          "observed_true": -0.9533,
+          "before": -0.8462,
+          "after": -0.7085,
+          "delta": 0.1377,
+          "ci90_before": [
+            -1.6475,
+            -0.045
+          ],
+          "ci90_after": [
+            -1.4832,
+            0.0661
+          ]
+        },
+        "F_esters_all": {
+          "observed_true": -0.2705,
+          "before": -0.699,
+          "after": -0.555,
+          "delta": 0.144,
+          "ci90_before": [
+            -1.3592,
+            -0.0388
+          ],
+          "ci90_after": [
+            -1.1764,
+            0.0664
+          ]
+        },
+        "A_hops_all": {
+          "observed_true": -0.7356,
+          "before": -0.5527,
+          "after": -0.4262,
+          "delta": 0.1265,
+          "ci90_before": [
+            -1.2478,
+            0.1423
+          ],
+          "ci90_after": [
+            -1.114,
+            0.2616
+          ]
+        },
+        "F_hops_all": {
+          "observed_true": -0.906,
+          "before": -0.5194,
+          "after": -0.3843,
+          "delta": 0.1351,
+          "ci90_before": [
+            -1.3341,
+            0.2954
+          ],
+          "ci90_after": [
+            -1.1628,
+            0.3942
+          ]
+        },
+        "bitternes": {
+          "observed_true": -1.1065,
+          "before": -0.9611,
+          "after": -0.8762,
+          "delta": 0.0849,
+          "ci90_before": [
+            -1.5787,
+            -0.3435
+          ],
+          "ci90_after": [
+            -1.4937,
+            -0.2586
+          ]
+        },
+        "body": {
+          "observed_true": -1.3806,
+          "before": -0.8848,
+          "after": -0.8141,
+          "delta": 0.0707,
+          "ci90_before": [
+            -1.5099,
+            -0.2598
+          ],
+          "ci90_after": [
+            -1.4391,
+            -0.1891
+          ]
+        },
+        "aftertaste": {
+          "observed_true": -1.4561,
+          "before": -1.3494,
+          "after": -1.267,
+          "delta": 0.0824,
+          "ci90_before": [
+            -2.3491,
+            -0.3498
+          ],
+          "ci90_after": [
+            -2.1963,
+            -0.3377
+          ]
+        },
+        "overall": {
+          "observed_true": -0.9948,
+          "before": -0.8552,
+          "after": -0.7442,
+          "delta": 0.111,
+          "ci90_before": [
+            -1.796,
+            0.0856
+          ],
+          "ci90_after": [
+            -1.6851,
+            0.1966
+          ]
+        }
+      },
+      "recipe_meta": {
+        "source_format": "q1_fused_long_scale_safe",
+        "role": "C3_Amber_Dark",
+        "n_direct_levers": 8,
+        "direct_levers": [
+          "ethyl_acetate",
+          "ethyl_hexanoate",
+          "ethyl_octanoate",
+          "ethyl_decanoate",
+          "isoamyl_alcohol",
+          "glycerol",
+          "geraniol",
+          "linalool"
+        ],
+        "propagated_derived_deltas": {
+          "esters_sum": 0.175092,
+          "aroma_hops_sum": 0.786028
+        },
+        "max_current_rel_err": 2.027e-16,
+        "ethanol_locked": true
+      }
+    }
+  ]
+}
