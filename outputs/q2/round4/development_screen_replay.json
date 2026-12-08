@@ -1,0 +1,12 @@
+{
+  "point_screen.csv": {
+    "original_sha256": "427c37826c43fabde31e0bfc01e1480ae7c754fb0943738b8444c7bbc8b28e25",
+    "replay_sha256": "427c37826c43fabde31e0bfc01e1480ae7c754fb0943738b8444c7bbc8b28e25",
+    "byte_identical": true
+  },
+  "beer57_screen.csv": {
+    "original_sha256": "cd22bc8385409bf38893df0f640ce804975f61f6a103bc5ecfad70693a185907",
+    "replay_sha256": "cd22bc8385409bf38893df0f640ce804975f61f6a103bc5ecfad70693a185907",
+    "byte_identical": true
+  }
+}

@@ -10,6 +10,8 @@ from q2.r4_release import LOCK as SPEC
 from q2.eval_instrument_block_missing import SupplementalEvaluation,aggregate,digest,STRESS_RAW,FRONT_RAW,MANIFEST
 from q2.run_q2 import run_experiments,_aggregate_cv_metrics
 WORK=OUTPUT_Q2_DIR/'_round4/formal'
+def lock_fingerprints(target):
+    return {'round3_lock_sha256':digest(target/'round3/lock.json'),'round4_lock_sha256':digest(SPEC)}
 def run_one(i):
     import contextlib,warnings,os
     warnings.filterwarnings('ignore')
@@ -47,7 +49,7 @@ def assemble_shards(dirs=None):
         assert all(a[k]==m[k] for a in meta),k
     m['heldout_folds']=sum([v['heldout_folds'] for v in meta],[])
     m['captured_sha256']={k:digest(target/k) for k in (STRESS_RAW,FRONT_RAW)}
-    m['round4_lock_sha256']=digest(SPEC)
+    m.update(lock_fingerprints(target))
     (target/MANIFEST).write_text(json.dumps(m,ensure_ascii=False,indent=2),encoding='utf8')
     aggregate(target)
     for i,p in enumerate(dirs):shutil.copy2(p/'run.txt',target/f'round4/formal_rep{i}.txt')

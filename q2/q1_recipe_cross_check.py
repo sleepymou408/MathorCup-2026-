@@ -235,7 +235,7 @@ def evaluate_counterfactual_profiles(
     X_after_raw: np.ndarray,
     out_path: Optional[Path] = None,
     recipe_meta: Optional[Dict[int, Dict]] = None,
-    generation: str = "new",
+    generation: str = "active",
     variants=None,
 ) -> Dict:
     """
@@ -244,7 +244,11 @@ def evaluate_counterfactual_profiles(
     """
     from q2.r3_honest import HonestCalibration,graph
     from q2.round3_release import Release,spec
-    if generation not in ("strict_old","new"):raise ValueError("Unknown Q2 generation")
+    from q2.r4_release import Release as Round4
+    if generation=='active':
+        receipt=OUTPUT_Q2_DIR/'round4/acceptance.json'
+        generation='r4' if receipt.exists() and json.loads(receipt.read_text(encoding='utf8'))['decision']=='KEEP' else 'r3'
+    if generation not in ('strict_old','new','r3','r4'):raise ValueError("Unknown Q2 generation")
     ds=load_raw_dataset(verify_spearman=False)
     fine_classes=sorted(COARSE_MAP_Q2_22);coarse_classes=sorted(set(COARSE_MAP_Q2_22.values()))
     y_fine_idx_all=np.array([fine_classes.index(c) for c in ds.y_fine])
@@ -258,13 +262,13 @@ def evaluate_counterfactual_profiles(
             r,g=graph(ds.X_raw[tr],ds.chem_cols,seed)
             bundle=fit_fold_pipeline(ds.X_raw[tr],ds.M_orig[tr],Y_sens_all[tr],ds.y_fine[tr],ds.Y_defect_5[tr],
                 ds.chem_cols,fine_classes,coarse_classes,r,g,mode="A3",seed=seed,
-                spectral=generation=="new" and spec()['spectral'])
+                spectral=generation in ('new','r3','r4') and spec()['spectral'])
             eb_model=HierarchicalEBStyleThreshold(match_global_rate=True).fit(Y_sens_all[tr][:,DEF5_IDX],ds.y_fine[tr],
                 COARSE_MAP_Q2_22,fine_classes,match_tau=DEFECT_MAIN_TAU)
             head=production_risk(bundle,ds.y_defect_union[tr],ds.chem_cols,seed)
             rel=None
-            if generation=="new":
-                rel=Release().fit(ds.X_raw[tr],Y_sens_all[tr],ds.y_fine[tr],ds.chem_cols,bundle,head,seed)
+            if generation in ("new","r3","r4"):
+                rel=(Round4() if generation=="r4" else Release()).fit(ds.X_raw[tr],Y_sens_all[tr],ds.y_fine[tr],ds.chem_cols,bundle,head,seed)
                 honest=rel.honest
             else:
                 # The archived graph and reused calibration beers cannot be part of
@@ -341,13 +345,15 @@ def evaluate_counterfactual_profiles(
             "true_style_in_raps_after": bool(true_idx in raps_out["sets"][1]),
             "sensory_shifts": delta_sens,
         }
+        if hasattr(honest,'fit_groups'):
+            rec_entry['calibration_members']=[dict(train=ds.beer_ids[tr[t]].tolist(),score=ds.beer_ids[tr[v]].tolist()) for t,v in zip(honest.fit_groups,honest.cal_groups)]
         if isinstance(recipe_meta,list):rec_entry["recipe_meta"]=recipe_meta[k_i]
         elif recipe_meta is not None and int(bid) in recipe_meta:
             rec_entry["recipe_meta"] = recipe_meta[int(bid)]
         results.append(rec_entry)
 
     payload = {
-        "evaluation_protocol": "LOO with 249 unique training beers; all graphs are refit within the training set, thresholds use disjoint calibration beers.",
+        "evaluation_protocol": "LOO with 249 unique training beers; all graphs are refit within the training set, all calibration scores exclude the scored beer from their fitted model.",
         "n_recipes_checked": len(results),
         "results": results,
     }

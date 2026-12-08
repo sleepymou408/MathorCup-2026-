@@ -1,0 +1,31 @@
+test_contract_mask_matches_independent_full_row_generation (test_q2_overnight.Q2OvernightTests.test_contract_mask_matches_independent_full_row_generation) ... ok
+test_lod_uses_training_floor_and_only_visible_cells (test_q2_overnight.Q2OvernightTests.test_lod_uses_training_floor_and_only_visible_cells) ... ok
+test_new_scale_preserves_legacy_interface_and_noncore_scale (test_q2_overnight.Q2OvernightTests.test_new_scale_preserves_legacy_interface_and_noncore_scale) ... ok
+test_target_weights_are_convex_and_target_specific (test_q2_overnight.Q2OvernightTests.test_target_weights_are_convex_and_target_specific) ... ok
+test_a3_inner_graph_receives_only_the_actual_inner_training_rows (test_q2_round2.Round2IsolationTests.test_a3_inner_graph_receives_only_the_actual_inner_training_rows) ... ok
+test_extended_expert_weights_are_valid_for_all_fifty_dimensions (test_q2_round2.Round2IsolationTests.test_extended_expert_weights_are_valid_for_all_fifty_dimensions) ... ok
+test_high_missingness_guard_preserves_quantiles_and_only_expands_sets (test_q2_round2.Round2IsolationTests.test_high_missingness_guard_preserves_quantiles_and_only_expands_sets) ... ok
+test_instrument_masks_use_fixed_exogenous_columns (test_q2_round2.Round2IsolationTests.test_instrument_masks_use_fixed_exogenous_columns) ... ok
+test_raps_can_have_quantiles_above_one_and_aps_stays_compatible (test_q2_round2.Round2IsolationTests.test_raps_can_have_quantiles_above_one_and_aps_stays_compatible) ... ok
+test_raps_tuning_uses_disjoint_beers_for_all_rates (test_q2_round2.Round2IsolationTests.test_raps_tuning_uses_disjoint_beers_for_all_rates) ... ok
+test_risk_oof_never_scores_training_beer_in_its_own_group (test_q2_round2.Round2IsolationTests.test_risk_oof_never_scores_training_beer_in_its_own_group) ... ok
+test_scale_id_split_stays_disjoint_across_reordered_masks (test_q2_round2.Round2IsolationTests.test_scale_id_split_stays_disjoint_across_reordered_masks) ... ok
+test_zero_expert_dispersion_recovers_reference_interval_and_shape_checks (test_q2_round2.Round2IsolationTests.test_zero_expert_dispersion_recovers_reference_interval_and_shape_checks) ... ok
+test_auxiliary_constant_ties_empty_column_and_all_missing (test_q2_round3.Round3Boundaries.test_auxiliary_constant_ties_empty_column_and_all_missing) ... ok
+test_dev_cannot_capture_confirmation (test_q2_round3.Round3Boundaries.test_dev_cannot_capture_confirmation) ... ok
+test_disjoint_ids_in_every_view (test_q2_round3.Round3Boundaries.test_disjoint_ids_in_every_view) ... ok
+test_proper_base_does_not_see_calibration_labels_or_graph (test_q2_round3.Round3Boundaries.test_proper_base_does_not_see_calibration_labels_or_graph) ... ok
+test_scale_guards_for_wide_and_long_inputs (test_q2_round3.Round3Boundaries.test_scale_guards_for_wide_and_long_inputs) ... ok
+test_shrinkage_tuning_graph_excludes_validation (test_q2_round3.Round3Boundaries.test_shrinkage_tuning_graph_excludes_validation) ... ok
+test_all_missing_conditional_returns_finite_priors (test_q2_round4.Round4Boundaries.test_all_missing_conditional_returns_finite_priors) ... ok
+test_calibrated_bounds_include_reported_point (test_q2_round4.Round4Boundaries.test_calibrated_bounds_include_reported_point) ... ok
+test_crossfit_unit_is_beer_including_loo (test_q2_round4.Round4Boundaries.test_crossfit_unit_is_beer_including_loo) ... ok
+test_finite_sample_order_sign_and_dependence (test_q2_round4.Round4Boundaries.test_finite_sample_order_sign_and_dependence) ... ok
+test_green_veto_never_creates_new_green (test_q2_round4.Round4Boundaries.test_green_veto_never_creates_new_green) ... ok
+test_missing_marker_falls_back_and_excess_not_clipped (test_q2_round4.Round4Boundaries.test_missing_marker_falls_back_and_excess_not_clipped) ... ok
+test_raps_label_permutation_and_nonempty (test_q2_round4.Round4Boundaries.test_raps_label_permutation_and_nonempty) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.801s
+
+OK

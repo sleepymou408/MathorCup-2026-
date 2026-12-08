@@ -231,7 +231,7 @@ def architecture(demo):
               "折内化学相关结构\n231×231 Spearman 图与 Louvain 社区",
               "模态 3  ·  附件 3\n6→24 父子评分卡拓扑"]
     blocks = ["非参数高斯 Copula 补全\n与解析方差 $\\sigma^2_{\\mathrm{imp}}$",
-              "折内秩核与多感官预测\n按实测可用通道融合缺陷风险\n全谱与基础化验分开处理",
+              "折内任务核与多掩码感官预测\n实测缺陷标志物与条件风险\n仅由可观测通道决定权重",
               "附件 3  ·  6 语义块\n父子门控 OOF 岭校正"]
     for i,y in enumerate(ys):
         box(.02,y-.44,3.25,.88,GRAY,inputs[i])
@@ -243,8 +243,8 @@ def architecture(demo):
     arrow((3.48,ys[0]-.20),(3.76,ys[0]-.20))
     arrow((5.80,ys[0]-.45),(5.80,ys[1]+.56))
     arrow((5.80,ys[1]-.56),(5.80,ys[2]+.45))
-    outs = ["①  独立校准的 RAPS 风格集","②  独立校准的边际区间\n     Core-40 联合预测带",
-            "③  缺陷并集与 EB 风险\n     分量归因与 OAV 对照","④  独立 Mondrian 三色分流\n     黄灯 Top-3 补测推荐"]
+    outs = ["①  五折交叉校准 RAPS 风格集","②  按酒交叉拟合的边际区间\n     Core-40 联合预测带",
+            "③  缺陷并集与 EB 风险\n     分量归因与 OAV 对照","④  交叉打分的 Mondrian 分流\n     黄灯 Top-3 补测推荐"]
     yo = [3.52,2.56,1.60,.64]
     # Collect the multitask heads and sensory correction before branching.
     for y in ys[1:]:
@@ -312,14 +312,14 @@ def dashboard(cal, eb, batch, demo):
     header(fig,7,"共形校准、风险分流与批次补测",
            "四档缺失率下的覆盖与效率    /    批次视图连接感官预测区间和缺失化合物补测排序",demo)
     for x,y,k,title in [
-        (.048,.839,"(a)","Mask-Conditional 与参照覆盖率"),(.53,.839,"(b)","区间宽度与不确定度校准"),
+        (.048,.839,"(a)","交叉校准与参照覆盖率"),(.53,.839,"(b)","区间宽度与不确定度校准"),
         (.048,.455,"(c)","Mondrian 三色分流"),(.53,.455,"(d)","典型批次的区间与补测优先级")]:
         heading(fig,x,y,k,title)
     d = cal.set_index("missing_rate").loc[RATES]
     ax = chart(fig,[.093,.548,.369,.202],True)
     for key,label,c,mark,ls in [
             ('marginal_coverage_core40',"Core-40 边际",TEAL,"o","-"),('joint_coverage_core40',"Core-40 联合",NAVY,"s","--"),
-            ('aps_coverage',"RAPS 风格集",AMBER,"^","-."),('plain_cp_coverage_core40',"普通 Split-CP 边际",GRAY,"D",":")]:
+            ('aps_coverage',"RAPS 风格集",AMBER,"^","-."),('plain_cp_coverage_core40',"等宽残差参照",GRAY,"D",":")]:
         ax.plot(RATES,d[key],label=label,color=c,marker=mark,ls=ls,lw=1.7,ms=5,mfc=BG)
     ax.axhline(.90,label="90% 名义目标",color=RED,ls="--",lw=1)
     ax.set_ylabel("覆盖率")
@@ -327,7 +327,7 @@ def dashboard(cal, eb, batch, demo):
     ax.yaxis.set_major_formatter(PercentFormatter(1,decimals=0))
     ax.legend(loc="lower center",bbox_to_anchor=(.5,1.01),ncol=3,columnspacing=1.,fontsize=8.6)
     ax = chart(fig,[.583,.548,.365,.181],True)
-    for key,label,c,mark,ls in [('mean_piw_core40',"Mask-Conditional",TEAL,"o","-"),('plain_cp_piw_core40',"普通 Split-CP",GRAY,"D","--")]:
+    for key,label,c,mark,ls in [('mean_piw_core40',"五折交叉校准",TEAL,"o","-"),('plain_cp_piw_core40',"等宽残差参照",GRAY,"D","--")]:
         ax.plot(RATES,d[key],label=label,color=c,marker=mark,ls=ls,lw=1.7,ms=5)
     ax.set_ylabel("平均区间宽度 PIW")
     ax.legend(loc="upper center",bbox_to_anchor=(.50,1.19),ncol=2,fontsize=8.5)

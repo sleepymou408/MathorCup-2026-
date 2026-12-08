@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "utc": "2026-12-08T03:21:29.335930+00:00",
+  "utc": "2026-12-08T06:10:32.419040+00:00",
   "require_full_15_folds": true,
   "n_folds_detected": 15,
   "checks": {
@@ -70,6 +70,32 @@
           "q2/r3_report.py",
           "q2/r3_screen.py",
           "q2/r3_screen2.py",
+          "q2/r4_beer_resampling.py",
+          "q2/r4_bundle.py",
+          "q2/r4_cal.py",
+          "q2/r4_caldata.py",
+          "q2/r4_caldev.py",
+          "q2/r4_case_evidence.py",
+          "q2/r4_combined_dev.py",
+          "q2/r4_conditional.py",
+          "q2/r4_cost_plot.py",
+          "q2/r4_cross.py",
+          "q2/r4_cross_plot.py",
+          "q2/r4_dev_inputs.py",
+          "q2/r4_dropout.py",
+          "q2/r4_figures.py",
+          "q2/r4_formal.py",
+          "q2/r4_heads.py",
+          "q2/r4_lock.py",
+          "q2/r4_pointdev.py",
+          "q2/r4_provenance.py",
+          "q2/r4_release.py",
+          "q2/r4_replay.py",
+          "q2/r4_report.py",
+          "q2/r4_screen_replay.py",
+          "q2/r4_style.py",
+          "q2/r4_triage.py",
+          "q2/r4_verify.py",
           "q2/round2_settings.py",
           "q2/round3_heads.py",
           "q2/round3_release.py",
@@ -137,7 +163,7 @@
             "seed + j"
           ],
           [
-            "q2/eval_instrument_block_missing.py:112",
+            "q2/eval_instrument_block_missing.py:113",
             "seed"
           ],
           [
@@ -321,11 +347,11 @@
             "self.random_state"
           ],
           [
-            "q2/q1_recipe_cross_check.py:255",
+            "q2/q1_recipe_cross_check.py:259",
             "GLOBAL_SEED + int(bid)"
           ],
           [
-            "q2/q1_recipe_cross_check.py:259",
+            "q2/q1_recipe_cross_check.py:263",
             "seed"
           ],
           [
@@ -362,6 +388,34 @@
           ],
           [
             "q2/r3_screen2.py:23",
+            "seed"
+          ],
+          [
+            "q2/r4_beer_resampling.py:11",
+            "GLOBAL_SEED"
+          ],
+          [
+            "q2/r4_caldata.py:48",
+            "GLOBAL_SEED + 101 * i"
+          ],
+          [
+            "q2/r4_caldata.py:28",
+            "seed"
+          ],
+          [
+            "q2/r4_caldata.py:18",
+            "seed + 421"
+          ],
+          [
+            "q2/r4_dropout.py:25",
+            "seed + 193"
+          ],
+          [
+            "q2/r4_dropout.py:27",
+            "seed"
+          ],
+          [
+            "q2/r4_style.py:20",
             "seed"
           ],
           [
@@ -471,8 +525,20 @@
             "map"
           ],
           [
-            "q2/eval_instrument_block_missing.py:210",
+            "q2/eval_instrument_block_missing.py:216",
             "set_index"
+          ],
+          [
+            "q2/eval_instrument_block_missing.py:130",
+            "map"
+          ],
+          [
+            "q2/eval_instrument_block_missing.py:131",
+            "map"
+          ],
+          [
+            "q2/eval_instrument_block_missing.py:131",
+            "map"
           ],
           [
             "q2/optional_residual_mae.py:304",
@@ -588,6 +654,162 @@
           ],
           [
             "q2/r3_report.py:75",
+            "set_index"
+          ],
+          [
+            "q2/r4_beer_resampling.py:31",
+            "sort_index"
+          ],
+          [
+            "q2/r4_caldata.py:62",
+            "map"
+          ],
+          [
+            "q2/r4_caldev.py:16",
+            "array_equal"
+          ],
+          [
+            "q2/r4_case_evidence.py:10",
+            "set_index"
+          ],
+          [
+            "q2/r4_combined_dev.py:19",
+            "array_equal"
+          ],
+          [
+            "q2/r4_cost_plot.py:19",
+            "set_index"
+          ],
+          [
+            "q2/r4_cross.py:57",
+            "set_index"
+          ],
+          [
+            "q2/r4_cross.py:58",
+            "set_index"
+          ],
+          [
+            "q2/r4_cross.py:26",
+            "map"
+          ],
+          [
+            "q2/r4_cross_plot.py:19",
+            "set_index"
+          ],
+          [
+            "q2/r4_cross_plot.py:22",
+            "set_index"
+          ],
+          [
+            "q2/r4_formal.py:63",
+            "map"
+          ],
+          [
+            "q2/r4_lock.py:12",
+            "set_index"
+          ],
+          [
+            "q2/r4_lock.py:12",
+            "set_index"
+          ],
+          [
+            "q2/r4_pointdev.py:24",
+            "array_equal"
+          ],
+          [
+            "q2/r4_pointdev.py:24",
+            "array_equal"
+          ],
+          [
+            "q2/r4_replay.py:14",
+            "sort_index"
+          ],
+          [
+            "q2/r4_replay.py:14",
+            "set_index"
+          ],
+          [
+            "q2/r4_report.py:9",
+            "set_index"
+          ],
+          [
+            "q2/r4_report.py:9",
+            "set_index"
+          ],
+          [
+            "q2/r4_report.py:30",
+            "set_index"
+          ],
+          [
+            "q2/r4_report.py:30",
+            "set_index"
+          ],
+          [
+            "q2/r4_report.py:50",
+            "set_index"
+          ],
+          [
+            "q2/r4_report.py:50",
+            "set_index"
+          ],
+          [
+            "q2/r4_report.py:65",
+            "set_index"
+          ],
+          [
+            "q2/r4_report.py:65",
+            "set_index"
+          ],
+          [
+            "q2/r4_report.py:45",
+            "set_index"
+          ],
+          [
+            "q2/r4_report.py:76",
+            "sort_values"
+          ],
+          [
+            "q2/r4_report.py:15",
+            "map"
+          ],
+          [
+            "q2/r4_triage.py:29",
+            "set_index"
+          ],
+          [
+            "q2/r4_verify.py:19",
+            "merge"
+          ],
+          [
+            "q2/r4_verify.py:66",
+            "set_index"
+          ],
+          [
+            "q2/r4_verify.py:98",
+            "set_index"
+          ],
+          [
+            "q2/r4_verify.py:122",
+            "merge"
+          ],
+          [
+            "q2/r4_verify.py:125",
+            "set_index"
+          ],
+          [
+            "q2/r4_verify.py:128",
+            "set_index"
+          ],
+          [
+            "q2/r4_verify.py:129",
+            "array_equal"
+          ],
+          [
+            "q2/r4_verify.py:130",
+            "array_equal"
+          ],
+          [
+            "q2/r4_verify.py:136",
             "set_index"
           ],
           [
@@ -749,6 +971,90 @@
           "q2/r3_screen2.py": [
             "PROJECT_ROOT"
           ],
+          "q2/r4_beer_resampling.py": [
+            "OUTPUT_Q2_DIR",
+            "GLOBAL_SEED"
+          ],
+          "q2/r4_bundle.py": [
+            "OUTPUT_Q2_DIR",
+            "PROJECT_ROOT"
+          ],
+          "q2/r4_cal.py": [
+            "CONFORMAL_ALPHA"
+          ],
+          "q2/r4_caldata.py": [
+            "GLOBAL_SEED",
+            "MISSING_RATES",
+            "OUTPUT_Q2_DIR"
+          ],
+          "q2/r4_caldev.py": [
+            "OUTPUT_Q2_DIR"
+          ],
+          "q2/r4_case_evidence.py": [
+            "OUTPUT_Q2_DIR",
+            "SENS_50",
+            "DEFECT_5_SENSORY"
+          ],
+          "q2/r4_combined_dev.py": [
+            "OUTPUT_Q2_DIR"
+          ],
+          "q2/r4_conditional.py": [],
+          "q2/r4_cost_plot.py": [
+            "OUTPUT_Q2_DIR"
+          ],
+          "q2/r4_cross.py": [
+            "OUTPUT_Q2_DIR"
+          ],
+          "q2/r4_cross_plot.py": [
+            "OUTPUT_Q2_DIR"
+          ],
+          "q2/r4_dev_inputs.py": [
+            "PROJECT_ROOT",
+            "OUTPUT_Q2_DIR"
+          ],
+          "q2/r4_dropout.py": [],
+          "q2/r4_figures.py": [
+            "OUTPUT_Q2_DIR"
+          ],
+          "q2/r4_formal.py": [
+            "PROJECT_ROOT",
+            "OUTPUT_Q2_DIR"
+          ],
+          "q2/r4_heads.py": [
+            "LOG10_37",
+            "IDENTITY_33"
+          ],
+          "q2/r4_lock.py": [
+            "OUTPUT_Q2_DIR"
+          ],
+          "q2/r4_pointdev.py": [
+            "OUTPUT_Q2_DIR"
+          ],
+          "q2/r4_provenance.py": [
+            "PROJECT_ROOT",
+            "OUTPUT_Q2_DIR",
+            "DATA_DIR"
+          ],
+          "q2/r4_release.py": [
+            "OUTPUT_Q2_DIR"
+          ],
+          "q2/r4_replay.py": [
+            "OUTPUT_Q2_DIR"
+          ],
+          "q2/r4_report.py": [
+            "OUTPUT_Q2_DIR"
+          ],
+          "q2/r4_screen_replay.py": [
+            "OUTPUT_Q2_DIR"
+          ],
+          "q2/r4_style.py": [],
+          "q2/r4_triage.py": [
+            "OUTPUT_Q2_DIR"
+          ],
+          "q2/r4_verify.py": [
+            "PROJECT_ROOT",
+            "OUTPUT_Q2_DIR"
+          ],
           "q2/round2_settings.py": [],
           "q2/round3_heads.py": [
             "COARSE_MAP_Q2_22",
@@ -838,6 +1144,18 @@
           [
             "q2/r3_honest.py:53",
             "seed + 19"
+          ],
+          [
+            "q2/r4_caldata.py:23",
+            "seed + 109"
+          ],
+          [
+            "q2/r4_dropout.py:21",
+            "seed + 411"
+          ],
+          [
+            "q2/r4_style.py:13",
+            "seed + 411"
           ],
           [
             "q2/round3_heads.py:76",
@@ -978,7 +1296,7 @@
         "train_unchanged": true,
         "test_X_changed_cells": 11536,
         "test_Y_changed_cells": 2442,
-        "prior_note": "Round 3 的图估计仅使用当前拟合折。A3 在内外折重建 Spearman/Louvain；Full 同样折内建图，包含在 Rep-0 锁定的额外估计与预测头。2.csv 仅作审计或定义仪器压力测试。",
+        "prior_note": "Round 4 的 Full 与 A3 均在训练折内建图。所有校准成员重建自身的图和预处理，附件 2 只用于审计与固定仪器掉线掩码。",
         "scope": "执行真实 A3 外折取数与建图路径，仅拟合指定三组件，不训练多任务预测头或审计内折 OOF 独立性。",
         "train_graph_edges": 1587,
         "train_graph_communities": 8,
@@ -1261,36 +1579,36 @@
         "wilcoxon_note": "同一缺失档按 split_id 与 mcar_rep 一一配对。少于 5 对或全近零差按导出约定记 1。同折掩码重复不独立。",
         "Full_minus_A3_means": {
           "0.0": {
-            "style_top1": -0.001333333333333342,
-            "core40_mae": 2.8430300309312263e-05,
-            "core40_r2": -1.7100391478417722e-05,
-            "defect_roc_auc": 0.001802207110778653,
-            "style_macro_f1": -0.013204164559290325,
-            "full50_mae": -5.3594157081375084e-05
+            "style_top1": 0.013333333333333338,
+            "core40_mae": 0.00013273012102440844,
+            "core40_r2": 0.0005428818661565286,
+            "defect_roc_auc": 0.006363949231146293,
+            "style_macro_f1": -0.015888770076981255,
+            "full50_mae": -1.100599129904382e-05
           },
           "0.3": {
-            "style_top1": 0.0023999999999999994,
-            "core40_mae": -1.2111988840486366e-05,
-            "core40_r2": 9.300465570571847e-05,
-            "defect_roc_auc": 0.009668611071494644,
-            "style_macro_f1": -0.010594558851759348,
-            "full50_mae": -0.0001016595009434207
+            "style_top1": 0.007199999999999995,
+            "core40_mae": 4.240471268458279e-05,
+            "core40_r2": 0.0009946370438918455,
+            "defect_roc_auc": 0.010922309184189086,
+            "style_macro_f1": -0.019807347946707046,
+            "full50_mae": -4.534074108264896e-05
           },
           "0.5": {
-            "style_top1": -0.001333333333333339,
-            "core40_mae": -0.00031586706414439206,
-            "core40_r2": 0.0005239140204742473,
-            "defect_roc_auc": 0.007091427832211905,
-            "style_macro_f1": -0.015393657875691842,
-            "full50_mae": -0.0003986883268778503
+            "style_top1": -0.00026666666666666836,
+            "core40_mae": -0.0002564852201852815,
+            "core40_r2": 0.0011598868653002778,
+            "defect_roc_auc": 0.007076979124351145,
+            "style_macro_f1": -0.02268222248085008,
+            "full50_mae": -0.00030806966389236524
           },
           "0.7": {
-            "style_top1": 0.007733333333333334,
-            "core40_mae": -0.0006298567784694294,
-            "core40_r2": 0.0015937805870356717,
-            "defect_roc_auc": 0.003619953586841046,
-            "style_macro_f1": -0.0025262791273875035,
-            "full50_mae": -0.0007025783306312598
+            "style_top1": 0.008000000000000002,
+            "core40_mae": -0.000668932761609058,
+            "core40_r2": 0.003224818454417545,
+            "defect_roc_auc": 0.006380173879968678,
+            "style_macro_f1": -0.0022994494268735927,
+            "full50_mae": -0.0006834583017579717
           }
         }
       }
@@ -1302,36 +1620,36 @@
       "evidence": {
         "calibration_rows": 4,
         "eb_rows": 16,
-        "oof_note": "Full 的区间、RAPS 和分流阈值使用独立啤酒校准。主点估计可用外折全部训练酒，区间取保留校准模型区间与主点估计的包络。覆盖为当前内部 CV 的实测值。",
+        "oof_note": "Full 按啤酒做五折交叉拟合，每款训练酒仅由未见过它的成员打分。分位区间、RAPS 与三色分流报告内部实测覆盖，不宣称多输出联合覆盖的有限样本保证。",
         "triage_sum_max_abs_error": 0.0,
         "by_rate": [
           {
             "missing_rate": 0.0,
-            "marginal_coverage_core40": 0.9126,
-            "joint_coverage_core40": 0.9253333333333333,
-            "mean_piw_core40": 1.4902430385624723,
-            "mean_joint_piw_core40": 5.450093678173274
+            "marginal_coverage_core40": 0.9199333333333333,
+            "joint_coverage_core40": 0.9306666666666666,
+            "mean_piw_core40": 1.4453625473427605,
+            "mean_joint_piw_core40": 4.759708450942228
           },
           {
             "missing_rate": 0.3,
-            "marginal_coverage_core40": 0.9112533333333332,
-            "joint_coverage_core40": 0.9269333333333333,
-            "mean_piw_core40": 1.474496990011793,
-            "mean_joint_piw_core40": 5.4733158882167645
+            "marginal_coverage_core40": 0.91806,
+            "joint_coverage_core40": 0.9285333333333333,
+            "mean_piw_core40": 1.4304405395440751,
+            "mean_joint_piw_core40": 4.806529674774015
           },
           {
             "missing_rate": 0.5,
-            "marginal_coverage_core40": 0.91132,
-            "joint_coverage_core40": 0.9250666666666666,
-            "mean_piw_core40": 1.4839763444926852,
-            "mean_joint_piw_core40": 5.568764133308897
+            "marginal_coverage_core40": 0.9170066666666666,
+            "joint_coverage_core40": 0.9279999999999999,
+            "mean_piw_core40": 1.4352581473456305,
+            "mean_joint_piw_core40": 4.861717989677363
           },
           {
             "missing_rate": 0.7,
-            "marginal_coverage_core40": 0.91274,
-            "joint_coverage_core40": 0.9234666666666668,
-            "mean_piw_core40": 1.5140146145585844,
-            "mean_joint_piw_core40": 5.7248328674197255
+            "marginal_coverage_core40": 0.9158133333333335,
+            "joint_coverage_core40": 0.9301333333333334,
+            "mean_piw_core40": 1.4512291604638847,
+            "mean_joint_piw_core40": 5.002249837587613
           }
         ]
       }
@@ -1369,10 +1687,10 @@
             "verified_missing": 3
           },
           {
-            "beer": 152,
-            "split": "r0_f1",
+            "beer": 77,
+            "split": "r0_f2",
             "intervals": 10,
-            "missing": 102,
+            "missing": 121,
             "retests": 3,
             "verified_missing": 3
           }
@@ -1388,46 +1706,72 @@
   },
   "changed_inputs": [],
   "input_sha256": {
-    "outputs/q2/q2_fold_level_records.csv": "072f0c997f7e30cc62ee4cf1f1db8daebfa6e34d8837d507e6e195fd123a6910",
-    "outputs/q2/q2_cv_metrics_by_missing_rate.csv": "fdaf05d320724c533129ff6ac6fe74c6b031da1c2e2b9725c36202faf568fd3b",
-    "outputs/q2/q2_conformal_calibration.csv": "3e7c2b99b50a2be0b5e0ab43f37ca8d6f004050762c1b0691a695bea7dbb096f",
-    "outputs/q2/q2_style_eb_threshold_comparison.csv": "295a435d779c0631a627bfb8cb1f838c991bd949d876f01a0858b0bb40a2c6f8",
-    "outputs/q2/q2_batch_demo_cases.json": "a7e289a7c7dbf059ec7747b3d6cebef9919cd01229737ea747e109aec1d6aa0a",
+    "outputs/q2/q2_fold_level_records.csv": "ff9ec97d71166ca753f793227c547ba8a066d8c7237d2e283479c72db4978835",
+    "outputs/q2/q2_cv_metrics_by_missing_rate.csv": "36c41b6c9bb99b858912bdefd7d8bcabf12d6fb5a5b67f9d79e997323ecf22ac",
+    "outputs/q2/q2_conformal_calibration.csv": "8c76c11f82315cda1886ccf5b8d5a6a688e77bb3f6bfa3156c82425597d2f01c",
+    "outputs/q2/q2_style_eb_threshold_comparison.csv": "4788f2b5066c7a74686c29582997baf7176faf3acd7c038cb750a620a1d76507",
+    "outputs/q2/q2_batch_demo_cases.json": "a3a70591863adfdd23e94f76608ae830c1fd13acecf738cd7e3d81f73a9c2708",
     "q2/__init__.py": "89a7becc89be9d29e7dd24972a1a420ac1366e20b5709ccaca94a8575d655ccc",
     "q2/compare_round2.py": "ecf2e60d457b492aefbc49f5c86c0b7575dd8ff72bb7203ad14f38929d4b1a4e",
     "q2/conformal_engine.py": "e4b4da610932bfc17bead6fb6593ff6078c4448e0fb96ca5dc103e55d39ecd6b",
-    "q2/copula_imputer.py": "8b65669252ecc992660c3abe09f9f22207d4afcb0887c5cf375cd2e420f24240",
+    "q2/copula_imputer.py": "6cb880f92b5b8a954b3b567fe4191edeaef9285634669a0e8ff9ebad4a8b0573",
     "q2/eb_defect_risk.py": "3c0ffb2ab4d3dc97850483e7068618a5707cb2f1b69390e901560f26f8eba23f",
-    "q2/eval_instrument_block_missing.py": "76ca23bb84727ade97df2256d3207fc0cbe3ea287e2ffac4b32b87c64e12033c",
+    "q2/eval_instrument_block_missing.py": "6ff8adfca64781a6d9679145e4f1b8e6a5cb402055a75537b9a1589178267a72",
     "q2/eval_round2_controls.py": "5eb450cb2ff625d9a720e0bbd21876775d75be9951061184e7e064f443833f0f",
     "q2/inspect_beer57.py": "4d8f4cc2abd88e0a6dfd9542238fb97a4f86c1497c99e01c4c943b2f20e4b9e3",
     "q2/metrics_utils.py": "ce18d931ef7ec716a38d0d4180aa958f30c0bbd632052916fee212c63e947ec1",
     "q2/multitask_models.py": "5977e3c6bb7bb7fb5f8ac8c75daf703dfb60aa7eecf517c6be89b2074c2d9907",
     "q2/optional_residual_mae.py": "e6dfb219eb49a77f6d906872dbffdf5182bca01d037f9e2bd4977b02d6ebd241",
     "q2/panel.py": "95da79c302090b34d798ab7e94e14dedfed80746986f73baf3bd4cf2601387ef",
-    "q2/plot_q2_figures.py": "dca99ce5a42f60bbc120b1d631a2716e256e12ac7d5a23a508c48d543904f7f5",
+    "q2/plot_q2_figures.py": "1be082b18b899e9828ef4d7a20be5b0e7af650e5dba376640accfc51733c2cc4",
     "q2/plot_round2_industrial.py": "cf08d1fc0d0e86f01cdc2cb3ce5587bb43bd59d6755e2f6d4f09fd91183b9f52",
-    "q2/q1_recipe_cross_check.py": "7f5a7e30afc09ad67135a028348fe1cfc735e745c79f6e955ce4e2ba40bcfefb",
+    "q2/q1_recipe_cross_check.py": "fcbce89fe9aa1a0d6c3d4f475f59bb1dc7e5866e8243e91c59f5d184f970997b",
     "q2/r3_bundle.py": "131384a09b27d36af1c4f40ac4692e08429d02056588b9a112379b0bf548fb49",
     "q2/r3_cache.py": "86998c4b49adc8170086ab6b56894107714ff4f0da74b28fb9bb9683047f411b",
     "q2/r3_case_evidence.py": "e2b10dd4f48f23a2af2745c523f49b6b88ff916a426a3a0a19db8fb988953d67",
-    "q2/r3_comparison.py": "91f7bc774d0bafa0b0ba90fee9cd65c3c1b0d557d9259d632be97a8c398cbafc",
+    "q2/r3_comparison.py": "2b360d3b628137513cd358af616f041af32f6146f22f2d88d70139befbe6309c",
     "q2/r3_cross.py": "7e4fcedce51cf0504898b2edd7ba21a8fda770131fb13945d1108a759006fde0",
-    "q2/r3_cross_plot.py": "e2d1157b0f7c8dc9e49d1ac1be004558e53750cf03e821d6c69f23df595c5743",
-    "q2/r3_dev_ledger.py": "877e667518d401784de40e0ba1c5199e1aff3718b09d0fe39b7d1d0d9d2e3bf7",
+    "q2/r3_cross_plot.py": "f3a51dd4604459df89ee48dd63b4558d1618bc9771256cc4208eb67e96ef0413",
+    "q2/r3_dev_ledger.py": "b1ea5fed169c475bd578d0f92877d52a4e9af6f75b26c3e490863767a867ff0a",
     "q2/r3_environment.py": "5dffdb06016c075e5e588c32ba0f1fdee413dc1911695ebec8f536401e1853ff",
     "q2/r3_figures.py": "b7447e18148a7ce2c3794736e407f00b0ce62751ce6799482d01b46bab8f3584",
     "q2/r3_formal.py": "e241fb1fc0fce1eda37883a912eb06e0acfa6ab9605937f11bcc93d19f39a96e",
     "q2/r3_honest.py": "c4acb9ae6dfe8e7b8a21641561729cdf3ec48832e917a22ae1159f8534c38ce9",
-    "q2/r3_policy.py": "7feebb208697cac6666a23a58a19a4d25b12c45c25fe368c1e1d260737b291ee",
-    "q2/r3_replay.py": "c049fbaa26b5dd315d1b142b1f6289941eaaf6b6e958b66bb8b6ffd5523b34b5",
+    "q2/r3_policy.py": "6f120ae5fbc1473720becfd815d419e44e4aad4bdc29f46fb39eb59207e8fcd6",
+    "q2/r3_replay.py": "56e383079569ceabc38f339e7653ccb7a16464a23965a83d0887ffa95fa09a22",
     "q2/r3_report.py": "5a840e0f53d02f98a3abe21f32b69bcd8446ba1499a2c82f445dd1a49463751d",
     "q2/r3_screen.py": "69659f27f0da42611e1d54a0c0d703e5c48115cef1fc08c6c43e5c1308aa1f6b",
-    "q2/r3_screen2.py": "fdc3bda3bb8d547b64fadfe1da0f38bf2534e5af031783cdf9ad67f86581ec72",
+    "q2/r3_screen2.py": "00314f91786418fa71d2add9296609d9827782c78bf777df3677995e32e67bb3",
+    "q2/r4_beer_resampling.py": "a665123de580d97be75c0a9cf1cef5229eb47e5a35ae13aa995973c4872aa9d4",
+    "q2/r4_bundle.py": "d05313a61ed8b94dd2d00cba0ad373bc69f88193edfa44bfb988beb499cfd6d4",
+    "q2/r4_cal.py": "acbe91a7b2792fe44d4df883128b037feb5a1ed554c6877aca3fb94a6e0a644b",
+    "q2/r4_caldata.py": "e3c45a165fe2f178f39e1d08510ae70ed0a33b711ed628837d98adb54944bee2",
+    "q2/r4_caldev.py": "7712b3869c4aeedb32eeb235dd06a66fb713efd39b1d1eb784cab687b6af0c81",
+    "q2/r4_case_evidence.py": "90982d413f94b0bf3b455084a402c477c7f4f64ab19cff6914852f489f15bcae",
+    "q2/r4_combined_dev.py": "2e5725618fd5f01cf25f492135eeb87ce3f5dce8ae1dc2a2fc708a3dedd6b3b6",
+    "q2/r4_conditional.py": "1faa55bac774cf73080d5e1733a538202863df28aa6bd30c7a7d187dd25c9ba2",
+    "q2/r4_cost_plot.py": "39a2d01bd90c2b233d58ac33ff53f4a941aeed8a6d7d4a6df1e4b4a03b85fbef",
+    "q2/r4_cross.py": "32a7e19469a63a2d1095ce77ff6806e7160d2cd27a18b507e9901b636d49d4f4",
+    "q2/r4_cross_plot.py": "0dc8361f70267c03add047b1c98523dc2e70a84644b8af69a29a92fc282d23a6",
+    "q2/r4_dev_inputs.py": "c27094d9adc7fd2bff2a8bf96b38f301c4d50fefa41133c1edbfd6d7526623a7",
+    "q2/r4_dropout.py": "4c26385a4f730084dd2bfdff2bd803dc62c738b4f6311142cde4ed182efbade7",
+    "q2/r4_figures.py": "b2098295a2b27a8415c1f6f7b3bf5183d666c2e81bed10d54d478c2db0ebdb2f",
+    "q2/r4_formal.py": "6d1f16f71ca9d228b1520468d79a29f02d09a134cedfc8c3780918d19ee4ae1f",
+    "q2/r4_heads.py": "9be714dd57f84798b73ad7ba2ea399673f887d9b53c13678c69e765737a9c114",
+    "q2/r4_lock.py": "b850380e90818c54eed22c5803e73e15ab529a3842375d3442e5ba6488447e19",
+    "q2/r4_pointdev.py": "0416d312ce9409fcae4e6fccc4a31ea2692cf320585b92e0b0b58a9aa78c90f3",
+    "q2/r4_provenance.py": "14a9f20d32ffa1f2ff16504c177d54871ac694645e42b8f77af614c2f844e4a3",
+    "q2/r4_release.py": "0064bfb0d7118c3babb1c5a80dfb7acacec70120e5fbfe4a365b2d826c6ba720",
+    "q2/r4_replay.py": "838be761d8648d2d77576a798f2298f4e6a3f404e965087233c8ccf6d7de2773",
+    "q2/r4_report.py": "04a2dbe1f2ce2d8d48d57bdab12612462237c398c8205847799603cc8b5219e2",
+    "q2/r4_screen_replay.py": "e79290698e416ab1d5740207663fe3abf11e19149174567154dd3ee0f93c440a",
+    "q2/r4_style.py": "395a975f29f54017349df6aa1b9268adfb75f45bd434e0fc0604a11c0d76fe13",
+    "q2/r4_triage.py": "f39c8656ed5a49d5ed6648bcd4457e674a3e1e6b59c88972a0efc6ea88b3225f",
+    "q2/r4_verify.py": "6080586c6b040755e11fa29324ab4358a2fe338ea2b7490c71ee8710461d74f5",
     "q2/round2_settings.py": "99c3dedf45441550764cdabf521e8d4e40a374e078096465b4290d6956fd4df0",
-    "q2/round3_heads.py": "c348469471287b66c029177047a9d314e637881885d03f2b166499e2b93a10cf",
-    "q2/round3_release.py": "0c612adc78cedb88c7080962bc8f187d30b2afed65572aace2878dc47b53d077",
-    "q2/run_q2.py": "2b5750e2feddb225d360a39085aa61048bcbada8433eee3406b6f93a9d81e0b4",
+    "q2/round3_heads.py": "1253e7b59a84f4bf412575c6369ff75dec8df006b01a4b592545d1bfe7489f0e",
+    "q2/round3_release.py": "adb5a5443e9c94274a318672ffdde499c2f7a746ed509b1f65e494f87956f5e3",
+    "q2/run_q2.py": "1d4754dba2f56e7be8d83f4c0b99328b6de9b6e3edb6410d1e598cd004a60465",
     "q2/sensory_specialists.py": "0774cc80aa27bde3694157eac2b46745a548e13f0b3b035b716de240b85c8258",
     "q2/smoke_test_fold0.py": "e8a8ca784f16c3d74e024a7454a524bcd54712ed1488a3780a2ed99fbcfd0393",
     "q2/style_specialist.py": "053f43c89a7bb9371049b201b74ccc8b8ac33bc59d4a4cfb5f3999d7a4227890",

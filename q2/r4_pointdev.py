@@ -31,8 +31,8 @@ def run(cache,conditional=False,drop=False,margin=False):
     task=MarginStyle().fit(*args,seed) if margin else DropExpert().fit(*args,seed) if drop else (Conditional() if conditional else TaskKernel()).fit(*args)
     for (r,m),(x,z) in data['rec'].items():
         a=task.predict(x); old=p.point(x,z)
-        for kind in (('control','conditional') if conditional else ('control','kernel','marker')):
-            for v in ([0.] if kind=='control' else [.15,.30,.42] if kind in ('kernel','conditional') else [.10,.22,.35]):
+        for kind in (('control','conditional') if conditional else ('null','kernel','marker')):
+            for v in ([0.] if kind in ('null','control') else [.15,.30,.42] if kind in ('kernel','conditional') else [.10,.22,.35]):
                 weights=[v]*5+[0.] if kind=='kernel' else [0.]*5+[v]
                 zz,un,_,p5=apply_cond(old,a,([0.,v,0.] if margin else [v]*3)) if conditional else change(old,a,weights)
                 metrics=evaluate_predictions(fi[te],zz['p_fine'],y[te],zz['y_sens'],ds.y_defect_union[te],un)
