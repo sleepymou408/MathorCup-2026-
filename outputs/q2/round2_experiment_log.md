@@ -81,3 +81,4 @@
 |[R2-61 release](round2_evidence/R2-61_release.zip)|KEEP|core40_r2_mean，0.2829/0.2644/0.2827/0.2443|仅 Core-40 混合 MAE 损失，十项排除维保持原目标。缺陷排序保持，感官两端进一步改善。|
 |[R2-62 redge20](round2_evidence/R2-62_redge20.zip)|REVERT|mean_set_size，3.4360/4.1227|最终风格骨干上 70% 覆盖 .9013；保留为无高缺失保护的配对参考。|
 |[R2-63 redge10](round2_evidence/R2-63_redge10.zip)|KEEP|mean_set_size，3.4360/4.2027|固定折内已选惩罚和分位数，仅在 70% 档减小交叉类的预测分数位置。额外 .080 个类别使覆盖增至 .9053。|
+|[R2-64 redge0](round2_evidence/R2-64_redge0.zip)|REVERT|mean_set_size，3.4360/4.2773|70% 进一步扩集到 4.277 只比 .10 边界多 .0013 覆盖，保留折中规则。|
