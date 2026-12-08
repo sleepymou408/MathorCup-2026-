@@ -4,6 +4,20 @@
 
 ---
 
+## 第二轮交付与复现
+
+本地分支 `q2/round2-breakthrough` 从 `739cfc2` 切出。[第二轮实验日志](outputs/q2/round2_experiment_log.md) 记录每个方向的筛选与验收。[三代同口径总表](outputs/q2/round2_full_comparison.csv) 和 [分重复核验](outputs/q2/round2_repeat_consistency.csv) 给出精确数值。论文正文仍保留原版。
+
+|环节|本轮实现与证据|
+|---|---|
+|风格|双空间层次分类结合 44 项面板原型及按实测通道计算的原型。RAPS 在 40 个训练啤酒上选取惩罚与温度，另 160 个训练啤酒产生分位数。[各折参数](outputs/q2/round2_fitted_parameters.csv)|
+|感官|原六成员加逐目标 RBF-SVR、六个评分块各自的树。50 个输出均使用分组 OOF 凸组合，Core-40 的损失兼顾平方误差与平滑绝对误差。|
+|缺陷|五项领域标记稀疏逻辑概率与原五风险按 45%/55% 混合，经广义 Noisy-OR 生成报告并保留逐项归因。直接并集融合单列验证，操作分流使用独立的基础风险。[策略对照](outputs/q2/round2_triage_policy_comparison.csv)|
+|区间|66 个训练啤酒拟合非负尺度，独立的 134 个训练啤酒校准分位数。Core-40 使用预测强度、Copula 方差及原六成员的分歧；联合带单独取分位数。OOF 结果只解释为本数据上的经验覆盖。|
+|生产附表|[仪器分块缺失](outputs/q2/q2_instrument_block_missing.csv) 和 [Mondrian 前沿](outputs/q2/q2_mondrian_alpha_frontier.csv) 均可追溯到每个留出折。基础化验只保留 15 列，严重程度超出 70% 的 MCAR 校准范围。|
+
+主表继续使用原列名，`aps_*` 在本分支指实际部署的 RAPS。`p_union_noisy_or` 为五项稀疏混合概率的广义 Noisy-OR，JSON 中的五项贡献对应这个分数。三色标签由独立的操作分数和类别条件分位数给出。以下“夜间优化分支”一节记录第一轮方法。
+
 ## 一、目录结构
 
 ```text
@@ -29,7 +43,7 @@ Mathorcup26_2/
     ├── q2_cv_metrics_by_missing_rate.csv      # 主结果表 1（6 模型 × 4 缺失档 + 70% PDR + Wilcoxon p）
     ├── q2_conformal_calibration.csv           # 主结果表 2（共形覆盖率、PIW、APS、Mondrian 三色分流）
     ├── q2_style_eb_threshold_comparison.csv   # 主结果表 3（统一阈值 vs 分层 EB 分风格阈值对比）
-    ├── q2_batch_demo_cases.json               # 50% 缺失样本外典型批次完整预警报告（Beer #2, #40, #223, #57）
+    ├── q2_batch_demo_cases.json               # 50% 缺失样本外典型批次完整预警报告（优先 #2、#40、#223，另按规则选留出案例）
     ├── q2_kaggle_sanity_check.json            # Kaggle 5,558 款啤酒独立跨库宏观一致性校验
     ├── q2_fold_level_records.csv              # 1,440 组折级明细记录（供复算与统计检验）
     ├── q2_audit_report.json / q2_audit_summary.md  # 15 折独立机审报告（0 ERROR）
@@ -46,24 +60,27 @@ Mathorcup26_2/
 环境要求：Python 3.11+（本仓库测试于 Python 3.14.7），依赖 `numpy`, `pandas`, `scipy`, `scikit-learn`, `lightgbm`, `torch`, `networkx`, `matplotlib`, `openpyxl`。
 
 ```powershell
-# 1. 运行全量 15 折 x 5 MCAR x 4 缺失档 x 6 模型主实验（约 14 分钟）
-.\.venv\Scripts\python.exe -m q2.run_q2 --modes B0,A1,Full,A3,Full_ResMAE,Tabular_MAE --mcar-repeats 5
+# 1. 运行全量 15 折 x 5 MCAR x 4 缺失档 x 6 模型主实验，并复用模型输出工业压力测试
+.\.venv\Scripts\python.exe -m q2.run_q2 --modes B0,A1,Full,A3,Full_ResMAE,Tabular_MAE --mcar-repeats 5 --supplemental
+.\.venv\Scripts\python.exe -m q2.eval_instrument_block_missing
+.\.venv\Scripts\python.exe -m q2.compare_round2
 
-# （可选）快速 1 折冒烟验证（约 35 秒）
-.\.venv\Scripts\python.exe -m q2.run_q2 --modes B0,A1,Full,A3 --max-folds 1 --mcar-repeats 2
+# （可选）快速 1 折冒烟验证，输出到独立预览目录
+.\.venv\Scripts\python.exe -m q2.run_q2 --modes B0,A1,Full,A3 --max-folds 1 --mcar-repeats 2 --out-dir outputs/q2/_round2/smoke
 
 # 2. 渲染正式版 300 DPI 三大图（PNG + 矢量 PDF）
 .\.venv\Scripts\python.exe -m q2.plot_q2_figures
 
-# 3. 运行严格 15 折独立防泄露与数学一致性机审
+# 3. 运行严格 15 折独立防泄露、数学一致性机审与回归测试
 .\.venv\Scripts\python.exe -m q2.audit_q2_integrity --require-full-15-folds
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 
 # 4. （合稿联动）问题一交付 outputs/q1/q1_counterfactual_recipes.csv 后一键跨模型校验
 .\.venv\Scripts\python.exe -m q2.q1_recipe_cross_check
 ```
 
 
-## 夜间优化分支的复现与验收
+## 第一轮夜间优化分支的复现与验收
 
 本地分支 `q2/overnight-opt` 的完整消融与结果在 [晨间实验日志](outputs/q2/overnight_experiment_log.md)。[四档全量对照](outputs/q2/overnight_full_comparison.csv) 分开列出原版、仅修正协议和最终模型。[快筛证据包](outputs/q2/overnight_ablation_evidence.zip) 包含逐折记录、候选源代码补丁和 SHA-256 清单。论文正文保留旧版数值。
 
