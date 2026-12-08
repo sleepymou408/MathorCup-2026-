@@ -83,3 +83,4 @@
 |[R2-63 redge10](round2_evidence/R2-63_redge10.zip)|KEEP|mean_set_size，3.4360/4.2027|固定折内已选惩罚和分位数，仅在 70% 档减小交叉类的预测分数位置。额外 .080 个类别使覆盖增至 .9053。|
 |[R2-64 redge0](round2_evidence/R2-64_redge0.zip)|REVERT|mean_set_size，3.4360/4.2773|70% 进一步扩集到 4.277 只比 .10 边界多 .0013 覆盖，保留折中规则。|
 |[R2-65 innergraph](round2_evidence/R2-65_innergraph.zip)|KEEP|core40_r2_mean，0.2829/0.2644/0.2828/0.2446|A3 的五个内折在各自 160 款训练酒上重算相关图，所有内折独立选 Copula 收缩强度。较旧内折 A3 的风险 AUC 小幅下降，如实保留更严格的校准条件。|
+|[R2-66 crosspost](round2_evidence/R2-66_crosspost.zip)|KEEP|core40_r2_mean，0.2829/0.2644/0.2827/0.2443|在内层留出啤酒上使用交叉拟合的感官后校正及温度，完整谱点预测保持，区间校准不再使用该行的后校正训练标签。|
