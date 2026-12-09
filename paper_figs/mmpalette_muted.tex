@@ -1,0 +1,116 @@
+% =====================================================================
+%  mmpalette_muted.tex —— 复赛三张流程架构图的"淡雅期刊版"配色
+%  依据：图像资源最终调整依据/01_流程图（图1/图2/图5/图8）
+%  取色：直接从参考 PNG（16.00 cm @ 600 dpi）逐像素采样，非目测
+%    · 填充一律淡彩（明度 ≈ 93%），描边一律同色系深色、0.55 pt
+%    · 标题带 = 同色系再压一档的浅灰彩，与正文之间一条 0.45 pt 细线
+%    · 全图不出现纯黑粗框；正文墨色 #1A1A1A
+%  语义不变：蓝=问题一 绿=问题二 橄榄绿=统一验证 灰=数据
+%            琥珀=主路径 砖红=约束/判定/对照
+% =====================================================================
+
+% ---------- 采样自参考图的实际色值 ----------
+\definecolor{mmInk}{HTML}{1A1A1A}      % 正文墨色
+\definecolor{mmLine}{HTML}{3C3C3C}     % 箭头 / 次要线
+
+\definecolor{sQone}{HTML}{1F5C7A}      % 问题一 描边 / 标题
+\definecolor{fQone}{HTML}{E1EDF5}      % 问题一 填充
+\definecolor{bQone}{HTML}{E0E8EC}      % 问题一 标题带
+
+\definecolor{sQtwo}{HTML}{1D6B5A}      % 问题二 描边 / 标题
+\definecolor{fQtwo}{HTML}{E0F0EA}      % 问题二 填充
+\definecolor{bQtwo}{HTML}{DFEAE8}      % 问题二 标题带
+
+\definecolor{sVal}{HTML}{4A6B22}       % 统一验证 描边 / 标题
+\definecolor{fVal}{HTML}{ECF0E0}       % 统一验证 填充
+\definecolor{bVal}{HTML}{E4E9DE}       % 统一验证 标题带
+
+\definecolor{sNeu}{HTML}{46545F}       % 数据 描边 / 标题
+\definecolor{fNeu}{HTML}{EDEFF1}       % 数据 填充
+\definecolor{bNeu}{HTML}{E9EBEC}       % 数据 标题带
+
+\definecolor{sPri}{HTML}{A86018}       % 主路径 描边 / 标题
+\definecolor{fPri}{HTML}{F8E8D4}       % 主路径 填充
+\definecolor{bPri}{HTML}{F2DFC4}       % 主路径 标题带
+
+\definecolor{sCon}{HTML}{88382C}       % 约束 / 判定 / 对照
+\definecolor{fCon}{HTML}{F8E4DC}
+\definecolor{bCon}{HTML}{F2D6CC}
+
+% ---------- 版面 ----------
+\tikzset{
+  % 节点内文字：中文宋体 + Times 数学，行距压紧
+  mmTxt/.style={align=center, text=mmInk, inner sep=0pt,
+                execute at begin node={\baselineskip=1.16em}},
+  mmBody/.style={mmTxt, font=\scriptsize},
+  mmBodyL/.style={mmTxt, font=\scriptsize, align=left},
+  mmCap/.style={font=\tiny, text=mmLine, inner sep=1pt},
+  mmCapM/.style={font=\scriptsize, text=mmLine, inner sep=1pt},
+  % 标题带文字
+  mmHeadTxt/.style={font=\scriptsize\bfseries, inner sep=0pt},
+  mmHeadTxtL/.style={font=\footnotesize\bfseries, inner sep=0pt},
+  % 细圆角方框（正文块）
+  mmBoxQ1/.style={draw=sQone, fill=fQone, line width=0.55pt, rounded corners=1.2pt},
+  mmBoxQ2/.style={draw=sQtwo, fill=fQtwo, line width=0.55pt, rounded corners=1.2pt},
+  mmBoxVal/.style={draw=sVal, fill=fVal, line width=0.55pt, rounded corners=1.2pt},
+  mmBoxNeu/.style={draw=sNeu, fill=fNeu, line width=0.55pt, rounded corners=1.2pt},
+  mmBoxPri/.style={draw=sPri, fill=fPri, line width=0.55pt, rounded corners=1.2pt},
+  mmBoxCon/.style={draw=sCon, fill=fCon, line width=0.55pt, rounded corners=1.2pt},
+  mmBoxQ1s/.style={draw=sQone!75, fill=fQone!55, line width=0.45pt, rounded corners=1.2pt},
+  mmBoxQ2s/.style={draw=sQtwo!75, fill=fQtwo!55, line width=0.45pt, rounded corners=1.2pt},
+  mmBoxVals/.style={draw=sVal!80, fill=fVal!70, line width=0.45pt, rounded corners=1.2pt},
+  % 箭头：细线 + 小实心三角
+  mmFlow/.style={-{Stealth[length=1.7mm,width=1.25mm]}, draw=mmLine, line width=0.5pt},
+  mmFlowThin/.style={mmFlow, line width=0.4pt},
+  mmFlowQ1/.style={mmFlow, draw=sQone},
+  mmFlowQ2/.style={mmFlow, draw=sQtwo},
+  mmFlowVal/.style={mmFlow, draw=sVal},
+  mmFlowCon/.style={mmFlow, draw=sCon},
+  mmArrowPri/.style={-{Stealth[length=1.9mm,width=1.4mm]}, draw=sPri, line width=0.75pt},
+  mmArrowCon/.style={-{Stealth[length=1.7mm,width=1.25mm]}, draw=sCon, line width=0.6pt},
+  mmArrowD/.style={-{Stealth[length=1.7mm,width=1.25mm]}, draw=mmLine, line width=0.5pt,
+                   dashed, dash pattern=on 2.4pt off 1.8pt},
+  mmDash/.style={draw=mmLine, line width=0.45pt, dashed, dash pattern=on 2.2pt off 1.8pt},
+  mmGuide/.style={draw=mmLine!45, line width=0.35pt, dashed, dash pattern=on 1.2pt off 1.4pt},
+  % 分组虚线框
+  mmGroup/.style={draw=mmLine, line width=0.45pt, dashed, rounded corners=1.6pt,
+                  dash pattern=on 2.6pt off 1.8pt, fill=none},
+  mmGroupVal/.style={mmGroup, fill=fVal!35},
+  mmGroupCon/.style={mmGroup, draw=sCon!70, fill=fCon!30},
+  % 阶段徽章
+  mmBadge/.style={circle, draw=none, text=white, font=\scriptsize\bfseries,
+                  inner sep=0pt, minimum size=0.46cm},
+  mmBadgeQ1/.style={mmBadge, fill=sQone},
+  mmBadgeQ2/.style={mmBadge, fill=sQtwo},
+  mmBadgeVal/.style={mmBadge, fill=sVal},
+  mmBadgePri/.style={mmBadge, fill=sPri},
+  mmBadgeCon/.style={mmBadge, fill=sCon},
+  % 图例
+  mmSw/.style={draw=mmInk!70, line width=0.45pt, rounded corners=0.8pt,
+               minimum width=0.40cm, minimum height=0.26cm, inner sep=0pt},
+  mmLegendTxt/.style={font=\scriptsize, text=mmInk, inner sep=1.4pt},
+}
+
+% =====================================================================
+%  \mmCard{x0}{y0}{x1}{y1}{headerH}{stroke}{fill}{band}
+%    整框只描一次边，标题带在裁剪区内填充，再画一条细分隔线。
+%    调用后自行放标题与正文节点。
+% =====================================================================
+\newcommand{\mmCard}[8]{%
+  \begin{scope}
+    \clip[rounded corners=1.2pt] (#1,#2) rectangle (#3,#4);
+    \fill[#7] (#1,#2) rectangle (#3,#4);
+    \fill[#8] (#1,#4-#5) rectangle (#3,#4);
+  \end{scope}
+  \draw[draw=#6, line width=0.55pt, rounded corners=1.2pt] (#1,#2) rectangle (#3,#4);
+  \draw[draw=#6, line width=0.45pt] (#1,#4-#5) -- (#3,#4-#5);
+}
+
+% 窄条分区带（单一填充 + 描边）
+\newcommand{\mmBar}[6]{%
+  \begin{scope}
+    \clip[rounded corners=1.2pt] (#1,#2) rectangle (#3,#4);
+    \fill[#6] (#1,#2) rectangle (#3,#4);
+  \end{scope}
+  \draw[draw=#5, line width=0.55pt, rounded corners=1.2pt] (#1,#2) rectangle (#3,#4);
+}

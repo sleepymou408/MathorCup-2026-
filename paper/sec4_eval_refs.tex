@@ -1,17 +1,18 @@
+\FloatBarrier
 \section{模型评价、适用边界与工程落地展望}
 
 \subsection{核心创新与方法优势}
 \begin{enumerate}
-  \item \textbf{严密的数据契约与零泄露工程闭环}：统一按 \code{beer} 主键对齐，显式分离双掩码（73 格真缺失 vs 6,807 格 LOD 删失），严格执行折内 $\varepsilon_j$、插补、缩放与分组交叉共形切分；通过 6 项自动化完整性机审（0 error / 0 warn）、41 项回归单元测试与 \hl{474 项冻结对象} SHA-256 字节指纹校验，并提供跨平台单命令复现脚本（\code{reproduce\_round4.py}），确保所有结论 100\% 可复核。
-  \item \textbf{酿造机理与数理统计深度融合}：问题一以非酒精配方骨架化解风格混杂、以 OAV 跨阈值量化“6 失声 + 1 反破”及去掩蔽比值、以四道防线凸规划杜绝 DMS 伪解并锚定 6 篇真实顶刊 DOI；问题二以非参数高斯 Copula 解析传递缺失潜方差、以附件 3 评分卡 $6\!\to\!24$ 父子门控压低小样本回归方差、以解耦 Mondrian 与 Top-3 补测形成酒厂实验室可部署的三色分级工作流。
-  \item \textbf{跨题实证衔接与学术边界透明}：两问共享核心样酒与特征空间，实现了“问题一产出配方 $\to$ 问题二独立留一安全校验”的完整闭环，同时在全篇如实披露外推压缩、幅度离散度与单重复覆盖波动。
+  \item \textbf{严密的数据协议与防泄露复现体系}：全篇统一按样本编号 \code{beer} 对齐，显式区分真实缺失（73 格）与仪器检出限左删失（6,807 格），所有参数估计、插补、标准化与共形校准均严格在训练折内完成。全部结果通过 6 项防泄露自动检验（0 error / 0 warn）、41 项回归单元测试与 \hl{474 项结果文件} SHA-256 校验，并提供跨平台一键复现脚本（\code{reproduce\_round4.py}）。
+  \item \textbf{酿造机理与数理统计结合}：问题一用非酒精配方骨架化解风格混杂，用气味活度（OAV）跨阈值分析量化“6 项跌破阈值 + 1 项反向突破”与去掩蔽比值，用四类安全约束凸规划杜绝 DMS 等异味伪解并对应 6 篇文献工艺；问题二用非参数高斯 Copula 解析传递补全不确定度，用附件 3 评分卡 $6\!\to\!24$ 父子层级结构降低小样本预测方差，并用 Mondrian 三色分诊与 Top-3 补测形成酒厂可直接落地的质检工作流。
+  \item \textbf{跨题实证衔接与边界透明}：两问共用同一套样本与特征空间，实现了“问题一产出配方 $\to$ 问题二独立留一检验”的联合验证，同时在正文中客观披露了树模型外推压缩、区间重叠度与极端异味样本的预测局限。
 \end{enumerate}
 
 \subsection{现存适用边界与改进方向}
 \begin{itemize}
-  \item \textbf{小样本与单库外部泛化边界}：低/无醇样本仅 8 款（严苛无醇 6 款），且全部 15 个外折源自同一批 250 款比利时商业啤酒的 3 次重复划分，尚未在独立新酒厂中试批次上完成个体级盲评与缺陷真值验证；
-  \item \textbf{三色分诊安全—效率权衡与基础化验极限}：主策略（$\alpha=0.10$）下 0\% 档绿灯折均 FNR 低至 0.61\%（合并计数 1/168 = 0.60\%，绿灯阳性率 1/14 = 7.14\%），但在 70\% 档合并绿灯 FNR 升至 36/840 = 4.29\%（绿灯阳性率 36/225 = 16.00\%），且黄灯复核占比约 81\%--84\%（以更高人工复核换取 46.9\%--51.2\% 的红灯精准拦截）；实际部署需结合图~\ref{fig:q2_ind}(a) 的 $\alpha$ 前沿与现场复检成本动态定档；在 93.51\% 缺失的 \code{Basic\_Lab\_Only} 极端场景下，缺陷 AUC 降至 0.6074，需保留关键挥发物色谱抽检；
-  \item \textbf{极端单维异味与外部酒厂外推边界}：如 \code{Beer \#57}（\code{X4vg}$=2.140$，超均值 $3.43\text{ SD}$）的高强度异常值在 0\% 档预测值仍偏保守（0.691，综合风险 0.448）；尽管 Round 4 分组交叉校准已将全部 3 次独立重复在 0\%--70\% 四档上的 40 维联合覆盖统一稳定在 92.24\%--93.60\%，该保证仍属于 250 款商业啤酒内部 CV 经验覆盖。未来可结合酒厂 LIMS 系统开展在线增量重校准与中试物理验证，持续压缩黄灯灰区宽度。
+  \item \textbf{小样本与单库外部泛化边界}：数据集中低/无醇样本仅 8 款（严格无醇 6 款），且全部 15 个外折来自同一批 250 款商业啤酒的 3 次重复划分，尚未在独立新酒厂中试批次上完成个体级盲评与缺陷真值验证。
+  \item \textbf{三色分诊的成本权衡与基础化验底线}：主策略（$\alpha=0.10$）下，完整数据时绿灯折均漏检率低至 0.61\%（合并计数 1/168 = 0.60\%，绿灯阳性率 1/14 = 7.14\%），但在 70\% 缺失时合并绿灯漏检率升至 36/840 = 4.29\%（绿灯阳性率 36/225 = 16.00\%），且黄灯复核占比约 81\%--84\%（以较高人工复检换取 46.9\%--51.2\% 的红灯精准拦截）。实际部署应结合图~\ref{fig:q2_ind}(a) 的 $\alpha$ 成本前沿按现场复检成本动态选档；在仅留 15 项常规理化的 \code{Basic\_Lab\_Only}（缺失 93.51\%）极端场景下，缺陷 AUC 降至 0.6074，仍需保留关键挥发物的色谱抽检。
+  \item \textbf{极端单维异味与在线重校准方向}：对于 \code{Beer \#57}（丁香酚 \code{X4vg}$=2.140$，高于均值 $3.43\text{ SD}$）这类极端单维异味样本，模型在完整数据下的预测值仍偏保守（0.691，综合风险 0.448）。此外，尽管分组交叉校准已将全部 3 次独立重复在 0\%--70\% 四档上的 40 维联合覆盖稳定在 92.24\%--93.60\%，这仍属于 250 款商业啤酒内部的交叉验证经验覆盖。未来可接入酒厂 LIMS 系统开展在线增量重校准与中试盲品，进一步压缩人工复核比例。
 \end{itemize}
 
 \begin{thebibliography}{9}
@@ -47,23 +48,24 @@
   Angelopoulos A N, Bates S, Malik J, Jordan M I. Uncertainty sets for image classifiers using conformal prediction. \emph{International Conference on Learning Representations (ICLR)}, 2021.
 \end{thebibliography}
 
+\clearpage
 \section*{附录：支撑材料清单与自动化复现校验}
 \addcontentsline{toc}{section}{附录：支撑材料清单与自动化复现校验}
 按团队协议，支撑材料代码包排除官方原始附件 1--8（附 \code{原始数据放置清单.md}），在项目根目录放置 \code{附件/} 后按以下顺序即可一键完整复现全篇所有数值表与矢量图：
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
-  \caption{核心代码模块、交付产物与自动化机审校验汇总表}
+  \caption{核心代码模块、交付产物与自动化完整性校验汇总表}
   \label{tab:repro}
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{@{}L{3.6cm} L{5.8cm} L{5.4cm}@{}}
     \toprule
     模块路径 & 核心功能与运行命令 & 对应输出产物与校验状态 \\
     \midrule
-    \code{shared/} & 全局锁定契约、主键对齐、双掩码、$3\times 5$ 折索引与 Louvain 社区映射 & 只读共享；15 折酒号顺序与契约社区映射全部核验 PASS \\
-    \code{q1/01..04, r4\_*.py} & 配方骨架匹配、10,000 次分层置换与 OAV、双轨 SHAP/中介、Round 4 预测与源外 SLSQP 凸规划 & \code{outputs/q1/q1\_*.csv} 与 \code{outputs/q1/round4/}；24/24 护栏通过，9 终点覆盖 90.83\% \\
-    \code{q2/run\_q2.py, r4\_*.py} & Copula 补全、双态多任务引擎、稀疏 Noisy-OR/EB、分组交叉共形、仪器压测与 2$\times$2 跨题留一 & \code{outputs/q2/q2\_*.csv/.json} 与 \code{outputs/q2/round4/}；24,000 条留出预测复算误差 $0.0$ \\
-    \code{reproduce\_round4.py} & 一键核验入口（\code{integration/validate.py} + \code{q2/audit\_q2\_integrity.py} + 全量 \code{pytest}） & 474 冻结对象 SHA-256 PASS、6/6 严格 15 折机审 PASS、41 项 \code{pytest} 通过 \\
-    \code{paper\_figs/} & PaperFig 统一规范数据图脚本与 XeLaTeX \code{algorithm2e} 伪代码源码 & \code{outputs/figures/fig2..8, algo1..4}（PDF/PNG/SVG），样式自检 6/6 全通过 \\
+    \code{shared/} & 全局数据协议、主键对齐、双掩码、$3\times 5$ 折索引与 Louvain 社区映射 & 只读共享；15 折酒号顺序与社区映射全部核验 PASS \\
+    \code{q1/01..04, r4\_*.py} & 配方骨架匹配、10,000 次分层置换与 OAV、SHAP/中介、融合预测与样本外 SLSQP 凸规划 & \code{outputs/q1/q1\_*.csv} 与 \code{outputs/q1/round4/}；24/24 约束通过，9 终点覆盖 90.83\% \\
+    \code{q2/run\_q2.py, r4\_*.py} & Copula 补全、动态加权多任务引擎、Noisy-OR/EB、分组交叉共形、仪器测试与 2$\times$2 跨题留一 & \code{outputs/q2/q2\_*.csv/.json} 与 \code{outputs/q2/round4/}；24,000 条留出预测复算误差 $0.0$ \\
+    \code{reproduce\_round4.py} & 一键复现入口（\code{integration/validate.py} + \code{q2/audit\_q2\_integrity.py} + 全部 \code{pytest}） & 474 项结果 SHA-256 PASS、6 项防泄露自动检验 PASS、41 项 \code{pytest} 通过 \\
+    \code{paper\_figs/} & PaperFig 数据图脚本、TikZ 架构/压测图与 \code{algorithm2e} 伪代码源码 & \code{outputs/figures\_tikz/}（总览与工业压测图）及 \code{outputs/figures/fig2..8, algo1..4} \\
     \bottomrule
   \end{tabular}}
 \end{table}

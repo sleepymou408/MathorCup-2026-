@@ -26,10 +26,16 @@ try {
         $txt = [IO.File]::ReadAllText($_.FullName, [Text.Encoding]::UTF8)
         [IO.File]::WriteAllText((Join-Path $sandbox $_.Name), $txt, (New-Object Text.UTF8Encoding($false)))
     }
-    # Copy vector PDFs from outputs/figures and outputs/q2 industrial stress chart
+    # Copy vector PDFs from outputs/figures, outputs/figures_tikz and outputs/q2 industrial stress chart
     $figDst = Join-Path $sandbox 'figures'
     Get-ChildItem (Join-Path $RepoRoot 'outputs\figures') -Filter *.pdf -File | ForEach-Object {
         Copy-Item $_.FullName $figDst -Force
+    }
+    $tikzDir = Join-Path $RepoRoot 'outputs\figures_tikz'
+    if (Test-Path $tikzDir) {
+        Get-ChildItem $tikzDir -Filter *.pdf -File | ForEach-Object {
+            Copy-Item $_.FullName $figDst -Force
+        }
     }
     $indPdf = Join-Path $RepoRoot 'outputs\q2\round2_industrial_stress.pdf'
     if (Test-Path $indPdf) { Copy-Item $indPdf $figDst -Force }

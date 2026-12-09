@@ -1,79 +1,86 @@
+\clearpage
 \section{问题二：多源异构融合的批次级共形质量预警（TriModal-BrewGuard Lite）}
 
-针对酒厂批次出厂检验中“多台色谱仪通道频繁缺测、小样本高维（$N_{\text{train}}=200, p=231$）且缺陷稀有（56/250 = 22.4\%）”的严苛工业约束，我们不采用极易过拟合的端到端黑箱深度网络，而是设计轻量、解析、可校准的三模态融合系统 \hl{TriModal-BrewGuard Lite}（图~\ref{fig:q2_arch}），在单批次输入 $(\mathbf{x}_i,\mathbf{m}_i,\mathbf{c}_i)$ 下同步输出 22 细类风格与 RAPS 预测集、50 维感官轮廓与边际/40 维联合区间、5 项缺陷风险归因与化学 OAV 溯源，以及解耦 Mondrian 红/黄/绿三色分诊和黄灯 Top-3 优先补测清单。
+酒厂出厂质检面临三个现实难点：一是每折训练样本仅 200 款而化学特征高达 231 维；二是仪器通道经常缺测甚至整台设备停机；三是缺陷批次相对稀有（56/250，占 22.4\%）。在这种小样本、高缺失场景下，端到端深度网络极易过拟合且不确定度难以校准。为此，我们设计了一套以解析统计方法为主的三模态融合预警系统 \hl{TriModal-BrewGuard Lite}（图~\ref{fig:q2_arch}）。系统输入单批次的化学测量值及两类掩码 $(\mathbf{x}_i,\mathbf{m}_i,\mathbf{c}_i)$，同步输出 22 类细类风格及候选集合（RAPS）、50 维感官预测与 90\% 区间、5 项缺陷风险及化学溯源，以及红/黄/绿三色分诊和黄灯 Top-3 优先补测建议。
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
-  \includegraphics[width=0.94\textwidth]{fig6_q2_architecture.pdf}
+  \includegraphics[width=0.92\textwidth]{fig6_q2_architecture.pdf}
   \caption{TriModal-BrewGuard Lite 三模态融合与共形预警系统架构（折内五层流程）。三份异构附件沿三条通道进入折内 Copula 补全、多专家融合与评分卡门控校正，经覆盖与漏检校验后输出 RAPS 风格集、Mondrian 三色分诊与黄灯 Top-3 补测建议并回填下一批监测。}
   \label{fig:q2_arch}
 \end{figure}
 
+\FloatBarrier
 \subsection{核心数学架构：三模态解析融合与解耦共形校准}
 
 \subsubsection{模态 2：非参数高斯 Copula 闭式补全与解析潜方差传播}
-啤酒 231 项化合物兼具右偏痕量挥发物与检出限平台左删失。为解耦边际分布与跨化合物相依结构，在训练折内对每一列 $j$ 构造 Winsorized 经验正态分位数映射：
+231 项化学指标中，既包含严重右偏的痕量挥发物，又包含大量低于检出限的平台值，直接假设多元正态分布会失真。非参数高斯 Copula 的核心思想是“先把每一列的偏态分布各自映射到标准正态潜空间，再用潜空间里的相关矩阵由已测通道反推缺失通道”。更重要的是，它不仅给出缺失值的点估计，还能解析算出每一项补全结果的\textbf{不确定度（条件方差）}，供下游区间估计和补测排序使用。
+
+具体而言，在训练折内对每一列 $j$ 构造截尾经验正态分位数映射：
 \begin{equation}
   z_{ij} = \Phi^{-1}\!\left(\operatorname{clip}\!\left(\frac{\operatorname{rank}(x_{ij}) - 0.5}{n_j},\; \delta_{n_j},\; 1-\delta_{n_j}\right)\right),\quad
   \delta_{n_j} = \operatorname{clip}\!\left(\frac{1}{4 n_j^{1/4}\sqrt{\pi \ln\max(n_j,3)}},\; \frac{1}{2n_j+2},\; 0.05\right)
   \label{eq:copula_score}
 \end{equation}
-随后经正弦映射将 Spearman 秩相关阵 $\mathbf{R}_S$ 转为高斯潜相关阵 $[\mathbf{R}_G]_{uv}=2\sin(\frac{\pi}{6}[\mathbf{R}_S]_{uv})$，投影至最小特征值 $10^{-4}$ 的正定锥 $\mathbf{R}_G^+$ 并执行折内线性收缩 $\mathbf{\Sigma}_\lambda=(1-\lambda)\mathbf{R}_G^+ + \lambda \mathbf{I}_p$（$\lambda\in\{0.05,0.10,0.15,0.20,0.25,0.35\}$ 由训练折内遮挡 40\% 观测的重建 MSE 自动选优）。对任意待测批次 $i$（已测集 $O$、缺失集 $U$），闭式求得条件潜均值与解析潜方差~\cite{liu2009,ledoit2004}：
+随后通过正弦变换将 Spearman 秩相关阵 $\mathbf{R}_S$ 转为高斯潜相关阵 $[\mathbf{R}_G]_{uv}=2\sin(\frac{\pi}{6}[\mathbf{R}_S]_{uv})$，投影至最小特征值 $10^{-4}$ 的正定矩阵 $\mathbf{R}_G^+$，再执行折内线性收缩 $\mathbf{\Sigma}_\lambda=(1-\lambda)\mathbf{R}_G^+ + \lambda \mathbf{I}_p$（收缩系数 $\lambda\in\{0.05,0.10,0.15,0.20,0.25,0.35\}$ 在训练折内遮挡 40\% 观测、按重建 MSE 自动选定）。对任意待测批次 $i$（已测通道集合 $O$、缺失通道集合 $U$），直接由高斯条件分布公式求得缺失潜均值与解析条件潜方差~\cite{liu2009,ledoit2004}：
 \begin{equation}
   \hat{\mathbf{z}}_{i,U} = \mathbf{\Sigma}_{UO}\mathbf{\Sigma}_{OO}^{-1}\mathbf{z}_{i,O}, \qquad
   \hat{\boldsymbol{\sigma}}^2_{\text{imp},i,U} = \operatorname{diag}\!\left(\mathbf{\Sigma}_{UU} - \mathbf{\Sigma}_{UO}\mathbf{\Sigma}_{OO}^{-1}\mathbf{\Sigma}_{OU}\right) \in [0,1]^{|U|}
   \label{eq:copula_cond}
 \end{equation}
-再经单调反插值 $\hat{x}_{i,U}=\hat{F}_U^{-1}(\Phi(\hat{\mathbf{z}}_{i,U}))$ 还原化学尺度，并按 Louvain 9 大社区汇总已测均值、社区覆盖率及 3 项全局缺失/左删失诊断量送入下游引擎。
+最后经单调反插值 $\hat{x}_{i,U}=\hat{F}_U^{-1}(\Phi(\hat{\mathbf{z}}_{i,U}))$ 还原回原化学尺度，并按 9 个化合物群（Louvain 社区）汇总已测均值、社区覆盖率及 3 项全局缺失/左删失统计量送入下游任务模块。
 
-\subsubsection{缺失率路由双态多任务引擎、模态 3 门控校正与严格内折隔离}
-为兼顾 0\% 完整谱精度与 70\% 重度缺失稳健性，系统在每个外折内并行训练\textbf{干净主干}（仅 200 原始训练样）与\textbf{缺失增广主干}（30\%/60\% Copula 视图联合训练并按增广倍率缩放 L2 正则），推理时按实际缺失率 $m_i$ 平滑路由 $\beta(m_i)=\operatorname{clip}(\frac{m_i-0.02}{0.68}\times 0.85,\,0,\,0.85)$：
+\subsubsection{按缺失率动态加权的多任务引擎、模态 3 评分卡校正与零泄露对照}
+在缺失率 0\% 时，直接用完整数据训练的模型最准；而在缺失率 70\% 时，经过人工遮挡增广训练的模型抗干扰能力更强。因此，系统在每个外折内同时训练两套子模型——\textbf{完整数据模型}（仅用 200 个原始训练样本）和\textbf{缺失增强模型}（加入 30\%/60\% Copula 遮挡视图并按增广倍率调整 L2 正则）。预测新批次时，按当前缺失率 $m_i$ 动态分配两套模型的权重 $\beta(m_i)=\operatorname{clip}(\frac{m_i-0.02}{0.68}\times 0.85,\,0,\,0.85)$，实现从低缺失到高缺失的平滑过渡：
 \begin{enumerate}
-  \item \textbf{任务 1（双空间双原型 $7\!\to\!22$ 层次风格头）}：融合双空间拼接 LR/ET、44 项预声明常规理化与风味面板原型 $\hat{P}_{44}$（低缺失高信噪比）及按实测通道截取协方差的动态收缩原型 $\hat{P}_{\text{obs}}$（抗插补干扰），按粗类条件链式法则融合并经温度 $T$ 校准：
+  \item \textbf{任务 1（层次风格识别：$7\to 22$ 细类）}：将全特征分类器（Logistic 与 ExtraTrees）、44 项常规理化面板原型 $\hat{P}_{44}$（低缺失时信噪比高）以及仅使用实测通道计算的动态收缩原型 $\hat{P}_{\text{obs}}$（高缺失时抗插补误差）加权融合，并按“7 大粗类 $\to$ 22 细类”的层次条件概率与温度参数 $T$ 校准输出：
   \begin{align}
     \hat{P}_{\text{proto}} &= (1-m_i)\hat{P}_{44} + m_i\hat{P}_{\text{obs}}, \qquad
     \hat{P}_{\text{hier}}(g|\mathbf{x}) = \hat{P}(c(g)|\mathbf{x})\frac{\hat{P}_{\text{dir}}(g|\mathbf{x})}{\sum_{g'\in c(g)}\hat{P}_{\text{dir}}(g'|\mathbf{x})}, \notag\\
     \hat{p}_{\text{cls},g} &= \operatorname{softmax}_g\!\left(\frac{\ln(0.60\hat{P}_{\text{hier}}+0.40\hat{P}_{\text{dir}})}{T}\right)
     \label{eq:q2_style}
   \end{align}
-  \item \textbf{任务 2（八成员分组 OOF 凸融合 + 模态 3 评分卡门控校正）}：在六类低方差基模型（化学 RidgeCV、RBF-KRR、ExtraTrees、5 维目标 PCA+Ridge、双空间 Ridge、秩余弦 KRR）基础上加入 44 项面板 50 维逐目标 RBF-SVR 与 6 评分块独立多输出树；按啤酒 ID 分组 OOF 求解非负单纯形权重（Core-40 采用等权 MSE 与平滑 MAE 复合损失，余 10 维保留 MSE 护航风险头）。初步预测 $\hat{\mathbf{Y}}^{(0)}$ 再接入\textbf{模态 3（附件 3）结构校正}：在 6 大语义块上构造父子门控交互 $\sigma(2\hat{y}^{(0)}_{\text{parent}})\cdot\hat{y}^{(0)}_{\text{child}}$，以 GCV 阻尼岭残差校正压低方差：
+  \item \textbf{任务 2（多模型感官预测 + 模态 3 评分卡校正）}：用 200 个样本同时预测 50 维感官评分，单一模型方差较大。因此，我们整合 8 类互补基模型（化学 RidgeCV、RBF-KRR、ExtraTrees、5 维目标 PCA+Ridge、双空间 Ridge、秩余弦 KRR、44 项面板逐目标 RBF-SVR 及 6 评分块独立多输出树），按啤酒 ID 分组折外求解非负组合权重（核心 40 维采用 MSE 与平滑 MAE 复合损失，其余 10 维保留 MSE 兼顾缺陷风险估计）。初步预测 $\hat{\mathbf{Y}}^{(0)}$ 再接入\textbf{模态 3（附件 3 评分卡结构）校正}：附件 3 显示 6 个大类总分直接控制下属 24 个细分复选框（大类为 0 时子项必为 0），且 50 项感官天然分为 6 个语义块。我们在每个块内构造父子门控交互项 $\sigma(2\hat{y}^{(0)}_{\text{parent}})\cdot\hat{y}^{(0)}_{\text{child}}$，并用广义交叉验证（GCV）阻尼岭回归对初步预测做块内微调：
   \begin{align}
     \hat{\mathbf{Y}}_{\mathcal{B}_b} &= \hat{\mathbf{Y}}^{(0)}_{\mathcal{B}_b} + \eta_b\hat{\mathbf{E}}_b(\mathbf{D}_b), \notag\\
     \eta_b &= \operatorname{clip}\!\left(\frac{\text{MSE}_{\text{base},b}-\text{MSE}_{\text{GCV},b}}{0.08\,\text{MSE}_{\text{base},b}+10^{-8}},\,0.25,\,0.85\right)\cdot\mathbf{1}[\text{MSE}_{\text{GCV},b}<0.995\,\text{MSE}_{\text{base},b}]
     \label{eq:q2_rubric}
   \end{align}
-  \item \textbf{任务 3（稀疏混合广义 Noisy-OR、解耦分流与分层 EB 分风格阈值）}：对 5 项缺陷分别训练稀疏 ElasticNet 逻辑专家，与再校准基础风险按 45\%/55\% 混合并经广义 Noisy-OR 聚合为报告风险与对数归因权重：
+  \item \textbf{任务 3（综合缺陷风险与分风格报警阈值）}：5 项常见缺陷中只要任意一项超标，该批次即存在质量缺陷。我们对 5 项缺陷分别训练稀疏 ElasticNet 逻辑回归专家，与再校准基础风险按 45\%/55\% 混合，再用广义 Noisy-OR 模型合成为“至少出现一种缺陷”的综合风险 $\hat{P}_{\text{union},i}$，并自然分解出各单项缺陷的归因占比 $w_{ik}^{\text{attr}}$：
   \begin{equation}
     \hat{P}_{\text{union},i} = 1 - \prod_{k=1}^{5}(1-\hat{p}^{\text{mix}}_{ik})^{\gamma_k},\qquad
     w_{ik}^{\text{attr}} = \frac{-\gamma_k\ln(1-\hat{p}^{\text{mix}}_{ik})}{\sum_{m=1}^{5}-\gamma_m\ln(1-\hat{p}^{\text{mix}}_{im})}
     \label{eq:q2_noisyor}
   \end{equation}
-  为抑制小麦/修道院风格对丁香酚 4VG（\code{X4vg}）的正常风味误报，构建全局 $\to$ 7 粗类 $\to$ 22 细类两级分层经验贝叶斯收缩阈值 $\tau_{g,k}=\hat{\mu}_{g,k}^{\text{EB}}+z_0\hat{\sigma}_k$（嵌套单因素方差分析自动估收缩强度 $m_1,m_2\in[2,20]$，15 折均 $\bar{z}_0=1.825$），结合任务 1 风格软概率与截断局部尺度 $\tilde{s}_{ik}=\max(\hat{s}_{ik},0.15)$ 执行全概率超越积分 $\hat{p}_{ik}^{\text{EB}}=\sum_{g=1}^{22}\hat{p}_{\text{style},i,g}\Phi((\hat{y}_{ik}-\tau_{g,k})/\tilde{s}_{ik})$。
-  \item \textbf{任务 4（三元局部尺度共形、RAPS 风格集与解耦 Mondrian 三色分诊）}：如图~\ref{fig:algo4} 所示，在每个外折的 200 训练样内按唯一 \code{beer} 严格分组交叉校准（尺度拟合与分位数校准样本互斥，RAPS 另取验证折选温度与正则惩罚~\cite{angelopoulos2021}），以 NNLS 融合 Copula 插补方差 $u_{i,d}$、预测正部强度 $\max(\hat{y}_{i,d},0)$ 与集成离散度 $d_{i,d}$ 构造三元异方差尺度 $\hat{s}_{i,d}$，输出边际区间与 40 维同时联合预测带。运营三色分诊刻意与稀疏报告头解耦，保留独立运营基础风险经双类 Mondrian 分位 $(q_{b,0},q_{b,1})$ 判绿/黄/红（Round 4 将 0\% 档绿灯 FNR 压低至 \hl{0.61\%}，同时把红灯精度提升至 \hl{46.91\%--51.18\%}），并对黄灯批次按 $\text{Score}_{i,j}=(\sum_{d\in\text{Core-40}}w_{d,j}+w_{\text{defect},j})\hat{\sigma}^2_{\text{imp},i,j}$ 输出 Top-3 缺失补测清单。
-  \item \textbf{零泄露对照 \code{A3} 的双重内折隔离}：\code{Full} 将附件 2 视作工厂历史化学先验图；为彻底回应无监督泄露审视，零泄露对照 \code{A3} 不仅外折仅用 200 训练样重算 Spearman 图与 Louvain 社区，其内层 5 折生成 OOF 时每内折同样严格仅用当折 160 样本重算相关图与收缩 $\lambda$。
+  同时，不同啤酒风格对某些风味物质的正常容忍度不同——例如丁香酚 4VG（\code{X4vg}）在淡爽拉格里是异味，但在小麦啤和修道院啤里却是典型风格香气。为避免“一刀切”误报，我们建立“全局 $\to$ 7 粗类 $\to$ 22 细类”两级分层经验贝叶斯（EB）分风格阈值 $\tau_{g,k}=\hat{\mu}_{g,k}^{\text{EB}}+z_0\hat{\sigma}_k$（小众细类适度向大类均值收缩，15 折均 $\bar{z}_0=1.825$），结合任务 1 风格概率与局部误差尺度 $\tilde{s}_{ik}=\max(\hat{s}_{ik},0.15)$ 积分得到分风格超越概率 $\hat{p}_{ik}^{\text{EB}}=\sum_{g=1}^{22}\hat{p}_{\text{style},i,g}\Phi((\hat{y}_{ik}-\tau_{g,k})/\tilde{s}_{ik})$。
+  \item \textbf{任务 4（共形感官区间、RAPS 风格集与 Mondrian 三色分诊）}：如图~\ref{fig:algo4}（算法 4）所示，在每个外折的 200 个训练样本内，按唯一啤酒编号做分组交叉校准（拟合局部误差尺度与计算分位数的样本严格互不重叠；RAPS 另留验证折选择温度与正则项~\cite{angelopoulos2021}）。具体地，用非负最小二乘（NNLS）综合 Copula 补全方差 $u_{i,d}$、预测正部强度 $\max(\hat{y}_{i,d},0)$ 与集成模型离散度 $d_{i,d}$ 得到每个样本每个维度的局部误差尺度 $\hat{s}_{i,d}$，据此输出单项 90\% 区间与 40 维同时联合预测带。在质检分诊端，我们采用独立的运营风险分数，分别对正常批次（$y=0$）和缺陷批次（$y=1$）标定 Mondrian 分位数 $(q_{b,0},q_{b,1})$，将批次划分为\textbf{绿灯（直接放行）、黄灯（人工复检）与红灯（直接拦截）}（0\% 档绿灯漏检率低至 \hl{0.61\%}，红灯精度达 \hl{46.91\%--51.18\%}）。对黄灯批次，按“通道对核心感官及缺陷的重要性权重 $\times$ Copula 条件方差” $\text{Score}_{i,j}=(\sum_{d\in\text{Core-40}}w_{d,j}+w_{\text{defect},j})\hat{\sigma}^2_{\text{imp},i,j}$ 排序，推荐最值得优先补测的 Top-3 缺失化合物。
+  \item \textbf{零泄露对照 \code{A3} 的双重折内隔离}：\code{Full} 将附件 2 视作酒厂长期积累的历史化学相关先验图。为验证完全不借用全样本先验时系统是否依然有效，本文额外设置了零泄露对照 \code{A3}：不仅每个外折仅用当折 200 个训练样本重算 Spearman 相关图与 Louvain 化合物群，连内层 5 折交叉验证也严格仅用当折 160 个样本重算图结构与收缩系数 $\lambda$。
 \end{enumerate}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=0.94\textwidth]{algo4_q2_conformal_triage.pdf}
   \caption{算法 4：缺失自适应共形区间、Mondrian 三色分诊与 Top-3 补测推荐流程}
   \label{fig:algo4}
 \end{figure}
 
-\subsection{四档 MCAR 压力测试消融与工业仪器整块失效评估}
-在锁定 15 折（$3\times 5$）$\times$ 4 档 MCAR 缺失（正缺失档各 5 次固定种子掩码，共 1,440 组折级评估）下，对比 6 组模型：\code{B0}（单模态中位数基线）、\code{Tabular\_MAE}（神经自编码器插补对照）、\code{A3}（内外折零泄露自建图）、\code{A1}（无内层 OOF/模态 3 升级消融）、\code{Full}（完整解析版）与 \code{Full\_ResMAE}（叠加神经残差）。结果汇总于表~\ref{tab:q2_ablation} 与图~\ref{fig:q2_pdr}。
+\FloatBarrier
+\subsection{四档 MCAR 缺失压力测试消融与工业仪器整块失效评估}
+在锁定的 15 折（$3\times 5$）$\times$ 4 档随机缺失（0\%/30\%/50\%/70\%，正缺失档各重复 5 次固定种子掩码，共 1,440 组折级评估）下，我们对比了 6 个模型：\code{B0}（中位数插补基线）、\code{Tabular\_MAE}（神经网络自编码器插补）、\code{A3}（完全折内重构图的零泄露对照）、\code{A1}（去掉模态 3 评分卡校正与多专家升级的消融版）、\code{Full}（本文完整解析系统）以及 \code{Full\_ResMAE}（在 \code{Full} 上叠加神经残差）。结果汇总于表~\ref{tab:q2_ablation} 与图~\ref{fig:q2_pdr}。
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.95\textwidth]{fig7_q2_pdr_ablation.pdf}
-  \caption{0\%--70\% 人为缺失下六模型的多任务表现与消融。(a)--(c) 风格 Top-1、Core-40 感官 MAE 与缺陷并集 ROC-AUC 随缺失率变化（误差棒为跨折 $\pm 1\text{ SD}$）；(d) 70\% 缺失下四项指标相对各模型自身 0\% 基线的性能退化率 PDR。15 折 $\times$ 5 次 MCAR 掩码（0\% 档 15 次、正缺失档各 75 次）；70\% 档相对 \code{B0} 的三项配对 Wilcoxon 检验均 $p<0.01$。}
-  \label{fig:q2_pdr}
-\end{figure}
+消融实验从四个方面验证了各模态的净贡献以及解析方法在小样本下的优势：
+\begin{enumerate}
+  \item \textbf{重度缺失下的稳健性}：在完整数据（0\% 缺失）下，\code{Full} 达到风格 Top-1 58.53\%（Top-3 85.33\%）、核心 40 维感官 MAE 0.3343、缺陷 AUC 0.6829；当缺失升至 70\% 时，\code{Full} 将感官 MAE 退化率从基线 \code{B0} 的 $+12.91\%$ 降至 \hl{$+2.60\%$}，风格 Top-1 退化率从 $+50.36\%$ 降至 $+12.89\%$。
+  \item \textbf{解析 Copula 优于神经网络插补}：即便在完全不用附件 2 先验图的零泄露对照 \code{A3} 上，70\% 缺失时仍保持 Top-1 50.19\%、MAE 0.3436（退化 $+2.84\%$）、缺陷 AUC 0.6555，明显优于神经插补 \code{Tabular\_MAE}（41.07\% / 0.3662 / 0.6250）；在 \code{Full} 上额外叠加神经残差的 \code{Full\_ResMAE}（50.40\% / 0.3432 / 0.6564）未带来额外提升，说明解析 Copula 已充分提取小样本化学图信息。
+  \item \textbf{模态 3 评分卡校正与多专家融合的增益}：对比 \code{A1} 与 \code{Full}，加入评分卡门控校正、多专家组合与稀疏缺陷专家后，Core-40 $R^2$ 提升 $+0.035$--$+0.036$，缺陷 AUC 提升 $+0.039$--$+0.043$，PR-AUC 提升 $+0.050$--$+0.086$。
+  \item \textbf{数值完全可复现}：全部 24,000 条留出预测（480 组指标）经独立脚本重算的最大偏差均为 $0.0$。
+\end{enumerate}
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
-  \caption{六模型在四档 MCAR 缺失率下的 15 折多任务性能与 70\% 缺失 PDR 对比（Round 4 封板）}
+  \caption{六模型在四档 MCAR 缺失率下的 15 折多任务性能与 70\% 缺失 PDR 对比}
   \label{tab:q2_ablation}
+  \renewcommand{\arraystretch}{0.95}
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{@{}l c c c c c c c c c c@{}}
     \toprule
@@ -109,14 +116,21 @@
   \end{flushleft}
 \end{table}
 
-四条主线证实了各模态的净贡献与小样本解析优势：（1）0\% 档 \code{Full} 达 Top-1 58.53\%（Top-3 85.33\%）、Core-40 MAE 0.3343、缺陷 AUC 0.6829；70\% 重度缺失下，\code{Full} 将 Core-40 MAE 退化率从 \code{B0} 的 $+12.91\%$ 压低近 5 倍至 \hl{$+2.60\%$}，风格 Top-1 退化从 $+50.36\%$ 压至 $+12.89\%$；（2）即便在内外折完全弃用附件 2 先验的零泄露对照 \code{A3} 上，70\% 档仍达 Top-1 50.19\%、MAE 0.3436（PDR $+2.84\%$）、缺陷 AUC 0.6555，大幅领先神经插补 \code{Tabular\_MAE}（41.07\% / 0.3662 / 0.6250），证明解析 Copula 已充分提取小样本化学图信息（\code{Full\_ResMAE} 70\% 档 50.40\% / 0.3432 / 0.6564 进一步印证叠加神经残差无额外收益）；（3）对比 \code{A1} 与 \code{Full}，叠加模态 3 门控校正、多专家凸融合与稀疏缺陷专家后，Core-40 $R^2$ 提升 $+0.035$--$+0.036$、缺陷 AUC 提升 $+0.039$--$+0.043$、PR-AUC 提升 $+0.050$--$+0.086$；（4）全部 24,000 条留出预测（480 组点指标）经 Round 4 独立重算最大误差为 $0.0$。
-
-进一步地，真实产线故障常体现为\textbf{整台色谱仪停机或仅保留基础化验}而非随机丢点。我们在冻结的 15 折模型上施加四类工业整块缺失测试（表~\ref{tab:q2_block} 与图~\ref{fig:q2_ind}(b)）：在三个单块失效情景下，\code{Full} 借跨社区关联稳守 Core-40 $R^2$ 0.2583--0.2717 与缺陷 AUC 0.6484--0.6851（而 \code{B0} 丢失 33 列 GC-MS 时缺陷 AUC 骤降至 0.5784）；但在仅留 15 项常规理化指标（缺失 \hl{93.51\%}）的 \code{Basic\_Lab\_Only} 极端情景下，尽管风格 Top-1（48.67\% vs 25.47\%）、Core-40 $R^2$（0.2227 vs 0.0727）与 40 维联合覆盖（92.40\%）仍稳健领先，缺陷 AUC 回落至 0.6074——这为酒厂划定了清晰的仪器底线：基础化验可支撑风格与宏观感官初筛，但不可单独替代痕量异味挥发物色谱监测。
-
-\begin{table}[htbp]
+\begin{figure}[H]
   \centering
-  \caption{四类模拟工业仪器/社区整块失效情景下的 15 折压力测试对比（Round 4 封板）}
+  \includegraphics[width=0.92\textwidth]{fig7_q2_pdr_ablation.pdf}
+  \caption{0\%--70\% 人为缺失下六模型的多任务表现与消融。(a)--(c) 风格 Top-1、Core-40 感官 MAE 与缺陷综合 ROC-AUC 随缺失率变化（误差棒为跨折 $\pm 1\text{ SD}$）；(d) 70\% 缺失下四项指标相对各模型自身 0\% 基线的性能退化率 PDR。15 折 $\times$ 5 次 MCAR 掩码（0\% 档 15 次、正缺失档各 75 次）；70\% 档相对 \code{B0} 的三项配对 Wilcoxon 检验均 $p<0.01$。}
+  \label{fig:q2_pdr}
+\end{figure}
+
+\FloatBarrier
+在真实酒厂中，设备故障往往表现为\textbf{整台色谱仪停机或仅保留基础化验}，而非单个通道随机缺失。为此，我们在冻结的 15 折模型上增加了四类工业整块失效测试（表~\ref{tab:q2_block} 与图~\ref{fig:q2_ind}(b)）。在三个单块停机情景下，\code{Full} 借助跨化合物群的相关性，将 Core-40 $R^2$ 稳定保持在 0.2583--0.2717、缺陷 AUC 保持在 0.6484--0.6851（相比之下，\code{B0} 在丢失 33 列 GC-MS 标定数据时缺陷 AUC 骤降至 0.5784）。但在仅剩 15 项常规理化指标（缺失率高达 \hl{93.51\%}）的 \code{Basic\_Lab\_Only} 极端情景下，尽管风格 Top-1（48.67\% vs 25.47\%）、Core-40 $R^2$（0.2227 vs 0.0727）与 40 维联合覆盖（92.40\%）仍保持领先，缺陷 AUC 回落至 0.6074。这为酒厂划定了清晰的设备底线：基础化验足以支撑风格识别与宏观感官初筛，但无法完全替代痕量异味挥发物的色谱抽检。
+
+\begin{table}[H]
+  \centering
+  \caption{四类模拟工业仪器/社区整块失效情景下的 15 折压力测试对比}
   \label{tab:q2_block}
+  \renewcommand{\arraystretch}{0.95}
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{@{}L{4.7cm} C{1.3cm} C{1.5cm} C{1.5cm} C{1.7cm} C{1.5cm} C{1.5cm} C{2.3cm}@{}}
     \toprule
@@ -134,27 +148,34 @@
   \end{tabular}}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{round2_industrial_stress.pdf}
-  \caption{Round 4 工业部署补充压测。(a) 50\%/70\% 缺失下 Mondrian $\alpha\in[0.05,0.20]$ 的“黄灯人工复核占比 vs 绿灯漏检率 FNR”成本前沿曲线；(b) 四类工业仪器/社区整块失效情景下的 Core-40 $R^2$ 跨模型热图对比。}
+  \includegraphics[width=0.92\textwidth]{fig_q2_industrial_stress_tikz.pdf}
+  \caption{工业部署补充压力测试。(a) 50\%/70\% 缺失下 Mondrian $\alpha\in[0.05,0.20]$ 的“黄灯人工复核占比 vs 绿灯漏检率 FNR”成本前沿曲线（红虚线示 3\% 警戒线，竖虚线标主策略 $\alpha=0.10$）；(b) 四类工业仪器/社区整块失效情景下的 Core-40 $R^2$ 跨模型热图对比（15 折留出均值）。}
   \label{fig:q2_ind}
 \end{figure}
 
+\FloatBarrier
 \subsection{共形校准、分层 EB 预警与典型批次诊断}
-表~\ref{tab:q2_cp} 与图~\ref{fig:q2_cp} 展示了 Round 4 分组交叉校准下掩码条件共形区间、RAPS 风格集与解耦 Mondrian 三色分流在四档下的样本外校准结果，表~\ref{tab:q2_eb} 给出了统一高斯超越与分层 EB 分风格预警对照。
+表~\ref{tab:q2_cp} 与图~\ref{fig:q2_cp} 展示了四档缺失率下共形感官区间、RAPS 风格候选集与 Mondrian 三色分诊的样本外校准结果；表~\ref{tab:q2_eb} 对比了统一阈值与分层经验贝叶斯（EB）分风格预警的效果。综合校准指标与典型批次诊断，可以归纳出三点实用结论：
+\begin{enumerate}
+  \item \textbf{区间覆盖稳定且更紧凑}：分组交叉校准将 Core-40 单项边际覆盖稳定在 \hl{91.58\%--91.99\%}，40 维同时联合覆盖稳定在 \hl{92.80\%--93.07\%}（3 次独立重复在四档上均 $\ge 92.24\%$）。相比简单单次切分校准，0\% 档 40 维联合带宽由 5.450 收窄至 \hl{4.760}，RAPS 平均风格候选集大小由 5.43 缩减至 \hl{4.13}（覆盖率 94.93\%），区间宽度与实际误差的相关系数达到 $\rho=0.3016\text{--}0.3026$。
+  \item \textbf{安全与复检成本可按需调节}：结合图~\ref{fig:q2_ind}(a) 的 Mondrian $\alpha$ 成本前沿，酒厂可在 $\alpha\in[0.05,0.20]$ 内按人工复检负荷灵活设定阈值（50\% 缺失下黄灯复核占比可在 92.19\% 与 61.57\% 之间平滑调节）；主策略 $\alpha=0.10$ 在完整数据下将绿灯漏检率控至 0.61\%，同时红灯拦截精度达 46.91\%--51.18\%。
+  \item \textbf{典型批次诊断与跨库验证}：在 50\% 随机缺失下的 4 例样本外诊断（\code{Beer \#2, \#40, \#223, \#77}）中，40 个核心感官区间有 37/40 覆盖真值（\code{\#2} 与 \code{\#77} 均为 10/10 全覆盖），12 项 Top-3 补测建议均指向高信息量缺失通道。对于双乙酰原表缺测的 0.00\% 标杆 \code{Beer \#223}，系统明确标出未观测，不以插补值冒充实测；对于真实缺陷酒 \code{Beer \#77}（双乙酰感官超限且实测 DMS OAV 为 3.72、4VG OAV 为 1.31），系统准确触发红灯并由 4VG（48.4\%）与 DMS（27.7\%）完成溯源。此外，在 5,558 款独立 Kaggle 啤酒上的跨库宏观检验显示，12/16（75.0\%）理化–感官边际方向一致。
+\end{enumerate}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{fig8_q2_conformal_triage.pdf}
-  \caption{Round 4 共形区间校准、三色分诊与典型批次预测诊断。(a) 边际/40 维联合覆盖、RAPS 风格覆盖与固定宽度 Split-CP 对比（阴影示 $90\%\pm 2\%$）；(b) Mask-Conditional 自适应区间宽度 PIW 随缺失率变化趋势；(c) Mondrian 绿/黄/红构成与柱顶绿区 FNR；(d) 典型批次 \code{Beer \#2}（50\% 缺失，黄灯）8 项核心感官 90\% 区间与实测盲评真值（菱形，8/8 全部覆盖）。}
+  \includegraphics[width=0.92\textwidth]{fig8_q2_conformal_triage.pdf}
+  \caption{共形区间校准、三色分诊与典型批次预测诊断。(a) 边际/40 维联合覆盖、RAPS 风格覆盖与固定宽度 Split-CP 对比（阴影示 $90\%\pm 2\%$）；(b) Mask-Conditional 自适应区间宽度 PIW 随缺失率变化趋势；(c) Mondrian 绿/黄/红构成与柱顶绿区 FNR；(d) 典型批次 \code{Beer \#2}（50\% 缺失，黄灯）8 项核心感官 90\% 区间与实测盲评真值（菱形，8/8 全部覆盖）。}
   \label{fig:q2_cp}
 \end{figure}
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
-  \caption{四档缺失率下共形区间校准、RAPS 风格集与解耦 Mondrian 三色分流汇总（15 折均值，Round 4 封板）}
+  \caption{四档缺失率下共形区间校准、RAPS 风格集与解耦 Mondrian 三色分诊汇总（15 折均值）}
   \label{tab:q2_cp}
+  \renewcommand{\arraystretch}{0.95}
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{@{}c c c c c c c c c c@{}}
     \toprule
@@ -168,14 +189,15 @@
   \end{tabular}}
 \end{table}
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{统一高斯超越（$\tau=1.0$）与分层 EB 分风格全概率预警对比（重点 4VG 风格：Wheat/Tripel/Strong ale/Dubbel）}
   \label{tab:q2_eb}
+  \renewcommand{\arraystretch}{0.95}
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{@{}C{1.2cm} C{2.6cm} L{3.0cm} C{2.2cm} C{1.8cm} C{1.8cm} C{1.8cm}@{}}
     \toprule
-    缺失率 & 参照真值口径 & 预警方法 & 重点 4VG 误报率 & 并集 AUC & 并集 PR-AUC & Brier 分数 \\
+    缺失率 & 参照真值口径 & 预警方法 & 重点 4VG 误报率 & 综合 AUC & 综合 PR-AUC & Brier 分数 \\
     \midrule
     \multirow{2}{*}{0\%}  & 统一 ($\tau=1.0$) & 统一超越 / \hl{EB 积分} & 0.61\% / \hl{0.00\%} & 0.6662 / \hl{0.6776} & 0.4599 / \hl{0.4787} & 0.2030 / \hl{0.2011} \\
                           & 分风格 ($\tau_{g,k}$) & 统一超越 / \hl{EB 积分} & 0.51\% / \hl{0.00\%} & 0.6005 / \hl{0.6358} & 0.4252 / \hl{0.4492} & 0.2210 / \hl{0.2168} \\
@@ -189,19 +211,23 @@
   \end{tabular}}
 \end{table}
 
-校准与案例剖视揭示了三项关键价值：（1）Round 4 分组交叉校准将 Core-40 边际经验覆盖稳守在 \hl{91.58\%--91.99\%}、40 维同时联合覆盖稳守在 \hl{92.80\%--93.07\%}（全部 3 次独立重复在四档上均 $\ge 92.24\%$），相对 Round 3 将 0\% 档 40 维联合带宽从 5.450 显著收窄至 \hl{4.760}、RAPS 平均集合从 5.43 缩至 \hl{4.13}（覆盖升至 94.93\%），宽度–误差相关升至 $\rho=0.3016\text{--}0.3026$；（2）结合图~\ref{fig:q2_ind}(a) 的 Mondrian $\alpha$ 前沿，酒厂可按安全/效率偏好在 $\alpha\in[0.05,0.20]$ 灵活切换（50\% 档黄灯复核占比可在 92.19\% 至 61.57\% 间平滑调节，主系统 $\alpha=0.10$ 在 0\% 档仅 0.61\% 绿灯 FNR 并把红灯精度大幅提升至 46.91\%--51.18\%）；（3）在 50\% 遮挡下的 4 例严格样本外典型诊断中（\code{Beer \#2, \#40, \#223, \#77}），40 个高亮核心区间 37/40 覆盖真值（\code{\#2} 与 \code{\#77} 均 10/10 全覆盖），12 项 Top-3 补测建议全部给出高价值缺失通道；对双乙酰原表缺测的 0.00\% 标杆 \code{Beer \#223} 显式标出 \code{observed: false, oav\_mean: null} 绝不以插补冒充实测；对真缺陷酒 \code{Beer \#77}（\code{diacetyl} 感官超限且实测 DMS OAV 3.72、4VG OAV 1.31）触发红灯拦截并由 4VG（48.4\%）与 DMS（27.7\%）精准溯源；对独立 5,558 款 Kaggle 啤酒跨库宏观检验亦证实 12/16（75.0\%）理化–感官边际方向一致。
+\FloatBarrier
+\subsection{问题一—问题二跨题 2$\times$2 配方安全留一校验}
+为检验问题一优化配方在独立质量预警体系下的安全性，我们将问题一的 3 款零 DMS 新配方向量（\code{Beer \#2, \#40, \#86}，连同对照配方方案）分别输入问题二预警系统（含对照校准版本），执行 \hl{2$\times$2 严格留一检验（$n_{\text{train}}=249$，每折均在留一训练集内重拟合化学图与校准分位数）}，共形成 12 组配对测试。表~\ref{tab:q1_q2_bridge} 列出了本文主方案的详细检验结果。
 
-\subsection{问题一—问题二跨题 2$\times$2 配方安全闭环核验}
-作为全篇收口闭环，我们将问题一两代源外封板配方（Round 3 与 Round 4 产出的 \code{Beer \#2, \#40, \#86} 零 DMS 231 维配方向量，经 SHA-256 精确绑定）分别输入问题二两代引擎（Round 3 与 Round 4），执行 \hl{2$\times$2 严格留一（$n_{\text{train}}=249$，所有化学图与校准分位数均在每折留一训练集内重拟合）}配对安全与感官位移核验（共 12 组配对，表~\ref{tab:q1_q2_bridge} 给出 \code{R4$\times$R4} 封板明细）。
+跨题留一校验给出了两方面客观结论。一方面，在全部 12 组配对检验中，3 款新配方的综合缺陷风险均一致下降（主方案下分别降 $-0.0747$、$-0.0106$、$-0.0620$，对照配方下亦降 $-0.0892$、$-0.0131$、$-0.0744$），均未触发预警升级，全部 8 项核心感官一致正向提升（综合评分 \code{overall} $+0.050$--$+0.105$），且风格预测集合稳定覆盖低/无醇类别。
 
-\begin{table}[htbp]
+另一方面，检验也提示了现实工艺边界：\code{Beer \#40} 原酒本身存在较高的纸板氧化味风险（\code{t2n} 概率仅由 $0.168$ 微降至 $0.167$，在对照校准版本下仍触发红灯），单靠增香配方无法直接消除；此外，三款酒优化前后 90\% 预测区间重叠度较高（平均 IoU 为 0.898--0.923），\code{\#40} 与 \code{\#86} 的 EB 风险略有微幅波动（$+0.0030$ / $+0.0001$，源于 \code{X4vg} 等单项概率微升 0.001--0.015）。这说明风味增香调控必须与包装隔氧工艺及酒厂中试盲品配套推进。
+
+\begin{table}[H]
   \centering
-  \caption{问题一 Round 4 反事实新配方输入问题二 Round 4 预警系统的严格留一校验结果（\code{outputs/q2/round4/cross/}）}
+  \caption{问题一反事实新配方输入问题二预警系统的严格留一校验结果（\code{outputs/q2/round4/cross/}）}
   \label{tab:q1_q2_bridge}
+  \renewcommand{\arraystretch}{0.95}
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{@{}L{2.3cm} C{2.6cm} C{2.3cm} C{2.1cm} C{2.2cm} L{4.5cm}@{}}
     \toprule
-    目标批次（角色） & 报告并集风险（$\Delta$） & EB 风险（$\Delta$） & 三色分诊变化 & 调控后 RAPS 风格集 & 8 维核心感官预测位移 $\Delta$（酯香/酒花/苦/醇/余味/综合） \\
+    目标批次（角色） & 综合缺陷风险（$\Delta$） & EB 风险（$\Delta$） & 三色分诊变化 & 调控后 RAPS 风格集 & 8 维核心感官预测位移 $\Delta$（酯香/酒花/苦/醇/余味/综合） \\
     \midrule
     \code{Beer \#2}（\code{C1}）  & 0.3319 $\to$ 0.2572 (\hl{$-0.0747$}) & 0.0523 $\to$ 0.0459 ($-0.0064$) & YELLOW $\to$ YELLOW & \code{\{Low/No\}}（覆盖） & $+0.079, +0.113, +0.089, +0.102$, $+0.106, +0.083, +0.107$, \hl{$+0.050$} \\
     \code{Beer \#40}（\code{C2}） & 0.3887 $\to$ 0.3782 (\hl{$-0.0106$}) & 0.0345 $\to$ 0.0375 ($+0.0030$) & YELLOW $\to$ YELLOW & \code{\{Pils, Low/No\}}（覆盖） & $+0.048, +0.014, +0.073, +0.049$, $+0.098, +0.093, +0.072$, \hl{$+0.105$} \\
@@ -209,5 +235,3 @@
     \bottomrule
   \end{tabular}}
 \end{table}
-
-2$\times$2 跨题留一核验给出了稳健且学术诚实的双向结论：（1）\textbf{正面闭环印证}：在全部 12 组（两代配方 $\times$ 两代裁判）留一配对中，3 款零 DMS 新配方的报告并集缺陷风险均一致下降（\code{R4$\times$R4} 下分别降 $-0.0747$ / $-0.0106$ / $-0.0620$，\code{R3$\times$R4} 下亦降 $-0.0892$ / $-0.0131$ / $-0.0744$），零三色预警升级，全部 8 项监测核心感官维度均 8/8 正向位移（\code{overall} $+0.050$--$+0.105$），且 RAPS 风格集稳定覆盖 \code{Low/No alcohol} 身份不漂移；（2）\textbf{现实工艺约束提示}：\code{Beer \#40} 因原酒固有高纸板氧化味（\code{t2n} 概率维持 $0.168\!\to\!0.167$，在 Round 3 裁判下仍触红灯）未被增香配方直接消除，且三款酒优化前后 90\% 预测区间重叠度较高（平均 IoU 0.898--0.923），\code{\#40} 与 \code{\#86} 的 EB 风险存在极微幅波动（$+0.0030$ / $+0.0001$，源自 \code{X4vg} 等单项概率微抬 0.001--0.015），再次印证风味增香必须与包装隔氧工艺及中试盲品同步推进。

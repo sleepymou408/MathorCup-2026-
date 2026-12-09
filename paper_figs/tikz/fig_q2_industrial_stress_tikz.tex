@@ -1,0 +1,255 @@
+% =====================================================================
+%  图 12  Round 4 工业部署补充压测（PaperFig 统一样式 · XeLaTeX + pgfplots）
+%  左面板 a：50%/70% 缺失下 Mondrian α 成本–漏检前沿（黄灯占比 + 绿灯 FNR）
+%  右面板 b：四类工业仪器/社区整块失效情景下的 Core-40 R² 热图
+%  数据来源：outputs/q2/q2_mondrian_alpha_frontier.csv
+%            outputs/q2/q2_instrument_block_missing.csv
+%  编译：powershell -File paper_figs\build_algo.ps1 -Src paper_figs\tikz\fig_q2_industrial_stress_tikz.tex -OutDir outputs\figures_tikz
+% =====================================================================
+\documentclass[border=2pt]{standalone}
+\input{../mmstyle.tex}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% 严格复用 paperfig/style.py 的 PALETTE 与顺序色标 CMAP_SEQ
+\definecolor{pfNavy}{HTML}{14508C}
+\definecolor{pfTeal}{HTML}{00857C}
+\definecolor{pfRed}{HTML}{C1121F}
+\definecolor{pfAmber}{HTML}{E87400}
+\definecolor{pfSlate}{HTML}{7C8794}
+\definecolor{pfMist}{HTML}{D6DCE3}
+\definecolor{pfPaper}{HTML}{F4F7FA}
+
+\pgfplotsset{
+  colormap={paperseq}{
+    rgb255(0cm)=(255,255,255)
+    rgb255(1cm)=(220,231,242)
+    rgb255(2cm)=(159,191,220)
+    rgb255(3cm)=(76,127,176)
+    rgb255(4cm)=(27,74,122)
+    rgb255(5cm)=(14,46,79)
+  },
+  pfAxis/.style={
+    scale only axis,
+    axis line style={draw=black, line width=0.8pt},
+    tick align=outside,
+    tick pos=left,
+    xtick pos=bottom,
+    ytick pos=left,
+    major tick length=2.8pt,
+    tick style={draw=black, line width=0.65pt},
+    tick label style={font=\fontsize{8.5}{10}\selectfont, color=black},
+    label style={font=\fontsize{9.5}{11}\selectfont, color=black},
+    ymajorgrids=true,
+    major grid style={draw=pfMist, line width=0.5pt},
+    axis background/.style={fill=white},
+  },
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % 固定通栏画布：16.00 cm × 8.10 cm（含 2pt 边框）
+  \useasboundingbox (0,0) rectangle (15.86,7.96);
+
+  % ===================== 面板角标（严格对齐 PaperFig 10pt 加粗小写） =====================
+  \node[font=\fontsize{10}{12}\selectfont\bfseries, text=black, anchor=west]
+    at (0.28, 7.62) {a};
+  \node[font=\fontsize{10}{12}\selectfont\bfseries, text=black, anchor=west]
+    at (7.68, 7.62) {b};
+
+  % ===================== 左上：图例（无框居中，匹配 fig7） =====================
+  \begin{scope}[shift={(1.60, 7.46)}]
+    \draw[pfTeal, line width=1.25pt] (0.55, 0) -- (1.15, 0);
+    \filldraw[fill=pfTeal, draw=white, line width=0.5pt] (0.85, 0) circle (2.2pt);
+    \node[font=\fontsize{8.5}{10}\selectfont, text=black, anchor=west] at (1.22, 0) {50\% 缺失};
+
+    \draw[pfNavy, line width=1.25pt] (3.05, 0) -- (3.65, 0);
+    \filldraw[fill=pfNavy, draw=white, line width=0.5pt] (3.27, -0.075) rectangle (3.43, 0.075);
+    \node[font=\fontsize{8.5}{10}\selectfont, text=black, anchor=west] at (3.72, 0) {70\% 缺失};
+  \end{scope}
+
+  % ===================== 面板 a（上）：黄灯人工复核占比 =====================
+  \begin{axis}[
+    pfAxis,
+    at={(1.52cm, 4.38cm)},
+    width=5.45cm,
+    height=2.68cm,
+    xmin=0.035, xmax=0.215,
+    ymin=56, ymax=98,
+    xtick={0.05, 0.10, 0.15, 0.20},
+    xticklabels={},
+    ytick={60, 70, 80, 90},
+    yticklabels={60\%, 70\%, 80\%, 90\%},
+    ylabel={黄灯复核占比},
+    ylabel style={yshift=-2pt},
+  ]
+    % 50% 缺失
+    \addplot[
+      color=pfTeal,
+      line width=1.25pt,
+      mark=*,
+      mark size=2.3pt,
+      mark options={fill=pfTeal, draw=white, line width=0.5pt},
+    ] coordinates {
+      (0.05, 92.1867)
+      (0.10, 80.9867)
+      (0.15, 70.8000)
+      (0.20, 61.5733)
+    };
+    % 70% 缺失
+    \addplot[
+      color=pfNavy,
+      line width=1.25pt,
+      mark=square*,
+      mark size=2.1pt,
+      mark options={fill=pfNavy, draw=white, line width=0.5pt},
+    ] coordinates {
+      (0.05, 92.8533)
+      (0.10, 81.0667)
+      (0.15, 71.4933)
+      (0.20, 61.5733)
+    };
+    % α=0.10 竖向弱参考线
+    \draw[draw=pfSlate, line width=0.55pt, dotted]
+      (axis cs:0.10, 56) -- (axis cs:0.10, 98);
+  \end{axis}
+
+  % ===================== 面板 a（下）：绿灯漏检率 FNR =====================
+  \begin{axis}[
+    pfAxis,
+    at={(1.52cm, 1.24cm)},
+    width=5.45cm,
+    height=2.68cm,
+    xmin=0.035, xmax=0.215,
+    ymin=0, ymax=12.6,
+    xtick={0.05, 0.10, 0.15, 0.20},
+    xticklabels={0.05, 0.10, 0.15, 0.20},
+    ytick={0, 5, 10},
+    yticklabels={0\%, 5\%, 10\%},
+    xlabel={两类共用显著性水平 $\alpha$},
+    ylabel={绿灯漏检率 FNR},
+    ylabel style={yshift=-2pt},
+    xlabel style={yshift=-2pt},
+  ]
+    % 3% 警戒线
+    \draw[draw=pfRed, line width=0.85pt, dashed, dash pattern=on 3pt off 2pt]
+      (axis cs:0.035, 3.0) -- (axis cs:0.215, 3.0);
+    \node[font=\fontsize{7.5}{9}\selectfont, text=pfRed, anchor=south east, inner sep=1pt]
+      at (axis cs:0.210, 3.18) {3\% 警戒线};
+
+    % α=0.10 竖向弱参考线
+    \draw[draw=pfSlate, line width=0.55pt, dotted]
+      (axis cs:0.10, 0) -- (axis cs:0.10, 12.6);
+
+    % 50% 缺失
+    \addplot[
+      color=pfTeal,
+      line width=1.25pt,
+      mark=*,
+      mark size=2.3pt,
+      mark options={fill=pfTeal, draw=white, line width=0.5pt},
+    ] coordinates {
+      (0.05, 0.6374)
+      (0.10, 2.6829)
+      (0.15, 7.4210)
+      (0.20, 8.6885)
+    };
+    % 70% 缺失
+    \addplot[
+      color=pfNavy,
+      line width=1.25pt,
+      mark=square*,
+      mark size=2.1pt,
+      mark options={fill=pfNavy, draw=white, line width=0.5pt},
+    ] coordinates {
+      (0.05, 0.7327)
+      (0.10, 4.2955)
+      (0.15, 7.7952)
+      (0.20, 11.0877)
+    };
+  \end{axis}
+
+  % ===================== 面板 b：四类仪器/社区整块失效 Core-40 R² 热图 =====================
+  % 复刻 fig2 Panel a 的无框白缝热图 + 右侧垂直色条
+  \begin{scope}[shift={(9.62, 1.24)}]
+    % 4 行 × 4 列网格：总宽 4.56 cm（单格 1.14 cm），总高 5.82 cm（单格 1.455 cm）
+    % 与左面板总高（1.24 → 7.06 = 5.82 cm）上下边缘像素级齐平！
+    \def\cw{1.14}
+    \def\ch{1.455}
+
+    % 精确映射到 CMAP_SEQ（区间 [0.05, 0.30]，按 pgfplots mapped color 实时插值）
+    \newcommand{\hmCell}[4]{% #1=col(0..3), #2=row_from_bottom(0..3), #3=value(0.05..0.30), #4=text_color
+      \pgfmathsetmacro{\pm}{1000*(#3-0.05)/0.25}%
+      \pgfplotscolormapdefinemappedcolor{\pm}%
+      \fill[mapped color] (#1*\cw, #2*\ch) rectangle ({(#1+1)*\cw}, {(#2+1)*\ch});
+      \draw[white, line width=1.35pt] (#1*\cw, #2*\ch) rectangle ({(#1+1)*\cw}, {(#2+1)*\ch});
+      \node[font=\fontsize{8.5}{10}\selectfont, text=#4]
+        at ({(#1+0.5)*\cw}, {(#2+0.5)*\ch}) {#3};
+    }
+
+    \pgfplotsset{colormap name=paperseq}
+
+    % Row 3 (top): Basic_Lab_Only（仅基础化验，缺失 93.51%）
+    \hmCell{0}{3}{0.073}{black}
+    \hmCell{1}{3}{0.177}{black}
+    \hmCell{2}{3}{0.223}{white}
+    \hmCell{3}{3}{0.214}{white}
+
+    % Row 2: Drop_Esters_Community（缺酯类社区 C3）
+    \hmCell{0}{2}{0.187}{black}
+    \hmCell{1}{2}{0.225}{white}
+    \hmCell{2}{2}{0.258}{white}
+    \hmCell{3}{2}{0.256}{white}
+
+    % Row 1: Drop_Hops_Terpenes_Community（缺酒花单萜社区 C4）
+    \hmCell{0}{1}{0.216}{white}
+    \hmCell{1}{1}{0.227}{white}
+    \hmCell{2}{1}{0.264}{white}
+    \hmCell{3}{1}{0.263}{white}
+
+    % Row 0 (bottom): Drop_GCMS_Identity33（缺 33 项 GC-MS 标定）
+    \hmCell{0}{0}{0.220}{white}
+    \hmCell{1}{0}{0.233}{white}
+    \hmCell{2}{0}{0.272}{white}
+    \hmCell{3}{0}{0.271}{white}
+
+    % 左侧行标签
+    \node[font=\fontsize{8.5}{10}\selectfont, text=black, anchor=east] at (-0.12, 3.5*\ch) {仅基础化验};
+    \node[font=\fontsize{8.5}{10}\selectfont, text=black, anchor=east] at (-0.12, 2.5*\ch) {缺酯类社区};
+    \node[font=\fontsize{8.5}{10}\selectfont, text=black, anchor=east] at (-0.12, 1.5*\ch) {缺酒花单萜社区};
+    \node[font=\fontsize{8.5}{10}\selectfont, text=black, anchor=east] at (-0.12, 0.5*\ch) {缺 33 项 GC-MS};
+
+    % 底部列标签（Full 加粗突出本文模型）
+    \node[font=\fontsize{8.5}{10}\selectfont, text=black, anchor=north] at (0.5*\cw, -0.09) {B0};
+    \node[font=\fontsize{8.5}{10}\selectfont, text=black, anchor=north] at (1.5*\cw, -0.09) {A1};
+    \node[font=\fontsize{8.5}{10}\selectfont\bfseries, text=black, anchor=north] at (2.5*\cw, -0.09) {Full};
+    \node[font=\fontsize{8.5}{10}\selectfont, text=black, anchor=north] at (3.5*\cw, -0.09) {A3};
+
+    % 底部 x 轴说明（风格严格对齐 fig2 Panel a）
+    \node[font=\fontsize{9.5}{11}\selectfont, text=black, anchor=north]
+      at (2.0*\cw, -0.58) {模型（色深 = Core-40 $R^2$）};
+
+    % 右侧垂直色条（与热图高度比例对齐，0.05 → 0.30）
+    \def\cbx{4.86}
+    \def\cbw{0.24}
+    \def\cby{0.58}
+    \def\cbh{4.66}
+    \foreach \k in {0,...,99} {
+      \pgfmathsetmacro{\pm}{10*\k}%
+      \pgfplotscolormapdefinemappedcolor{\pm}%
+      \fill[mapped color]
+        (\cbx, {\cby + \k*\cbh/100}) rectangle ({\cbx+\cbw}, {\cby + (\k+1.2)*\cbh/100});
+    }
+    \draw[black, line width=0.65pt] (\cbx, \cby) rectangle ({\cbx+\cbw}, {\cby+\cbh});
+
+    % 色条刻度：0.05, 0.10, 0.15, 0.20, 0.25, 0.30
+    \foreach \val/\lbl in {0.05/0.05, 0.10/0.10, 0.15/0.15, 0.20/0.20, 0.25/0.25, 0.30/0.30} {
+      \pgfmathsetmacro{\yy}{\cby + (\val-0.05)/0.25*\cbh}%
+      \draw[black, line width=0.6pt] ({\cbx+\cbw}, \yy) -- ({\cbx+\cbw+0.09}, \yy);
+      \node[font=\fontsize{8.0}{9.5}\selectfont, text=black, anchor=west]
+        at ({\cbx+\cbw+0.12}, \yy) {\lbl};
+    }
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}
